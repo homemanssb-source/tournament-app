@@ -892,9 +892,11 @@ export default function CourtsPage() {
     const cur = matchesRef.current.find(m => m.id === itemId)
     if (!cur) return '경기를 찾지 못했습니다.'
     if (cur.status === 'FINISHED') return '끝난 경기는 옮길 수 없습니다.'
-    const { data, error } = await supabase.from('matches').select('id, status, court_order').eq('event_id', eventId).eq('court', court)
+    const { data, error } = await supabase.from('matches').select('id, status, court_order, division_id').eq('event_id', eventId).eq('court', court)
     if (error) return '코트 경기 목록을 못 불러왔습니다. 잠시 뒤 다시 해 주세요.'
-    const rows = ((data || []) as { id: string; status: string; court_order: number | null }[]).filter(r => r.id !== itemId)
+    // 같은 경기일 경기만 대상 — 이틀 대회에서 다른 날 경기의 순서 번호까지 밀리거나 섞이지 않게
+    const rows = ((data || []) as { id: string; status: string; court_order: number | null; division_id: string | null }[])
+      .filter(r => r.id !== itemId && (!cur.division_id || isSameDate(r.division_id, cur.division_id)))
     if (cur.status === 'IN_PROGRESS' && !setPending && rows.some(r => r.status === 'IN_PROGRESS'))
       return `${court}에 이미 진행 중인 경기가 있습니다. 이 경기를 대기 상태로 바꿔서 옮기세요.`
     let order: number
@@ -923,7 +925,8 @@ export default function CourtsPage() {
   }
   function placeQueueOf(court: string): PlaceQueueItem[] {
     return matches
-      .filter(x => x.court === court && x.status !== 'FINISHED' && x.id !== placeItem?.id)
+      .filter(x => x.court === court && x.status !== 'FINISHED' && x.id !== placeItem?.id
+        && (!placeItem?.division_id || isSameDate(x.division_id, placeItem.division_id)))   // 같은 경기일만
       .sort((a, b) => (a.court_order ?? 9999) - (b.court_order ?? 9999))
       .map(x => ({
         id: x.id, status: x.status, court_order: x.court_order,
