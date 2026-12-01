@@ -7,6 +7,7 @@
 //  - 30초마다 자동 갱신. DB 쓰기 없음
 // ============================================================
 import { useCallback, useEffect, useMemo, useState } from 'react'
+import { ifVisible } from '@/lib/polling'
 import { supabase } from '@/lib/supabase'
 import { fetchPendingByeIds } from '@/lib/tournament'
 import { fetchTies } from '@/lib/team-api'
@@ -146,7 +147,7 @@ export default function AdminBracketView({ eventId }: { eventId: string }) {
 
   useEffect(() => {
     load()
-    const iv = setInterval(load, 30000)
+    const iv = setInterval(ifVisible(load), 30000)
     return () => clearInterval(iv)
   }, [load])
 

@@ -7,6 +7,7 @@
 // ============================================================
 'use client'
 import React from 'react'
+import { ifVisible } from '@/lib/polling'
 import { useEffect, useState, useCallback } from 'react'
 import { tieGroupPlaceholders } from '@/lib/tournament'
 import { useParams, useSearchParams } from 'next/navigation'
@@ -228,7 +229,7 @@ export default function EventDetailPage() {
 
   useEffect(() => {
     if (mode !== 'team') return
-    const interval = setInterval(() => loadTeamData(), 30000)
+    const interval = setInterval(ifVisible(() => loadTeamData()), 30000)
     return () => clearInterval(interval)
   }, [mode, loadTeamData])
 

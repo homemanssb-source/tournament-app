@@ -10,6 +10,7 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { ifVisible } from '@/lib/polling'
 import { supabase } from '@/lib/supabase';
 import { fetchTies } from '@/lib/team-api';
 import type { TieWithClubs } from '@/types/team';
@@ -59,7 +60,7 @@ export default function LineupPendingBoard({ eventId, divisionNames, courtName, 
 
   useEffect(() => {
     load();
-    const r = setInterval(load, 15000);
+    const r = setInterval(ifVisible(load), 15000);
     const c = setInterval(() => setNow(Date.now()), 30000);
     return () => { clearInterval(r); clearInterval(c); };
   }, [load, reloadKey]);

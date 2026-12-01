@@ -150,6 +150,7 @@ export default function LineupPage() {
     if (pollingRef.current) clearInterval(pollingRef.current);
     if (step === 'submitted') {
       pollingRef.current = setInterval(async () => {
+        if (document.visibilityState !== 'visible') return;   // 화면이 안 보이면 확인을 건너뛴다
         const { data: t } = await supabase.from('ties').select('*').eq('id', tieId).single();
         if (t && t.lineup_revealed) {
           if (pollingRef.current) clearInterval(pollingRef.current);
