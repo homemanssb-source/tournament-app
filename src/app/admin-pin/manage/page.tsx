@@ -1,5 +1,6 @@
 ﻿'use client'
 import { useState, useEffect, useMemo } from 'react'
+import { ifVisible } from '@/lib/polling'
 import { tieGroupPlaceholders } from '@/lib/tournament'
 import { useRouter } from 'next/navigation'
 import { supabase } from '@/lib/supabase'
@@ -107,12 +108,12 @@ export default function AdminPinManagePage() {
     loadVenues(s.event_id)
 
     // ✅ 개인전 경기·단체전 ties 30초마다 자동 갱신 + 로그인 만료 확인
-    const iv = setInterval(async () => {
+    const iv = setInterval(ifVisible(async () => {
       loadAllMatches(s.event_id)
       loadTiesData(s.event_id)
       const { data } = await supabase.rpc('rpc_admin_pin_locks', { p_token: s.token })
       if ((data as any)?.success === false) checkExpired((data as any).error)
-    }, 30000)
+    }), 30000)
     return () => clearInterval(iv)
   }, [])
   // 폰 화면을 껐다 켜면 바로 다시 불러오기

@@ -1,5 +1,6 @@
 'use client'
 import React, { useEffect, useState, useCallback, useRef } from 'react'
+import { ifVisible } from '@/lib/polling'
 import { supabase } from '@/lib/supabase'
 import { withVenuePins } from '@/lib/pins'
 import { authHeaders } from '@/lib/auth-headers';
@@ -496,7 +497,7 @@ export default function CourtsPage() {
   }
 
   useEffect(() => { if (!eventId) return; loadAll(true); loadVenues(); loadCourtZones(); loadEventSchedule(); loadAutoFill() }, [eventId, loadAll])
-  useEffect(() => { if (!eventId) return; const iv = setInterval(() => loadAll(false), 15000); return () => clearInterval(iv) }, [eventId, loadAll])
+  useEffect(() => { if (!eventId) return; const iv = setInterval(ifVisible(() => loadAll(false)), 15000); return () => clearInterval(iv) }, [eventId, loadAll])
 
   async function saveCourtZones() {
     setZoneSaving(true)

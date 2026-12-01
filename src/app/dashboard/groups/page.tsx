@@ -1,5 +1,6 @@
 'use client'
 import { useEffect, useState, useCallback } from 'react'
+import { ifVisible } from '@/lib/polling'
 import { supabase } from '@/lib/supabase'
 import { requestSlotCheck } from '@/lib/slot-check'
 import { useEventId, useDivisions, DivisionTabs } from '@/components/useDashboard'
@@ -241,7 +242,7 @@ export default function GroupsPage() {
 
   useEffect(() => {
     if (!eventId || !selected) return
-    const iv = setInterval(() => loadGroups(), 30000)
+    const iv = setInterval(ifVisible(() => loadGroups()), 30000)
     return () => clearInterval(iv)
   }, [loadGroups])
 

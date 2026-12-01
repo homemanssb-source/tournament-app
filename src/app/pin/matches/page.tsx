@@ -1,5 +1,6 @@
 ﻿'use client'
 import React from 'react'
+import { ifVisible } from '@/lib/polling'
 import { useState, useEffect, useCallback, useRef } from 'react'
 import { useRouter } from 'next/navigation'
 import { supabase } from '@/lib/supabase'
@@ -390,7 +391,7 @@ export default function PinMatchesPage() {
   useEffect(() => {
     if (!session) return
     // ✅ ref를 통해 항상 최신 loadData 호출 → 클로저 문제 해결
-    const iv = setInterval(() => loadDataRef.current?.(session), 15000)
+    const iv = setInterval(ifVisible(() => loadDataRef.current?.(session)), 15000)
     return () => clearInterval(iv)
   }, [session])
 

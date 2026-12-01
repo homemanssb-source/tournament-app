@@ -4,6 +4,9 @@ import { supabase } from '@/lib/supabase'
 import { groupPlaceholders } from '@/lib/tournament'
 import { useRefreshOnWake } from '@/hooks/useRefreshOnWake'
 
+// 변경 확인과 별개로 전체 목록을 다시 받는 최대 간격
+const FULL_RELOAD_MS = 120000
+
 interface CourtMatch {
   id: string; match_num: string; court: string; court_order: number
   stage: string; round: string; status: string; score: string | null
@@ -155,13 +158,42 @@ export default function CourtBoard({ eventId, initialDate }: { eventId: string; 
 
     setLoading(false)
     setLastUpdate(new Date())
+    lastFullRef.current = Date.now()
   }, [eventId])
+
+  // 전체 목록(경기 수백 건)을 15초마다 받으면 관람자 한 명이 시간당 10MB 넘게 쓴다.
+  // 그래서 평소에는 "바뀐 게 있는지"만 작게 확인하고, 바뀌었을 때만 전체를 다시 받는다.
+  //  - 개인전: 코트 배정된 경기 수 + 가장 최근 수정 시각 (matches.updated_at 은 수정 때마다 자동 갱신)
+  //  - 단체전: 수정 시각 열이 없어서 상태·점수·코트만 가볍게 받아 비교
+  // 팀 이름 변경처럼 위 값에 안 잡히는 변경에 대비해 2분마다 한 번은 전체를 받는다.
+  const sigRef = useRef('')
+  const lastFullRef = useRef(0)
+  const checkAndLoad = useCallback(async () => {
+    if (document.visibilityState !== 'visible') return
+    if (Date.now() - lastFullRef.current > FULL_RELOAD_MS) { await loadData(); return }
+    const [m, t] = await Promise.all([
+      supabase.from('matches').select('updated_at', { count: 'exact' })
+        .eq('event_id', eventId).not('court', 'is', null)
+        .order('updated_at', { ascending: false }).limit(1),
+      supabase.from('ties')
+        .select('id, status, court_number, court_order, tie_order, club_a_id, club_b_id, club_a_rubbers_won, club_b_rubbers_won, winning_club_id, ended_at')
+        .eq('event_id', eventId).not('court_number', 'is', null).order('id'),
+    ])
+    if (m.error || t.error) { await loadData(); return }   // 확인이 실패하면 예전처럼 전체를 받는다
+    const sig = `${m.count}|${(m.data?.[0] as any)?.updated_at ?? ''}|${JSON.stringify(t.data ?? [])}`
+    if (sig !== sigRef.current) {
+      sigRef.current = sig
+      await loadData()
+    } else {
+      setLastUpdate(new Date())
+    }
+  }, [eventId, loadData])
 
   useEffect(() => {
     loadData()
-    const i = setInterval(loadData, 15000)
+    const i = setInterval(checkAndLoad, 15000)
     return () => clearInterval(i)
-  }, [loadData])
+  }, [loadData, checkAndLoad])
   useRefreshOnWake(loadData)
 
   // ✅ 오늘 기준 자동 선택 (없으면 가장 가까운 날짜)

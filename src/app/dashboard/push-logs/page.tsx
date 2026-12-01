@@ -2,6 +2,7 @@
 // 푸시 알림 발송 이력 뷰어
 'use client'
 import { useState, useEffect, useCallback } from 'react'
+import { ifVisible } from '@/lib/polling'
 import { useEventId } from '@/components/useDashboard'
 import { supabase } from '@/lib/supabase'
 import { logKind, type LogKind } from '@/lib/push-log-kind'
@@ -112,7 +113,7 @@ export default function PushLogsPage() {
 
   // 30초 자동 새로고침
   useEffect(() => {
-    const iv = setInterval(loadLogs, 30000)
+    const iv = setInterval(ifVisible(loadLogs), 30000)
     return () => clearInterval(iv)
   }, [loadLogs])
 

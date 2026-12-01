@@ -1,5 +1,6 @@
 'use client'
 import { useState, useEffect } from 'react'
+import { ifVisible } from '@/lib/polling'
 import Link from 'next/link'
 import { supabase } from '@/lib/supabase'
 import { TEST_EVENT_PREFIX } from '@/components/useEventSelect'
@@ -154,7 +155,7 @@ export default function HomePage() {
     }
 
     load()
-    const iv = setInterval(load, 30000)
+    const iv = setInterval(ifVisible(load), 30000)
     return () => {
       cancelled = true
       clearInterval(iv)

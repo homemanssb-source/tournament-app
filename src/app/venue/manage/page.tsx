@@ -1,5 +1,6 @@
 'use client'
 import { useState, useEffect, useCallback } from 'react'
+import { ifVisible } from '@/lib/polling'
 import { useRouter } from 'next/navigation'
 import { supabase } from '@/lib/supabase'
 import { fetchPendingByeIds, groupPlaceholders, isPendingByeTie } from '@/lib/tournament'
@@ -243,7 +244,7 @@ export default function VenueManagePage() {
   }, [!!plan])
   useEffect(() => {
     if (!session) return
-    const interval = setInterval(loadData, 15000)
+    const interval = setInterval(ifVisible(loadData), 15000)
     return () => clearInterval(interval)
   }, [session, loadData])
 
