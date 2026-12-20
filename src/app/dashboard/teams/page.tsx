@@ -330,11 +330,11 @@ export default function TeamsPage() {
     if (!eventId || !selected) return
     const { data } = await supabase
       .from('groups')
-      .select('id, label, num')
+      .select('id, group_label, group_num')
       .eq('event_id', eventId)
       .eq('division_id', selected)
-      .order('num')
-    setGroups((data || []).map((g: any) => ({ id: g.id, label: g.label, num: g.num })))
+      .order('group_num')
+    setGroups((data || []).map((g: any) => ({ id: g.id, label: g.group_label, num: g.group_num })))
   }
 
   function generatePin() {
@@ -490,7 +490,8 @@ export default function TeamsPage() {
       {editModalTeam && (
         <EditModal
           team={editModalTeam}
-          groups={groups}
+          // 조 이동은 꺼 둠: 옮긴 팀을 새 조 경기에 넣어주지 않아 조 경기가 어긋남 (2026-12 점검)
+          groups={[]}
           eventId={eventId}
           divisionName={selectedDiv?.name || ''}
           onClose={() => setEditModalTeam(null)}
@@ -664,7 +665,7 @@ export default function TeamsPage() {
                         </td>
                         <td className="px-4 py-2">
                           {groupLabel
-                            ? <span className="inline-block bg-ink/10 text-ink text-xs font-bold px-2 py-0.5 rounded-full">{groupLabel}</span>
+                            ? <span className="inline-block whitespace-nowrap bg-ink/10 text-ink text-xs font-bold px-2 py-0.5 rounded-full">{groupLabel}</span>
                             : <span className="text-faint text-xs">-</span>
                           }
                         </td>

@@ -300,8 +300,8 @@ export default function TiesPage() {
     }
 
     // 토너먼트 ties (group_id 없는 것)
-    const roundOrder = ['round_of_32', 'round_of_16', 'quarter', 'semi', 'final'];
-    const roundLabels: Record<string, string> = { round_of_32: '32강', round_of_16: '16강', quarter: '8강', semi: '4강', final: '결승' };
+    const roundOrder = ['full_league', 'group', 'round_of_32', 'round_of_16', 'quarter', 'semi', 'final'];
+    const roundLabels: Record<string, string> = { full_league: '풀리그', group: '조별리그', round_of_32: '32강', round_of_16: '16강', quarter: '8강', semi: '4강', final: '결승', etc: '기타' };
     const tournTies = ties.filter(t => !t.group_id && (!selectedDiv || (t as any).division_id === selectedDiv));
     if (tournTies.length > 0) {
       // 라운드별로 분리
@@ -311,7 +311,9 @@ export default function TiesPage() {
         if (!byRound[r]) byRound[r] = [];
         byRound[r].push(t);
       });
-      roundOrder.filter(r => byRound[r]).forEach(r => {
+      // 목록에 없는 라운드도 빠지지 않게 뒤에 붙임
+      const rounds = [...roundOrder.filter(r => byRound[r]), ...Object.keys(byRound).filter(r => !roundOrder.includes(r))];
+      rounds.forEach(r => {
         result.push({ groupName: roundLabels[r] || r, groupId: null, divisionId: null, ties: byRound[r] });
       });
     }
