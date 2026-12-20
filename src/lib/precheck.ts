@@ -39,7 +39,7 @@ export type PrecheckInput = {
     status?: string | null; court?: string | null; court_order?: number | null
     qualifier_label_a?: string | null; qualifier_label_b?: string | null }[]
   // 단체전
-  clubs: { id: string; name: string; division_id: string | null; captain_name?: string | null; pin?: string | null }[]
+  clubs: { id: string; name: string; division_id: string | null; captain_name?: string | null; pin?: string | null; withdrawn_at?: string | null }[]
   clubMembers: { club_id: string; name: string; app_a_member_id?: string | null }[]
   ties: { id: string; division_id: string | null; group_id?: string | null; round?: string | null; bracket_position?: number | null
     club_a_id?: string | null; club_b_id?: string | null; rubber_count?: number | null; status?: string | null; is_bye?: boolean | null
@@ -69,12 +69,26 @@ const TEAM_ROUND_LABEL: Record<string, string> = { full_league: '풀리그', gro
 export function runPrecheck(input: PrecheckInput): CheckItem[] {
   // 기권 처리된 팀(048)은 명단·조·알림 점검에서 뺀다. 앱A 신청에 아직 남아 있어도 차이로 보지 않는다.
   const withdrawn = input.teams.filter(t => t.withdrawn_at)
-  const d: PrecheckInput = withdrawn.length ? { ...input, teams: input.teams.filter(t => !t.withdrawn_at) } : input
+  const d: PrecheckInput = withdrawn.length ? { ...input, teams: input.teams.filter(t => !t.withdrawn_at) } : { ...input }
   if (withdrawn.length && d.appA && d.appA.entries) {
     const dnm = new Map(input.divisions.map(x => [x.id, x.name]))
     const k = (div: string, names: (string | null | undefined)[]) => norm(div) + '|' + names.map(norm).filter(Boolean).sort().join('/')
     const gone = withdrawn.map(t => k((t.division_id && dnm.get(t.division_id)) || '부서 없음', [t.player1_name, t.player2_name]))
     d.appA = { ...d.appA, entries: d.appA.entries.filter(e => { const i = gone.indexOf(k(e.division, e.names)); if (i < 0) return true; gone.splice(i, 1); return false }) }
+  }
+  // 불참 처리된 클럽(049)도 같다. 단, 이미 대전을 해서 조·대전에 남아 있는 클럽은 그대로 둔다(대전 점검에 필요).
+  const wdClubs = input.clubs.filter(c => c.withdrawn_at)
+  const usedClub = new Set<string>([...input.ties.flatMap(t => [t.club_a_id, t.club_b_id]), ...input.standings.map(s => s.club_id)].filter((x): x is string => !!x))
+  const goneClubs = wdClubs.filter(c => !usedClub.has(c.id))
+  if (goneClubs.length) {
+    const goneIds = new Set(goneClubs.map(c => c.id))
+    d.clubs = input.clubs.filter(c => !goneIds.has(c.id))
+    d.clubMembers = input.clubMembers.filter(m => !goneIds.has(m.club_id))
+    if (d.appA && d.appA.clubEntries) {
+      const dnm = new Map(input.divisions.map(x => [x.id, x.name]))
+      const gk = new Set(goneClubs.map(c => norm((c.division_id && dnm.get(c.division_id)) || '부서 없음') + '|' + norm(c.name)))
+      d.appA = { ...d.appA, clubEntries: d.appA.clubEntries.filter(e => !gk.has(norm(e.division) + '|' + norm(e.club))) }
+    }
   }
   const out: CheckItem[] = []
   const isTeam = d.event.event_type === 'team'
@@ -357,6 +371,8 @@ export function runPrecheck(input: PrecheckInput): CheckItem[] {
     const memCount = new Map<string, number>()
     d.clubMembers.forEach(m => memCount.set(m.club_id, (memCount.get(m.club_id) || 0) + 1))
 
+    if (wdClubs.length) add(G.roster, 'info', `불참 처리된 클럽 ${wdClubs.length}${goneClubs.length ? ' (대전 전 불참은 점검에서 제외)' : ''}`,
+      { list: wdClubs.map(c => cLabel(c) + (usedClub.has(c.id) ? ' — 대전 기록 있음' : '')), ...clubsHref })
     if (d.clubs.length === 0) add(G.roster, 'fail', '등록된 클럽이 없습니다', { href: '/dashboard/sync', hrefLabel: '앱A 연동으로' })
     else {
       const dup = pinDup(d.clubs, c => c.pin, (a, b) => !!norm(a.captain_name) && norm(a.captain_name) === norm(b.captain_name), cLabel)

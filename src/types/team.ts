@@ -15,6 +15,7 @@ export interface Club {
   seed_number: number | null;
   division_id: string | null;       // ★ 신규: 개인전 부서 연동
   created_at: string;
+  withdrawn_at?: string | null;     // 불참 처리 시각 (049)
 }
 
 export interface ClubMember {

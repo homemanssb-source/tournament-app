@@ -16,6 +16,7 @@ import {
 } from '@/lib/team-api';
 import { generatePin, getGenderLabel } from '@/lib/team-utils';
 import type { Club, ClubMember, EventTeamConfig } from '@/types/team';
+import ClubOpsDialog from '@/components/ClubOpsDialog';
 
 export default function ClubsPage() {
   const eventId = useEventId();
@@ -61,6 +62,11 @@ export default function ClubsPage() {
   const [seedInput, setSeedInput]     = useState('');
   const [saving, setSaving]           = useState(false);
 
+  // ── 불참 처리 · 조 이동 (049) ──
+  const [groups, setGroups]       = useState<{ id: string; label: string }[]>([]);
+  const [clubGroup, setClubGroup] = useState<Record<string, string | null>>({});   // club.id → 조 id (풀리그는 null)
+  const [opsClub, setOpsClub]     = useState<{ mode: 'withdraw' | 'move'; club: Club } | null>(null);
+
   // ── 데이터 로드 ──
   const loadClubs = useCallback(async () => {
     if (!eventId || !selected) return;
@@ -77,6 +83,14 @@ export default function ClubsPage() {
       const pinMap = new Map((pins || []).map(p => [p.club_id, p.captain_pin]));
       setClubs(data.map(c => ({ ...c, captain_pin: pinMap.get(c.id) ?? c.captain_pin ?? null })));
       setConfig(cfg);
+      // 조 · 클럽별 소속 조 (조 이동 · 표시용)
+      const [{ data: gs }, { data: st }] = await Promise.all([
+        supabase.from('groups').select('id, group_label, group_num').eq('event_id', eventId).eq('division_id', selected).order('group_num'),
+        data.length ? supabase.from('team_standings').select('club_id, group_id').in('club_id', data.map(c => c.id))
+          : Promise.resolve({ data: [] as { club_id: string; group_id: string | null }[] }),
+      ]);
+      setGroups((gs || []).map((g: any) => ({ id: g.id, label: g.group_label })));
+      setClubGroup(Object.fromEntries((st || []).map((s: any) => [s.club_id, s.group_id])));
     } finally {
       setLoading(false);
     }
@@ -116,6 +130,14 @@ export default function ClubsPage() {
     if (!confirm('이 클럽과 소속 선수를 모두 삭제합니다. 계속하시겠습니까?')) return;
     await deleteClub(clubId);
     if (selectedClub?.id === clubId) { setSelectedClub(null); setMembers([]); }
+    await loadClubs();
+  }
+
+  // ── 불참 취소 (대전이 없는 클럽만 — DB 함수가 확인) ──
+  async function cancelWithdraw(club: Club) {
+    if (!confirm(`${club.name}의 불참 표시를 지울까요?\n조에는 [조 이동]으로 다시 넣어야 합니다.`)) return;
+    const { error } = await supabase.rpc('rpc_club_withdraw_cancel', { p_club_id: club.id });
+    if (error) { alert(/could not find the function|schema cache/i.test(error.message) ? 'DB에 클럽 불참 기능이 아직 적용되지 않았습니다. (049)' : error.message); return; }
     await loadClubs();
   }
 
@@ -315,26 +337,47 @@ export default function ClubsPage() {
                       if (editingPin === club.id || editingSeed === club.id) return;
                       loadMembers(club);
                     }}
-                    className={`bg-white rounded-lg border p-4 cursor-pointer transition hover:border-line ${
+                    className={`rounded-lg border p-4 cursor-pointer transition hover:border-line ${club.withdrawn_at ? 'bg-soft' : 'bg-white'} ${
                       selectedClub?.id === club.id ? 'border-ink2 ring-2 ring-soft2' : ''
                     }`}
                   >
                     {/* 클럽명 + 시드 + 삭제 */}
                     <div className="flex items-center justify-between mb-2">
                       <div className="flex items-center gap-2 min-w-0">
-                        <span className="font-semibold truncate">{club.name}</span>
+                        <span className={`font-semibold truncate ${club.withdrawn_at ? 'text-faint line-through' : ''}`}>{club.name}</span>
+                        {club.withdrawn_at && (
+                          <span className="text-xs bg-liveSoft text-live font-semibold px-2 py-0.5 rounded flex-shrink-0">불참</span>
+                        )}
+                        {!club.withdrawn_at && clubGroup[club.id] && groups.find(g => g.id === clubGroup[club.id]) && (
+                          <span className="text-xs bg-soft2 text-sub px-2 py-0.5 rounded flex-shrink-0">{groups.find(g => g.id === clubGroup[club.id])!.label}</span>
+                        )}
                         {club.seed_number && (
                           <span className="text-xs bg-waitSoft text-wait px-2 py-0.5 rounded flex-shrink-0">
                             {club.seed_number}시드
                           </span>
                         )}
                       </div>
-                      <button
-                        onClick={e => { e.stopPropagation(); handleDeleteClub(club.id); }}
-                        className="text-xs text-live hover:text-live flex-shrink-0 ml-2"
-                      >
-                        삭제
-                      </button>
+                      <div className="flex items-center gap-1.5 flex-shrink-0 ml-2">
+                        {club.withdrawn_at ? (
+                          <button onClick={e => { e.stopPropagation(); cancelWithdraw(club); }}
+                            className="text-xs border border-line text-sub px-2 py-1 rounded">불참 취소</button>
+                        ) : (
+                          <>
+                            {groups.length > 0 && groups.some(g => g.id !== clubGroup[club.id]) && (
+                              <button onClick={e => { e.stopPropagation(); setOpsClub({ mode: 'move', club }); }}
+                                className="text-xs border border-line text-body px-2 py-1 rounded">조 이동</button>
+                            )}
+                            <button onClick={e => { e.stopPropagation(); setOpsClub({ mode: 'withdraw', club }); }}
+                              className="text-xs border border-live text-live font-semibold px-2 py-1 rounded">불참</button>
+                          </>
+                        )}
+                        <button
+                          onClick={e => { e.stopPropagation(); handleDeleteClub(club.id); }}
+                          className="text-xs text-faint hover:text-live px-1"
+                        >
+                          삭제
+                        </button>
+                      </div>
                     </div>
 
                     {/* 주장 행 */}
@@ -558,6 +601,16 @@ export default function ClubsPage() {
           </div>
 
         </div>
+      )}
+
+      {opsClub && (
+        <ClubOpsDialog
+          mode={opsClub.mode}
+          club={{ id: opsClub.club.id, name: opsClub.club.name, group_id: clubGroup[opsClub.club.id] ?? null }}
+          groups={groups}
+          onClose={() => setOpsClub(null)}
+          onDone={async (m) => { setOpsClub(null); await loadClubs(); alert(m); }}
+        />
       )}
     </div>
   );

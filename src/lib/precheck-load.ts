@@ -72,7 +72,7 @@ export async function loadPrecheckInput(svc: Client, appA: Client | null, eventI
     input.pushIds = Array.from(new Set((await byIds(svc, 'push_subscriptions', 'team_id', 'team_id', ids)).map(p => p.team_id)))
   } else {
     const [clubs, ties, standings] = await Promise.all([
-      ev('clubs', 'id,name,division_id,captain_name'),
+      ev('clubs', 'id,name,division_id,captain_name,withdrawn_at').catch(() => ev('clubs', 'id,name,division_id,captain_name')),   // withdrawn_at = 049
       ev('ties', 'id,division_id,group_id,round,bracket_position,club_a_id,club_b_id,rubber_count,status,is_bye,court_number,court_order,club_a_lineup_submitted,club_b_lineup_submitted,qualifier_label_a,qualifier_label_b'),
       ev('team_standings', 'group_id,club_id'),
     ])
