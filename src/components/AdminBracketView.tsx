@@ -174,11 +174,11 @@ export default function AdminBracketView({ eventId }: { eventId: string }) {
     .filter(c => c.round === round)
     .sort((a, b) => a.pos - b.pos), [entry, round])
 
-  if (loading) return <p className="text-center py-10 text-stone-400 text-sm">불러오는 중...</p>
+  if (loading) return <p className="text-center py-10 text-faint text-sm">불러오는 중...</p>
   if (!entry) return (
-    <div className="text-center py-10 text-stone-400 text-sm">
+    <div className="text-center py-10 text-faint text-sm">
       아직 본선 대진표가 없습니다.
-      <div><button onClick={load} className="mt-3 text-xs px-3 py-1.5 bg-stone-100 rounded-lg">🔄 새로고침</button></div>
+      <div><button onClick={load} className="mt-3 text-[13px] px-3 py-1.5 bg-soft2 rounded-lg">새로고침</button></div>
     </div>
   )
 
@@ -199,9 +199,9 @@ export default function AdminBracketView({ eventId }: { eventId: string }) {
           {entries.map(e => (
             <button key={e.key} onClick={() => { setSelKey(e.key); setSelRound('') }}
               className={`shrink-0 px-3.5 py-2 rounded-full text-sm font-medium whitespace-nowrap border transition ${
-                e.key === entry.key ? 'bg-stone-800 text-white border-stone-800' : 'bg-white text-stone-600 border-stone-200'
+                e.key === entry.key ? 'bg-ink text-white border-ink' : 'bg-white text-sub border-line'
               }`}>
-              {e.kind === 'team' ? '📋 ' : ''}{e.label}
+              {e.kind === 'team' ? '' : ''}{e.label}
             </button>
           ))}
         </div>
@@ -214,12 +214,12 @@ export default function AdminBracketView({ eventId }: { eventId: string }) {
           const done = x.total > 0 && x.done === x.total
           return (
             <button key={x.r} onClick={() => setSelRound(x.r)}
-              className={`py-2 rounded-xl border text-center transition ${
-                on ? 'bg-red-600 border-red-600 text-white' : 'bg-white border-stone-200 text-stone-700'
+              className={`py-2 rounded-2xl border text-center transition ${
+                on ? 'bg-ink border-ink text-white' : 'bg-white border-line text-body'
               }`}>
               <div className="text-sm font-bold leading-tight">{x.r}</div>
-              <div className={`text-[11px] leading-tight mt-0.5 ${on ? 'text-white/80' : done ? 'text-green-600' : 'text-stone-400'}`}>
-                {done ? '✓ 완료' : `${x.done}/${x.total}${x.live ? ` · 🟢${x.live}` : ''}`}
+              <div className={`text-[13px] leading-tight mt-0.5 ${on ? 'text-white/80' : done ? 'text-accent' : 'text-faint'}`}>
+                {done ? '✓ 완료' : `${x.done}/${x.total}${x.live ? ` · 진행 ${x.live}` : ''}`}
               </div>
             </button>
           )
@@ -227,52 +227,52 @@ export default function AdminBracketView({ eventId }: { eventId: string }) {
       </div>
 
       {champion && round === '결승' && (
-        <div className="rounded-xl bg-yellow-50 border border-yellow-300 px-3 py-2 text-sm text-yellow-800 font-bold text-center">
-          🏆 우승 · {champion}
+        <div className="rounded-2xl bg-waitSoft border border-waitSoft px-3 py-2 text-sm text-wait font-bold text-center">
+          우승 · {champion}
         </div>
       )}
 
       {/* 요약 + 새로고침 */}
-      <div className="flex items-center justify-between text-xs">
+      <div className="flex items-center justify-between text-[13px]">
         <div className="flex gap-1.5 flex-wrap">
-          {live > 0 && <span className="px-2 py-0.5 rounded-full bg-green-100 text-green-700 font-medium">진행 {live}</span>}
-          {wait > 0 && <span className="px-2 py-0.5 rounded-full bg-stone-100 text-stone-600 font-medium">대기 {wait}</span>}
-          {noCourt > 0 && <span className="px-2 py-0.5 rounded-full bg-amber-100 text-amber-700 font-medium">코트 미배정 {noCourt}</span>}
+          {live > 0 && <span className="px-2 py-0.5 rounded-full bg-soft2 text-accent font-medium">진행 {live}</span>}
+          {wait > 0 && <span className="px-2 py-0.5 rounded-full bg-soft2 text-sub font-medium">대기 {wait}</span>}
+          {noCourt > 0 && <span className="px-2 py-0.5 rounded-full bg-waitSoft text-wait font-medium">코트 미배정 {noCourt}</span>}
         </div>
-        <button onClick={load} className="text-stone-400 whitespace-nowrap px-2 py-1 -mr-2">
-          🔄 {updated?.toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' })}
+        <button onClick={load} className="text-faint whitespace-nowrap px-2 py-1 -mr-2">
+          갱신 {updated?.toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' })}
         </button>
       </div>
 
       {/* 경기 카드 */}
       <div className="space-y-2">
         {cards.map(c => c.bye ? (
-          <div key={c.id} className="rounded-xl border border-dashed border-stone-200 px-3 py-2 text-xs text-stone-400 flex justify-between gap-2">
+          <div key={c.id} className="rounded-2xl border border-dashed border-line px-3 py-2 text-[13px] text-faint flex justify-between gap-2">
             <span className="truncate">{c.num && `${c.num} · `}부전승 {c.aTbd ? (c.b !== 'TBD' ? c.b : c.a) : c.a}</span>
             <span>BYE</span>
           </div>
         ) : (
-          <div key={c.id} className={`rounded-xl border bg-white overflow-hidden ${
-            c.status === 'IN_PROGRESS' ? 'border-green-400 ring-1 ring-green-200'
-            : c.status === 'FINISHED' ? 'border-stone-200 opacity-80' : 'border-stone-200'
+          <div key={c.id} className={`rounded-2xl border bg-white overflow-hidden ${
+            c.status === 'IN_PROGRESS' ? 'border-accent ring-1 ring-soft2'
+            : c.status === 'FINISHED' ? 'border-line opacity-80' : 'border-line'
           }`}>
             <div className="flex items-center justify-between gap-2 px-3 pt-2.5 pb-1.5">
               <div className="flex items-center gap-1.5 min-w-0">
-                <span className="text-xs font-bold text-stone-400">{c.round}{c.num && ` ${c.num}`}</span>
-                {c.status === 'IN_PROGRESS' && <span className="text-[11px] font-bold text-green-700 bg-green-100 px-1.5 py-0.5 rounded animate-pulse">진행중</span>}
-                {c.status === 'FINISHED' && <span className="text-[11px] font-bold text-stone-500 bg-stone-100 px-1.5 py-0.5 rounded">종료</span>}
-                {c.score && <span className="text-xs font-bold text-stone-700 tabular-nums truncate">{c.score}</span>}
+                <span className="text-[13px] font-bold text-faint">{c.round}{c.num && ` ${c.num}`}</span>
+                {c.status === 'IN_PROGRESS' && <span className="text-[13px] font-bold text-accent bg-soft2 px-1.5 py-0.5 rounded animate-pulse">진행중</span>}
+                {c.status === 'FINISHED' && <span className="text-[13px] font-bold text-sub bg-soft2 px-1.5 py-0.5 rounded">종료</span>}
+                {c.score && <span className="text-[13px] font-bold text-body tabular-nums truncate">{c.score}</span>}
               </div>
               {c.court ? (
-                <span className="shrink-0 text-xs font-bold text-blue-700 bg-blue-50 border border-blue-100 px-2 py-0.5 rounded-lg">
-                  📍 {c.court}{c.courtOrder != null && c.status === 'PENDING' ? <span className="font-medium opacity-80"> · {c.courtOrder}번째</span> : null}
+                <span className="shrink-0 text-[13px] font-bold text-ink bg-soft2 border border-line px-2 py-0.5 rounded-lg">
+                  {c.court}{c.courtOrder != null && c.status === 'PENDING' ? <span className="font-medium opacity-80"> · {c.courtOrder}번째</span> : null}
                 </span>
               ) : c.status !== 'FINISHED' ? (
-                <span className="shrink-0 text-xs font-medium text-amber-700 bg-amber-50 border border-amber-100 px-2 py-0.5 rounded-lg">코트 미배정</span>
+                <span className="shrink-0 text-[13px] font-medium text-wait bg-waitSoft border border-waitSoft px-2 py-0.5 rounded-lg">코트 미배정</span>
               ) : null}
             </div>
             <Side name={c.a} tbd={c.aTbd} win={c.aWin} team={entry.kind === 'team'} />
-            <div className="border-t border-stone-100 mx-3" />
+            <div className="border-t border-line mx-3" />
             <Side name={c.b} tbd={c.bTbd} win={c.bWin} team={entry.kind === 'team'} last />
           </div>
         ))}
@@ -286,22 +286,22 @@ function Side({ name, tbd, win, team, last }: {
 }) {
   const ps = tbd || team ? null : players(name)
   return (
-    <div className={`flex items-center gap-2 px-3 ${last ? 'pt-1.5 pb-2.5' : 'py-1.5'} ${win ? 'bg-green-50/60' : ''}`}>
+    <div className={`flex items-center gap-2 px-3 ${last ? 'pt-1.5 pb-2.5' : 'py-1.5'} ${win ? 'bg-soft2' : ''}`}>
       <div className="flex-1 min-w-0">
         {ps ? (
-          <div className={`text-sm leading-snug truncate ${win ? 'font-bold text-stone-900' : 'text-stone-700'}`}>
+          <div className={`text-sm leading-snug truncate ${win ? 'font-bold text-body' : 'text-body'}`}>
             {ps.map((p, i) => (
               <span key={i}>
-                {i > 0 && <span className="text-stone-300"> / </span>}
-                {p.name}{p.club && <span className="text-[11px] text-stone-400 font-normal">({p.club})</span>}
+                {i > 0 && <span className="text-faint"> / </span>}
+                {p.name}{p.club && <span className="text-[13px] text-faint font-normal">({p.club})</span>}
               </span>
             ))}
           </div>
         ) : (
-          <div className={`text-sm truncate ${tbd ? 'text-stone-400 italic' : win ? 'font-bold text-stone-900' : 'text-stone-700'}`}>{name}</div>
+          <div className={`text-sm truncate ${tbd ? 'text-faint italic' : win ? 'font-bold text-body' : 'text-body'}`}>{name}</div>
         )}
       </div>
-      {win && <span className="text-green-600 text-xs font-bold">승</span>}
+      {win && <span className="text-accent text-[13px] font-bold">승</span>}
     </div>
   )
 }
