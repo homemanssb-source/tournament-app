@@ -106,7 +106,7 @@ export default function SeedPanel({
           시드 사용
         </label>
         {enabled && (
-          <label className="flex items-center gap-1.5 text-sm text-stone-600">
+          <label className="flex items-center gap-1.5 text-sm text-sub">
             시드 수
             <select value={count} onChange={e => setCount(Number(e.target.value))}
               className="border rounded-lg px-2 py-1 text-sm">
@@ -114,40 +114,40 @@ export default function SeedPanel({
                 <option key={n} value={n} disabled={n > limit && !(loadRanking && n === candidates.length)}>{n}{unit}</option>
               ))}
             </select>
-            <span className="text-xs text-stone-400">
+            <span className="text-xs text-faint">
               {isFull ? '(전체 랭킹제 — 전 팀 시드)' : `(최대 ${limit} — 조 수만큼)`}
             </span>
           </label>
         )}
         {loadRanking && (
           <button onClick={fetchRanking} disabled={rankLoading}
-            className="border border-amber-300 text-amber-700 px-3 py-1.5 rounded-lg text-sm font-medium hover:bg-amber-50 disabled:opacity-40">
+            className="border border-wait/30 text-wait px-3 py-1.5 rounded-lg text-sm font-medium hover:bg-waitSoft disabled:opacity-40">
             {rankLoading ? '불러오는 중...' : '📊 랭킹 불러오기'}
           </button>
         )}
         <button onClick={save} disabled={saving || !dirty || incomplete}
-          className="ml-auto bg-amber-500 text-white px-4 py-1.5 rounded-lg text-sm font-medium hover:bg-amber-600 disabled:opacity-40">
+          className="ml-auto bg-wait text-white px-4 py-1.5 rounded-lg text-sm font-medium hover:bg-wait disabled:opacity-40">
           {saving ? '저장 중...' : '시드 저장'}
         </button>
       </div>
 
       {ranking && (
-        <div className="mt-3 border border-amber-200 rounded-lg p-3 bg-amber-50/40">
+        <div className="mt-3 border border-wait/30 rounded-lg p-3 bg-waitSoft/40">
           <div className="flex flex-wrap items-center gap-2 mb-2">
-            <span className="text-sm font-semibold text-amber-800">포인트 합산 순위 ({ranking.teams.length}{unit})</span>
+            <span className="text-sm font-semibold text-wait">포인트 합산 순위 ({ranking.teams.length}{unit})</span>
             <button onClick={() => applyRanking(limit)}
-              className="ml-auto bg-white border border-amber-300 text-amber-700 px-3 py-1 rounded-lg text-xs font-medium hover:bg-amber-50">
+              className="ml-auto bg-white border border-wait/30 text-wait px-3 py-1 rounded-lg text-xs font-medium hover:bg-waitSoft">
               상위 {limit}{unit}만 시드 (나머지 추첨)
             </button>
             <button onClick={() => applyRanking(candidates.length)}
-              className="bg-amber-500 text-white px-3 py-1 rounded-lg text-xs font-medium hover:bg-amber-600">
+              className="bg-wait text-white px-3 py-1 rounded-lg text-xs font-medium hover:bg-wait">
               전체 랭킹제 ({candidates.length}{unit} 모두)
             </button>
-            <button onClick={() => setRanking(null)} className="text-xs text-stone-400 hover:text-stone-600">닫기</button>
+            <button onClick={() => setRanking(null)} className="text-xs text-faint hover:text-sub">닫기</button>
           </div>
           <div className="max-h-72 overflow-auto bg-white rounded border">
             <table className="w-full text-xs">
-              <thead className="bg-stone-50 text-stone-500 sticky top-0">
+              <thead className="bg-soft text-sub sticky top-0">
                 <tr>
                   <th className="px-2 py-1 text-left w-10">순위</th>
                   <th className="px-2 py-1 text-left">선수 1</th>
@@ -157,16 +157,16 @@ export default function SeedPanel({
               </thead>
               <tbody>
                 {ranking.teams.map((t, i) => (
-                  <tr key={t.id} className={`border-t ${i === limit - 1 ? 'border-b-2 border-b-amber-300' : ''}`}>
-                    <td className="px-2 py-1 font-bold text-amber-700">{i + 1}</td>
+                  <tr key={t.id} className={`border-t ${i === limit - 1 ? 'border-b-2 border-b-wait/30' : ''}`}>
+                    <td className="px-2 py-1 font-bold text-wait">{i + 1}</td>
                     {[t.p1, t.p2].map((p, j) => (
                       <td key={j} className="px-2 py-1">
                         {p ? (
                           <>
-                            {p.name} <span className="text-stone-400">{p.points.toLocaleString()}</span>
-                            {!p.matched && <span className="ml-1 text-red-500" title="앱A 회원을 찾지 못해 0점 처리">⚠️</span>}
+                            {p.name} <span className="text-faint">{p.points.toLocaleString()}</span>
+                            {!p.matched && <span className="ml-1 text-live" title="앱A 회원을 찾지 못해 0점 처리">⚠️</span>}
                           </>
-                        ) : <span className="text-stone-300">—</span>}
+                        ) : <span className="text-faint">—</span>}
                       </td>
                     ))}
                     <td className="px-2 py-1 text-right font-semibold">{t.total.toLocaleString()}</td>
@@ -176,19 +176,19 @@ export default function SeedPanel({
             </table>
           </div>
           {ranking.unmatched.length > 0 && (
-            <p className="text-xs text-red-600 mt-2">
+            <p className="text-xs text-live mt-2">
               ⚠️ 앱A 회원을 찾지 못한 선수 {ranking.unmatched.length}명 (0점 처리): {ranking.unmatched.join(' · ')}
             </p>
           )}
-          <p className="text-xs text-stone-500 mt-2">
+          <p className="text-xs text-sub mt-2">
             반영 대회: {ranking.tournaments.filter(e => e.counted).map(e => e.tournament_name).join(' · ') || '없음'}
           </p>
           {ranking.tournaments.some(e => !e.counted) && (
-            <p className="text-xs text-stone-400 mt-1">
+            <p className="text-xs text-faint mt-1">
               제외(다음 회차로 대체): {ranking.tournaments.filter(e => !e.counted).map(e => `${e.tournament_name} → ${e.replaced_by}`).join(' · ')}
             </p>
           )}
-          <p className="text-xs text-stone-400 mt-1">
+          <p className="text-xs text-faint mt-1">
             * 대회마다 가장 최근 회차 포인트만 합산 (같은 대회가 다시 열려 결과가 들어오면 이전 회차 점수는 빠짐) · 동점은 추첨 · 순서는 아래 시드 칸에서 고칠 수 있습니다.
           </p>
         </div>
@@ -198,12 +198,12 @@ export default function SeedPanel({
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-3">
           {picks.map((p, i) => (
             <div key={i} className="flex items-center gap-2">
-              <span className="w-14 shrink-0 text-xs font-bold text-amber-700 bg-amber-50 border border-amber-200 rounded px-1.5 py-1 text-center">
+              <span className="w-14 shrink-0 text-xs font-bold text-wait bg-waitSoft border border-wait/30 rounded px-1.5 py-1 text-center">
                 {i + 1}번 시드
               </span>
               <select value={p}
                 onChange={e => setPicks(prev => prev.map((x, j) => (j === i ? e.target.value : x)))}
-                className={`flex-1 min-w-0 border rounded-lg px-2 py-1.5 text-sm ${p ? '' : 'border-amber-300 text-stone-400'}`}>
+                className={`flex-1 min-w-0 border rounded-lg px-2 py-1.5 text-sm ${p ? '' : 'border-wait/30 text-faint'}`}>
                 <option value="">— 선택 —</option>
                 {sorted.map(c => (
                   <option key={c.id} value={c.id} disabled={picks.includes(c.id) && c.id !== p}>{c.name}</option>
@@ -215,13 +215,13 @@ export default function SeedPanel({
       )}
 
       {enabled && overLimit && (
-        <p className="text-xs text-red-600 mt-2">
+        <p className="text-xs text-live mt-2">
           ⚠️ 시드가 조 수({limit})보다 많습니다. 시드 수를 줄이거나 조당 인원을 줄여주세요.
           {loadRanking && ` (전체 랭킹제는 ${candidates.length}${unit} 모두 시드일 때만)`}
         </p>
       )}
-      {note && <p className={`text-xs mt-2 ${note.startsWith('❌') ? 'text-red-600' : note.startsWith('✅') ? 'text-green-600' : 'text-amber-700'}`}>{note}</p>}
-      <p className="text-xs text-stone-400 mt-2">
+      {note && <p className={`text-xs mt-2 ${note.startsWith('❌') ? 'text-live' : note.startsWith('✅') ? 'text-accent' : 'text-wait'}`}>{note}</p>}
+      <p className="text-xs text-faint mt-2">
         * 예선: 시드끼리 서로 다른 조 (1번 시드 → 1번째 조 …) · 본선: 시드 조 1위가 시드 자리에 —
         1·2번은 대진 양 끝(결승에서만 만남), 3·4번은 서로 다른 4분의1. 시드를 바꾸면 조편성을 다시 해야 예선에 반영됩니다.
         {isFull && ' · 전체 랭킹제: 1위부터 1조·2조… 순으로 넣고 다음 줄은 거꾸로 (1조 = 1위·끝순위 …), 조 첫 경기는 1번 vs 2번.'}

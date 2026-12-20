@@ -80,7 +80,7 @@ export function DivisionTabs({ divisions, selected, onSelect }: {
       {divisions.map(d => (
         <button key={d.id} onClick={() => onSelect(d.id)}
           className={`px-4 py-1.5 rounded-full text-sm font-medium whitespace-nowrap transition-all ${
-            selected === d.id ? 'bg-tennis-600 text-white' : 'bg-stone-100 text-stone-600 hover:bg-stone-200'
+            selected === d.id ? 'bg-accent text-white' : 'bg-soft2 text-sub hover:bg-soft2'
           }`}>
           {d.name}
         </button>

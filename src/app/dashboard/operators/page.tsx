@@ -117,12 +117,12 @@ export default function OperatorsPage() {
 
   const eventName = (id: string) => events.find(e => e.id === id)?.name || id.slice(0, 8)
 
-  if (loading) return <p className="text-stone-400">불러오는 중...</p>
+  if (loading) return <p className="text-faint">불러오는 중...</p>
   if (forbidden) return (
     <div className="max-w-2xl mx-auto bg-white rounded-xl border p-6 text-center">
       <div className="text-3xl mb-2">🔒</div>
       <p className="font-semibold">메인 관리자만 접근할 수 있습니다.</p>
-      <p className="text-xs text-stone-400 mt-1">운영자 계정 생성·배정은 메인 관리자에게 요청하세요.</p>
+      <p className="text-xs text-faint mt-1">운영자 계정 생성·배정은 메인 관리자에게 요청하세요.</p>
     </div>
   )
 
@@ -130,13 +130,13 @@ export default function OperatorsPage() {
     <div className="max-w-3xl mx-auto space-y-6">
       <div>
         <h1 className="text-2xl font-bold">👤 운영자 관리</h1>
-        <p className="text-sm text-stone-500 mt-1">
+        <p className="text-sm text-sub mt-1">
           대회별 운영자 계정을 만들고 담당 대회를 배정합니다. 운영자는 로그인하면 <b>배정된 대회만</b> 보입니다.
         </p>
       </div>
 
       {msg && (
-        <p className={`text-sm rounded-lg px-3 py-2 ${msg.startsWith('✅') ? 'bg-green-50 text-green-700' : 'bg-red-50 text-red-700'}`}>{msg}</p>
+        <p className={`text-sm rounded-lg px-3 py-2 ${msg.startsWith('✅') ? 'bg-soft2 text-accent' : 'bg-liveSoft text-live'}`}>{msg}</p>
       )}
 
       {/* 신규 운영자 */}
@@ -144,19 +144,19 @@ export default function OperatorsPage() {
         <h2 className="font-bold">➕ 운영자 추가</h2>
         <div className="grid sm:grid-cols-3 gap-2">
           <input type="email" placeholder="이메일 (로그인 ID)" value={email} onChange={e => setEmail(e.target.value)}
-            className="border border-stone-300 rounded-lg px-3 py-2 text-sm" autoComplete="off" />
+            className="border border-line rounded-lg px-3 py-2 text-sm" autoComplete="off" />
           <input type="password" placeholder="비밀번호 (6자 이상)" value={password} onChange={e => setPassword(e.target.value)}
-            className="border border-stone-300 rounded-lg px-3 py-2 text-sm" autoComplete="new-password" />
+            className="border border-line rounded-lg px-3 py-2 text-sm" autoComplete="new-password" />
           <input type="text" placeholder="운영자 이름 (예: ○○협회)" value={name} onChange={e => setName(e.target.value)}
-            className="border border-stone-300 rounded-lg px-3 py-2 text-sm" />
+            className="border border-line rounded-lg px-3 py-2 text-sm" />
         </div>
         <div>
-          <p className="text-xs text-stone-500 mb-1">담당 대회 (나중에 바꿀 수 있어요)</p>
+          <p className="text-xs text-sub mb-1">담당 대회 (나중에 바꿀 수 있어요)</p>
           <div className="flex flex-wrap gap-2">
-            {events.length === 0 && <span className="text-xs text-stone-400">대회가 없습니다.</span>}
+            {events.length === 0 && <span className="text-xs text-faint">대회가 없습니다.</span>}
             {events.map(ev => (
               <label key={ev.id} className={`text-xs border rounded-full px-3 py-1 cursor-pointer select-none ${
-                newEventIds.includes(ev.id) ? 'bg-blue-600 text-white border-blue-600' : 'bg-white text-stone-600 border-stone-300 hover:border-blue-300'}`}>
+                newEventIds.includes(ev.id) ? 'bg-ink text-white border-ink2' : 'bg-white text-sub border-line hover:border-line'}`}>
                 <input type="checkbox" className="hidden" checked={newEventIds.includes(ev.id)}
                   onChange={() => setNewEventIds(toggle(newEventIds, ev.id))} />
                 {ev.name} <span className="opacity-60">({ev.date})</span>
@@ -165,37 +165,37 @@ export default function OperatorsPage() {
           </div>
         </div>
         <button onClick={createOperator} disabled={creating}
-          className="bg-blue-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-blue-700 disabled:opacity-50">
+          className="bg-ink text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-ink2 disabled:opacity-50">
           {creating ? '생성 중...' : '운영자 계정 생성'}
         </button>
       </div>
 
       {/* 운영자 목록 */}
       <div className="bg-white rounded-xl border p-5 space-y-3">
-        <h2 className="font-bold">운영자 목록 <span className="text-xs text-stone-400 font-normal">({operators.length}명)</span></h2>
-        {operators.length === 0 && <p className="text-sm text-stone-400">아직 운영자가 없습니다. 위에서 추가하세요.</p>}
+        <h2 className="font-bold">운영자 목록 <span className="text-xs text-faint font-normal">({operators.length}명)</span></h2>
+        {operators.length === 0 && <p className="text-sm text-faint">아직 운영자가 없습니다. 위에서 추가하세요.</p>}
         {operators.map(op => (
-          <div key={op.id} className="border border-stone-200 rounded-xl p-4 space-y-2">
+          <div key={op.id} className="border border-line rounded-xl p-4 space-y-2">
             <div className="flex items-start justify-between gap-2 flex-wrap">
               <div className="min-w-0">
                 <div className="font-semibold text-sm">{op.display_name || '(이름 없음)'}</div>
-                <div className="text-xs text-stone-400 truncate">{op.email}</div>
+                <div className="text-xs text-faint truncate">{op.email}</div>
               </div>
               <div className="flex gap-3 text-xs">
-                <button onClick={() => resetPassword(op)} disabled={busyId === op.id} className="text-blue-600 hover:underline disabled:opacity-50">비밀번호 재설정</button>
-                <button onClick={() => removeOperator(op)} disabled={busyId === op.id} className="text-stone-400 hover:text-red-500 disabled:opacity-50">삭제</button>
+                <button onClick={() => resetPassword(op)} disabled={busyId === op.id} className="text-ink hover:underline disabled:opacity-50">비밀번호 재설정</button>
+                <button onClick={() => removeOperator(op)} disabled={busyId === op.id} className="text-faint hover:text-live disabled:opacity-50">삭제</button>
               </div>
             </div>
             <div>
-              <p className="text-xs text-stone-500 mb-1">
-                담당 대회 {op.event_ids.length === 0 && <span className="text-amber-600">— 배정된 대회가 없어 로그인해도 볼 대회가 없습니다</span>}
+              <p className="text-xs text-sub mb-1">
+                담당 대회 {op.event_ids.length === 0 && <span className="text-wait">— 배정된 대회가 없어 로그인해도 볼 대회가 없습니다</span>}
               </p>
               <div className="flex flex-wrap gap-2">
                 {events.map(ev => {
                   const on = op.event_ids.includes(ev.id)
                   return (
                     <label key={ev.id} className={`text-xs border rounded-full px-3 py-1 cursor-pointer select-none ${busyId === op.id ? 'opacity-50' : ''} ${
-                      on ? 'bg-blue-600 text-white border-blue-600' : 'bg-white text-stone-600 border-stone-300 hover:border-blue-300'}`}>
+                      on ? 'bg-ink text-white border-ink2' : 'bg-white text-sub border-line hover:border-line'}`}>
                       <input type="checkbox" className="hidden" checked={on} disabled={busyId === op.id}
                         onChange={() => saveEvents(op, toggle(op.event_ids, ev.id))} />
                       {ev.name}
@@ -204,14 +204,14 @@ export default function OperatorsPage() {
                 })}
               </div>
               {op.event_ids.some(id => !events.find(e => e.id === id)) && (
-                <p className="text-[11px] text-stone-400 mt-1">* 목록에 없는 대회 배정: {op.event_ids.filter(id => !events.find(e => e.id === id)).map(eventName).join(', ')}</p>
+                <p className="text-[11px] text-faint mt-1">* 목록에 없는 대회 배정: {op.event_ids.filter(id => !events.find(e => e.id === id)).map(eventName).join(', ')}</p>
               )}
             </div>
           </div>
         ))}
       </div>
 
-      <p className="text-xs text-stone-400">
+      <p className="text-xs text-faint">
         * 화면 격리 방식입니다. 운영자에겐 배정된 대회만 보이며 실수로 다른 대회를 건드리는 것을 막습니다.
       </p>
     </div>

@@ -292,7 +292,7 @@ export default function DashboardPage() {
 
   if (!eventId) {
     return (
-      <div className="max-w-2xl mx-auto p-6 text-center text-gray-400 mt-20">
+      <div className="max-w-2xl mx-auto p-6 text-center text-faint mt-20">
         <div className="text-4xl mb-4">🏆</div>
         <p className="font-medium">이벤트를 선택해주세요.</p>
         <p className="text-sm mt-1">상단 헤더에서 이벤트를 선택하면 대시보드가 나타납니다.</p>
@@ -300,8 +300,8 @@ export default function DashboardPage() {
     )
   }
 
-  if (loading) return <div className="p-6 text-center text-gray-400">불러오는 중...</div>
-  if (!stats)  return <div className="p-6 text-center text-gray-400">데이터 없음</div>
+  if (loading) return <div className="p-6 text-center text-faint">불러오는 중...</div>
+  if (!stats)  return <div className="p-6 text-center text-faint">데이터 없음</div>
 
   const totalAll    = stats.totalMatches + stats.totalTies
   // 대회 종류 (event_type 없으면 클럽 유무로 추정)
@@ -312,10 +312,10 @@ export default function DashboardPage() {
   const tieProgressPct   = stats.totalTies > 0    ? Math.round(stats.finishedTies   / stats.totalTies   * 100) : 0
 
   function getProgressColor(pct: number) {
-    if (pct >= 100) return 'bg-green-500'
-    if (pct >= 70)  return 'bg-blue-500'
-    if (pct >= 30)  return 'bg-yellow-500'
-    return 'bg-orange-500'
+    if (pct >= 100) return 'bg-accent'
+    if (pct >= 70)  return 'bg-ink'
+    if (pct >= 30)  return 'bg-wait'
+    return 'bg-wait'
   }
   function formatTime(iso: string) {
     return new Date(iso).toLocaleString('ko-KR', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Seoul' })
@@ -337,7 +337,7 @@ export default function DashboardPage() {
     <div className="max-w-5xl mx-auto p-6 space-y-6">
 
       {/* ── 이벤트 헤더 ── */}
-      <div className="bg-gradient-to-r from-[#2d5016] to-[#4a7c59] rounded-2xl p-6 text-white">
+      <div className="bg-gradient-to-r from-ink to-ink2 rounded-2xl p-6 text-white">
         <div className="flex items-start justify-between">
           <div>
             <h1 className="text-2xl font-bold">{stats.event?.name}</h1>
@@ -365,7 +365,7 @@ export default function DashboardPage() {
         </div>
         {(stats.inProgressMatches + stats.inProgressTies) > 0 && (
           <div className="mt-3 flex items-center gap-2">
-            <span className="inline-block w-2 h-2 rounded-full bg-red-400 animate-pulse" />
+            <span className="inline-block w-2 h-2 rounded-full bg-live animate-pulse" />
             <span className="text-white/80 text-sm">현재 {stats.inProgressMatches + stats.inProgressTies}경기 진행 중</span>
           </div>
         )}
@@ -373,10 +373,10 @@ export default function DashboardPage() {
 
       {/* ── 진단: 통계 모두 0인데 참가팀이 있으면 데이터 fetch 의심 ── */}
       {totalAll === 0 && (stats.totalTeams > 0 || stats.totalClubs > 0) && (
-        <div className="bg-amber-50 border border-amber-300 rounded-xl p-4 text-sm">
-          <div className="font-bold text-amber-900 mb-1">⚠️ 경기 데이터가 0건으로 표시됩니다</div>
-          <div className="text-amber-800 text-xs space-y-1">
-            <p>· 조회된 이벤트: <code className="bg-amber-100 px-1.5 py-0.5 rounded">{eventId}</code></p>
+        <div className="bg-waitSoft border border-wait/30 rounded-xl p-4 text-sm">
+          <div className="font-bold text-wait mb-1">⚠️ 경기 데이터가 0건으로 표시됩니다</div>
+          <div className="text-wait text-xs space-y-1">
+            <p>· 조회된 이벤트: <code className="bg-waitSoft px-1.5 py-0.5 rounded">{eventId}</code></p>
             <p>· 가능 원인: (1) 매치 미생성, (2) Vercel 배포 진행중, (3) 브라우저 캐시(Ctrl+Shift+R 권장)</p>
             {isOperator
               ? <p>· 조편성·경기 생성은 메인 관리자가 합니다. 메인 관리자에게 요청하세요.</p>
@@ -388,15 +388,15 @@ export default function DashboardPage() {
       {/* ── 통계 카드 ── */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         {[
-          { val: stats.totalTeams || stats.totalClubs, label: '참가팀', color: 'text-blue-600' },
-          { val: finishedAll,                          label: '완료 경기', color: 'text-green-600' },
-          { val: stats.inProgressMatches + stats.inProgressTies, label: '진행 중', color: 'text-red-600', pulse: true },
-          { val: totalAll - finishedAll,               label: '남은 경기', color: 'text-orange-600' },
+          { val: stats.totalTeams || stats.totalClubs, label: '참가팀', color: 'text-ink' },
+          { val: finishedAll,                          label: '완료 경기', color: 'text-accent' },
+          { val: stats.inProgressMatches + stats.inProgressTies, label: '진행 중', color: 'text-live', pulse: true },
+          { val: totalAll - finishedAll,               label: '남은 경기', color: 'text-wait' },
         ].map((c, i) => (
           <div key={i} className="bg-white rounded-xl border p-4">
             <div className={`text-3xl font-black ${c.color}`}>{c.val}</div>
-            <div className="text-xs text-gray-500 mt-1 flex items-center gap-1">
-              {c.pulse && c.val > 0 && <span className="w-2 h-2 rounded-full bg-red-500 animate-pulse inline-block" />}
+            <div className="text-xs text-sub mt-1 flex items-center gap-1">
+              {c.pulse && c.val > 0 && <span className="w-2 h-2 rounded-full bg-live animate-pulse inline-block" />}
               {c.label}
             </div>
           </div>
@@ -405,37 +405,37 @@ export default function DashboardPage() {
 
       {/* ── 예상 경기 수 자동 계산 (조편성 기반, 시뮬레이터 통합) ── */}
       {stats.expectedMatches && stats.expectedMatches.total > 0 && (
-        <div className="bg-gradient-to-r from-indigo-50 to-blue-50 border border-indigo-200 rounded-xl p-5">
+        <div className="bg-gradient-to-r from-soft to-soft border border-line rounded-xl p-5">
           <div className="flex items-baseline justify-between mb-3 flex-wrap gap-2">
             <div>
-              <h3 className="text-sm font-bold text-indigo-900">📊 예상 총 경기 수 (조편성 기반 자동 계산)</h3>
-              <p className="text-[11px] text-indigo-600 mt-0.5">실제 매치 생성 여부와 무관하게 계산. 시뮬레이터와 동일 로직.</p>
+              <h3 className="text-sm font-bold text-ink">📊 예상 총 경기 수 (조편성 기반 자동 계산)</h3>
+              <p className="text-[11px] text-ink mt-0.5">실제 매치 생성 여부와 무관하게 계산. 시뮬레이터와 동일 로직.</p>
             </div>
-            <div className="text-3xl font-black text-indigo-700 tabular-nums">
-              {stats.expectedMatches.total}<span className="text-base text-indigo-400 ml-1">경기</span>
+            <div className="text-3xl font-black text-ink tabular-nums">
+              {stats.expectedMatches.total}<span className="text-base text-ink ml-1">경기</span>
             </div>
           </div>
           <div className="flex flex-wrap gap-4 text-xs mb-3">
-            <span className="text-stone-600">
-              · 예선(조별): <b className="text-stone-900 tabular-nums">{stats.expectedMatches.prelim}경기</b>
+            <span className="text-sub">
+              · 예선(조별): <b className="text-body tabular-nums">{stats.expectedMatches.prelim}경기</b>
             </span>
-            <span className="text-stone-600">
-              · 본선(토너먼트): <b className="text-stone-900 tabular-nums">{stats.expectedMatches.finals}경기</b>
+            <span className="text-sub">
+              · 본선(토너먼트): <b className="text-body tabular-nums">{stats.expectedMatches.finals}경기</b>
               {stats.expectedMatches.byes > 0 && (
-                <span className="text-amber-600 ml-1">(BYE {stats.expectedMatches.byes}개)</span>
+                <span className="text-wait ml-1">(BYE {stats.expectedMatches.byes}개)</span>
               )}
             </span>
-            <span className="text-stone-600">
-              · 실제 진행: <b className="text-stone-900 tabular-nums">{finishedAll}/{stats.expectedMatches.total}</b>
-              <span className="text-stone-400 ml-1">({Math.round(finishedAll / stats.expectedMatches.total * 100)}%)</span>
+            <span className="text-sub">
+              · 실제 진행: <b className="text-body tabular-nums">{finishedAll}/{stats.expectedMatches.total}</b>
+              <span className="text-faint ml-1">({Math.round(finishedAll / stats.expectedMatches.total * 100)}%)</span>
             </span>
           </div>
           {/* 부서별 상세 */}
           <details className="text-xs">
-            <summary className="cursor-pointer text-indigo-600 hover:text-indigo-800 font-semibold">부서별 상세 보기</summary>
+            <summary className="cursor-pointer text-ink hover:text-ink font-semibold">부서별 상세 보기</summary>
             <div className="mt-2 overflow-x-auto">
               <table className="w-full text-xs">
-                <thead className="text-stone-500 border-b border-indigo-100">
+                <thead className="text-sub border-b border-line">
                   <tr>
                     <th className="text-left py-1.5">부서</th>
                     <th className="text-right py-1.5">참가팀</th>
@@ -444,20 +444,20 @@ export default function DashboardPage() {
                     <th className="text-right py-1.5">진출</th>
                     <th className="text-right py-1.5">본선</th>
                     <th className="text-right py-1.5">BYE</th>
-                    <th className="text-right py-1.5 text-indigo-700">합계</th>
+                    <th className="text-right py-1.5 text-ink">합계</th>
                   </tr>
                 </thead>
                 <tbody>
                   {stats.expectedMatches.byDivision.map(d => (
-                    <tr key={d.division_id || 'none'} className="border-b border-indigo-50">
+                    <tr key={d.division_id || 'none'} className="border-b border-line">
                       <td className="py-1.5 font-medium">{d.name}</td>
                       <td className="text-right tabular-nums">{d.teamsInDiv}</td>
                       <td className="text-right tabular-nums">{d.groupCount}</td>
                       <td className="text-right tabular-nums">{d.prelim}</td>
                       <td className="text-right tabular-nums">{d.advance}</td>
                       <td className="text-right tabular-nums">{d.finals}</td>
-                      <td className="text-right tabular-nums text-amber-600">{d.byes || '-'}</td>
-                      <td className="text-right tabular-nums font-bold text-indigo-700">{d.prelim + d.finals}</td>
+                      <td className="text-right tabular-nums text-wait">{d.byes || '-'}</td>
+                      <td className="text-right tabular-nums font-bold text-ink">{d.prelim + d.finals}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -476,11 +476,11 @@ export default function DashboardPage() {
                 <span className="font-semibold text-sm">🎾 개인전</span>
                 <span className="text-sm font-bold">{matchProgressPct}%</span>
               </div>
-              <div className="bg-gray-100 rounded-full h-2.5 overflow-hidden">
+              <div className="bg-soft2 rounded-full h-2.5 overflow-hidden">
                 <div className={`h-2.5 rounded-full transition-all duration-700 ${getProgressColor(matchProgressPct)}`}
                   style={{ width: `${matchProgressPct}%` }} />
               </div>
-              <div className="text-xs text-gray-400 mt-1.5">
+              <div className="text-xs text-faint mt-1.5">
                 {stats.finishedMatches} / {stats.totalMatches}경기
                 {stats.inProgressMatches > 0 && ` · 진행중 ${stats.inProgressMatches}`}
               </div>
@@ -492,11 +492,11 @@ export default function DashboardPage() {
                 <span className="font-semibold text-sm">🏆 단체전</span>
                 <span className="text-sm font-bold">{tieProgressPct}%</span>
               </div>
-              <div className="bg-gray-100 rounded-full h-2.5 overflow-hidden">
+              <div className="bg-soft2 rounded-full h-2.5 overflow-hidden">
                 <div className={`h-2.5 rounded-full transition-all duration-700 ${getProgressColor(tieProgressPct)}`}
                   style={{ width: `${tieProgressPct}%` }} />
               </div>
-              <div className="text-xs text-gray-400 mt-1.5">
+              <div className="text-xs text-faint mt-1.5">
                 {stats.finishedTies} / {stats.totalTies}타이
                 {stats.inProgressTies > 0 && ` · 진행중 ${stats.inProgressTies}`}
               </div>
@@ -507,45 +507,45 @@ export default function DashboardPage() {
 
       {/* ── ✅ 동률 수동 조정 ── */}
       {tiedGroups.length > 0 && (
-        <div className="bg-amber-50 border border-amber-300 rounded-xl overflow-hidden">
+        <div className="bg-waitSoft border border-wait/30 rounded-xl overflow-hidden">
           <button
             onClick={() => setShowTieAdjust(!showTieAdjust)}
             className="w-full flex items-center justify-between px-4 py-3 text-left">
             <div className="flex items-center gap-2">
-              <span className="text-amber-600 font-bold text-sm">⚠️ 동률 발생 — 수동 순위 조정 필요</span>
-              <span className="bg-amber-500 text-white text-xs px-2 py-0.5 rounded-full">{tiedGroups.length}그룹</span>
+              <span className="text-wait font-bold text-sm">⚠️ 동률 발생 — 수동 순위 조정 필요</span>
+              <span className="bg-wait text-white text-xs px-2 py-0.5 rounded-full">{tiedGroups.length}그룹</span>
             </div>
-            <span className="text-amber-500 text-sm">{showTieAdjust ? '▲ 접기' : '▼ 열기'}</span>
+            <span className="text-wait text-sm">{showTieAdjust ? '▲ 접기' : '▼ 열기'}</span>
           </button>
 
           {showTieAdjust && (
-            <div className="px-4 pb-4 space-y-4 border-t border-amber-200">
-              <p className="text-xs text-amber-600 pt-3">
+            <div className="px-4 pb-4 space-y-4 border-t border-wait/30">
+              <p className="text-xs text-wait pt-3">
                 동률인 팀의 순위를 직접 지정해주세요. (1 = 1위, 2 = 2위 등)<br />
-                단, teams 테이블에 <code className="bg-amber-100 px-1 rounded">manual_rank</code> 컬럼이 필요합니다.
+                단, teams 테이블에 <code className="bg-waitSoft px-1 rounded">manual_rank</code> 컬럼이 필요합니다.
               </p>
               {adjustMsg && (
-                <div className={`text-xs px-3 py-2 rounded-lg whitespace-pre-wrap ${adjustMsg.startsWith('✅') ? 'bg-green-50 text-green-700' : 'bg-red-50 text-red-700'}`}>
+                <div className={`text-xs px-3 py-2 rounded-lg whitespace-pre-wrap ${adjustMsg.startsWith('✅') ? 'bg-soft2 text-accent' : 'bg-liveSoft text-live'}`}>
                   {adjustMsg}
                 </div>
               )}
               {tiedGroups.map(g => (
-                <div key={g.id} className="bg-white rounded-xl border border-amber-200 overflow-hidden">
-                  <div className="bg-amber-100 px-3 py-2 text-xs font-bold text-amber-800">
+                <div key={g.id} className="bg-white rounded-xl border border-wait/30 overflow-hidden">
+                  <div className="bg-waitSoft px-3 py-2 text-xs font-bold text-wait">
                     {g.division_name} · {g.group_label}
                   </div>
-                  <div className="divide-y divide-stone-100">
+                  <div className="divide-y divide-line">
                     {g.teams.map((t: any) => (
                       <div key={t.id} className="flex items-center gap-3 px-3 py-2.5">
-                        <span className="flex-1 text-sm font-medium text-stone-800">{t.name}</span>
-                        <span className="text-xs text-stone-400">{t.wins}승 / 득실 {t.diff > 0 ? '+' : ''}{t.diff}</span>
+                        <span className="flex-1 text-sm font-medium text-body">{t.name}</span>
+                        <span className="text-xs text-faint">{t.wins}승 / 득실 {t.diff > 0 ? '+' : ''}{t.diff}</span>
                         <div className="flex items-center gap-1">
-                          <span className="text-xs text-stone-400">순위:</span>
+                          <span className="text-xs text-faint">순위:</span>
                           <select
                             defaultValue={t.manualRank ?? ''}
                             disabled={adjusting}
                             onChange={e => saveManualRank(t.id, e.target.value ? parseInt(e.target.value) : null)}
-                            className="border border-amber-300 rounded-lg px-2 py-1 text-sm font-bold text-stone-700 bg-white focus:outline-none focus:border-amber-500 disabled:opacity-50">
+                            className="border border-wait/30 rounded-lg px-2 py-1 text-sm font-bold text-body bg-white focus:outline-none focus:border-wait disabled:opacity-50">
                             <option value="">-</option>
                             {g.teams.map((_: any, i: number) => (
                               <option key={i+1} value={i+1}>{i+1}위</option>
@@ -557,8 +557,8 @@ export default function DashboardPage() {
                   </div>
                 </div>
               ))}
-              <p className="text-xs text-amber-500">
-                * SQL 한 줄 추가: <code className="bg-amber-100 px-1 rounded">ALTER TABLE teams ADD COLUMN IF NOT EXISTS manual_rank int;</code>
+              <p className="text-xs text-wait">
+                * SQL 한 줄 추가: <code className="bg-waitSoft px-1 rounded">ALTER TABLE teams ADD COLUMN IF NOT EXISTS manual_rank int;</code>
               </p>
             </div>
           )}
@@ -569,41 +569,41 @@ export default function DashboardPage() {
       <div className="bg-white rounded-xl border overflow-hidden">
         <button
           onClick={() => setShowResults(!showResults)}
-          className="w-full flex items-center justify-between px-4 py-3 text-left hover:bg-stone-50">
+          className="w-full flex items-center justify-between px-4 py-3 text-left hover:bg-soft">
           <div className="flex items-center gap-2">
             <span className="font-semibold text-sm">📋 경기결과 목록</span>
-            <span className="bg-[#2d5016] text-white text-xs px-2 py-0.5 rounded-full">{allMatches.length}경기</span>
+            <span className="bg-ink text-white text-xs px-2 py-0.5 rounded-full">{allMatches.length}경기</span>
           </div>
-          <span className="text-stone-400 text-sm">{showResults ? '▲ 접기' : '▼ 열기'}</span>
+          <span className="text-faint text-sm">{showResults ? '▲ 접기' : '▼ 열기'}</span>
         </button>
 
         {showResults && (
           <div className="border-t">
-            <div className="flex gap-2 px-4 py-3 overflow-x-auto border-b bg-stone-50">
+            <div className="flex gap-2 px-4 py-3 overflow-x-auto border-b bg-soft">
               {uniqueDates.length > 0 && (
                 <>
                   <button onClick={() => setDateMatchFilter('ALL_DATE')}
-                    className={`px-3 py-1 rounded-full text-xs font-medium whitespace-nowrap transition-all ${dateMatchFilter === 'ALL_DATE' ? 'bg-stone-700 text-white' : 'bg-white border text-stone-600'}`}>
+                    className={`px-3 py-1 rounded-full text-xs font-medium whitespace-nowrap transition-all ${dateMatchFilter === 'ALL_DATE' ? 'bg-ink text-white' : 'bg-white border text-sub'}`}>
                     전체 날짜
                   </button>
                   {uniqueDates.map(date => (
                     <button key={date} onClick={() => setDateMatchFilter(date)}
-                      className={`px-3 py-1 rounded-full text-xs font-medium whitespace-nowrap transition-all ${dateMatchFilter === date ? 'bg-blue-600 text-white' : 'bg-white border text-stone-600'}`}>
+                      className={`px-3 py-1 rounded-full text-xs font-medium whitespace-nowrap transition-all ${dateMatchFilter === date ? 'bg-ink text-white' : 'bg-white border text-sub'}`}>
                       {new Date(date).toLocaleDateString('ko-KR', { month: 'numeric', day: 'numeric', weekday: 'short' })}
                     </button>
                   ))}
-                  <div className="w-px bg-stone-200 mx-1" />
+                  <div className="w-px bg-soft2 mx-1" />
                 </>
               )}
               <button onClick={() => setMatchFilter('ALL')}
-                className={`px-3 py-1 rounded-full text-xs font-medium whitespace-nowrap transition-all ${matchFilter === 'ALL' ? 'bg-[#2d5016] text-white' : 'bg-white border text-stone-600'}`}>
+                className={`px-3 py-1 rounded-full text-xs font-medium whitespace-nowrap transition-all ${matchFilter === 'ALL' ? 'bg-ink text-white' : 'bg-white border text-sub'}`}>
                 전체 ({allMatches.length})
               </button>
               {divisions.map((d: any) => {
                 const cnt = allMatches.filter(m => m.division_id === d.id).length
                 return (
                   <button key={d.id} onClick={() => setMatchFilter(d.id)}
-                    className={`px-3 py-1 rounded-full text-xs font-medium whitespace-nowrap transition-all ${matchFilter === d.id ? 'bg-[#2d5016] text-white' : 'bg-white border text-stone-600'}`}>
+                    className={`px-3 py-1 rounded-full text-xs font-medium whitespace-nowrap transition-all ${matchFilter === d.id ? 'bg-ink text-white' : 'bg-white border text-sub'}`}>
                     {d.name}{d.match_date ? ` (${new Date(d.match_date).toLocaleDateString('ko-KR', { month: 'numeric', day: 'numeric' })})` : ''} ({cnt})
                   </button>
                 )
@@ -611,25 +611,25 @@ export default function DashboardPage() {
             </div>
 
             {filteredMatches.length === 0 ? (
-              <div className="text-center py-8 text-stone-400 text-sm">완료된 경기가 없습니다.</div>
+              <div className="text-center py-8 text-faint text-sm">완료된 경기가 없습니다.</div>
             ) : (
               <div className="divide-y max-h-[480px] overflow-y-auto">
                 {filteredMatches.map(m => (
-                  <div key={m.id} className="flex items-center px-4 py-2.5 hover:bg-stone-50">
-                    <div className="flex-shrink-0 w-16 text-xs text-stone-400 leading-tight">
+                  <div key={m.id} className="flex items-center px-4 py-2.5 hover:bg-soft">
+                    <div className="flex-shrink-0 w-16 text-xs text-faint leading-tight">
                       <div>{m.group_label || m.round}</div>
-                      {m.court && <div className="text-[#2d5016]">{m.court}</div>}
+                      {m.court && <div className="text-ink">{m.court}</div>}
                     </div>
                     <div className="flex-1 flex items-center gap-2 min-w-0">
-                      <span className={`flex-1 text-sm truncate text-right ${m.winner_team_id === m.team_a_id ? 'font-bold text-[#2d5016]' : 'text-stone-600'}`}>
+                      <span className={`flex-1 text-sm truncate text-right ${m.winner_team_id === m.team_a_id ? 'font-bold text-ink' : 'text-sub'}`}>
                         {m.team_a_name}
                       </span>
-                      <span className="flex-shrink-0 text-base font-black text-stone-800 px-2">{m.score}</span>
-                      <span className={`flex-1 text-sm truncate ${m.winner_team_id === m.team_b_id ? 'font-bold text-[#2d5016]' : 'text-stone-600'}`}>
+                      <span className="flex-shrink-0 text-base font-black text-body px-2">{m.score}</span>
+                      <span className={`flex-1 text-sm truncate ${m.winner_team_id === m.team_b_id ? 'font-bold text-ink' : 'text-sub'}`}>
                         {m.team_b_name}
                       </span>
                     </div>
-                    <div className="flex-shrink-0 w-12 text-right text-xs text-stone-400">
+                    <div className="flex-shrink-0 w-12 text-right text-xs text-faint">
                       {formatTime(m.updated_at)}
                     </div>
                   </div>
@@ -657,10 +657,10 @@ export default function DashboardPage() {
           { href: '/dashboard/logs',            emoji: '👥', label: '접속 로그',   desc: '공개 페이지 접속 통계' },
         ].filter(item => !(isOperator && isAdminOnlyPath(item.href))).map(item => (
           <Link key={item.href} href={item.href}
-            className="bg-white rounded-xl border p-4 hover:shadow-md hover:border-blue-300 transition-all">
+            className="bg-white rounded-xl border p-4 hover:shadow-md hover:border-line transition-all">
             <div className="text-2xl mb-2">{item.emoji}</div>
             <div className="font-semibold text-sm">{item.label}</div>
-            <div className="text-xs text-gray-400 mt-0.5">{item.desc}</div>
+            <div className="text-xs text-faint mt-0.5">{item.desc}</div>
           </Link>
         ))}
       </div>
@@ -675,9 +675,9 @@ export default function DashboardPage() {
                 <span className="text-lg">{a.type === 'tie' ? '🏆' : '🎾'}</span>
                 <div className="flex-1 min-w-0">
                   <div className="text-sm font-medium truncate">{a.desc}</div>
-                  <div className="text-xs text-gray-400">{a.detail}</div>
+                  <div className="text-xs text-faint">{a.detail}</div>
                 </div>
-                <span className="text-xs text-gray-400 flex-shrink-0">{formatTime(a.time)}</span>
+                <span className="text-xs text-faint flex-shrink-0">{formatTime(a.time)}</span>
               </div>
             ))}
           </div>
@@ -685,7 +685,7 @@ export default function DashboardPage() {
       )}
 
       <div className="text-center">
-        <button onClick={loadStats} className="text-xs text-gray-400 hover:text-gray-600">🔄 새로고침</button>
+        <button onClick={loadStats} className="text-xs text-faint hover:text-sub">🔄 새로고침</button>
       </div>
     </div>
   )

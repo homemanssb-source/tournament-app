@@ -189,7 +189,7 @@ export default function TournamentPage() {
   const hasBracket = bracket.length > 0
   const hasTbd = tbdSlots.length > 0
 
-  if (!eventId) return <p className="text-stone-400">대회를 먼저 선택해주세요.</p>
+  if (!eventId) return <p className="text-faint">대회를 먼저 선택해주세요.</p>
 
   return (
     <div>
@@ -197,14 +197,14 @@ export default function TournamentPage() {
       <DivisionTabs divisions={divisions} selected={selected} onSelect={setSelected} />
 
       {isLeague && (
-        <div className="mb-4 p-4 rounded-xl border border-tennis-200 bg-tennis-50 text-sm text-tennis-800">
+        <div className="mb-4 p-4 rounded-xl border border-accent/30 bg-soft2 text-sm text-accent">
           🔁 <b>풀리그 부서</b>입니다 — 본선 없이 리그 순위로 입상이 정해집니다. 순위·동률 지정은 <b>조편성</b> 화면에서 하세요.
         </div>
       )}
 
       {msg && (
         <div className={`mb-4 p-3 rounded-xl text-sm ${
-          msg.startsWith('✅') ? 'bg-tennis-50 text-tennis-700' : 'bg-red-50 text-red-600'
+          msg.startsWith('✅') ? 'bg-soft2 text-accent' : 'bg-liveSoft text-live'
         }`}>
           {msg}
         </div>
@@ -213,8 +213,8 @@ export default function TournamentPage() {
       {/* 조별 진행 현황 카드 */}
       <div className={`mb-4 p-4 rounded-xl border text-sm ${
         allGroupsDone
-          ? 'bg-green-50 border-green-200 text-green-800'
-          : 'bg-amber-50 border-amber-200 text-amber-800'
+          ? 'bg-soft2 border-accent/30 text-accent'
+          : 'bg-waitSoft border-wait/30 text-wait'
       }`}>
         <div className="flex items-center justify-between mb-2">
           <span className="font-semibold">
@@ -233,10 +233,10 @@ export default function TournamentPage() {
               return (
                 <div key={g.id} className={`flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium ${
                   done
-                    ? 'bg-green-100 text-green-700'
+                    ? 'bg-soft2 text-accent'
                     : g.finished > 0
-                      ? 'bg-amber-100 text-amber-700'
-                      : 'bg-stone-100 text-stone-500'
+                      ? 'bg-waitSoft text-wait'
+                      : 'bg-soft2 text-sub'
                 }`}>
                   <span>{done ? '✓' : `${g.finished}/${g.total}`}</span>
                   <span>{g.name}</span>
@@ -252,7 +252,7 @@ export default function TournamentPage() {
         <div className="bg-white rounded-xl border p-4 mb-4">
           <div className="flex flex-wrap gap-3 items-center mb-3">
             <div className="flex items-center gap-2">
-              <label className="text-sm text-stone-600">조별 진출:</label>
+              <label className="text-sm text-sub">조별 진출:</label>
               <select
                 value={advancePerGroup}
                 onChange={e => setAdvancePerGroup(Number(e.target.value))}
@@ -269,7 +269,7 @@ export default function TournamentPage() {
               <button
                 onClick={() => generateTournament(false)}
                 disabled={generating}
-                className="bg-tennis-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-tennis-700 disabled:opacity-50"
+                className="bg-accent text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-ink2 disabled:opacity-50"
               >
                 {generating ? '생성 중...' : '🏆 본선 토너먼트 생성'}
               </button>
@@ -279,14 +279,14 @@ export default function TournamentPage() {
                 <button
                   onClick={() => generateTournament(true)}
                   disabled={generating}
-                  className="bg-blue-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-blue-700 disabled:opacity-50"
+                  className="bg-ink text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-ink2 disabled:opacity-50"
                 >
                   {generating ? '생성 중...' : '🚀 본선 브래킷 미리 생성 (TBD)'}
                 </button>
                 <button
                   onClick={() => generateTournament(false)}
                   disabled={generating}
-                  className="bg-stone-400 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-stone-500 disabled:opacity-50"
+                  className="bg-faint text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-faint disabled:opacity-50"
                 >
                   {generating ? '생성 중...' : '🏆 예선 완료 후 생성'}
                 </button>
@@ -295,13 +295,13 @@ export default function TournamentPage() {
           </div>
 
           <div className="mt-2 space-y-0.5">
-            <p className="text-xs text-stone-400">* 시드 배치 + BYE 자동 배정 + 같은 조 1R 회피</p>
-            <p className="text-xs text-stone-400">
+            <p className="text-xs text-faint">* 시드 배치 + BYE 자동 배정 + 같은 조 1R 회피</p>
+            <p className="text-xs text-faint">
               * 시드(조편성 화면에서 지정): 시드 선수가 속한 조의 1위가 시드 자리 — 1·2번 시드 조는 대진 양 끝(결승에서만 만남),
               BYE 는 상위 시드부터. 시드가 없으면 조 1위끼리 랜덤.
             </p>
             {!allGroupsDone && (
-              <p className="text-xs text-blue-500">
+              <p className="text-xs text-ink">
                 * 미리 생성 시: 완료된 조는 실제 팀명, 미완료 조는 "A조 1위" 형태로 표시됩니다.
                 조 경기가 끝나면 자동으로 팀명이 채워집니다.
               </p>
@@ -316,7 +316,7 @@ export default function TournamentPage() {
           <div className="flex flex-wrap gap-2 items-center">
             <button
               onClick={deleteTournament}
-              className="bg-red-100 text-red-600 px-4 py-2 rounded-lg text-sm font-medium hover:bg-red-200"
+              className="bg-liveSoft text-live px-4 py-2 rounded-lg text-sm font-medium hover:bg-liveSoft"
             >
               🗑️ 삭제
             </button>
@@ -332,7 +332,7 @@ export default function TournamentPage() {
                       key={g.id}
                       onClick={() => fillGroupSlots(g.id, g.name)}
                       disabled={filling === g.id}
-                      className="bg-blue-100 text-blue-700 px-3 py-1.5 rounded-lg text-xs font-medium hover:bg-blue-200 disabled:opacity-50"
+                      className="bg-soft2 text-ink px-3 py-1.5 rounded-lg text-xs font-medium hover:bg-soft2 disabled:opacity-50"
                     >
                       {filling === g.id ? '처리 중...' : `✅ ${g.name} 슬롯 채우기`}
                     </button>
@@ -344,13 +344,13 @@ export default function TournamentPage() {
 
           {/* TBD 현황 요약 */}
           {hasTbd && (
-            <div className="mt-3 p-3 bg-blue-50 rounded-lg border border-blue-100">
-              <p className="text-xs font-semibold text-blue-800 mb-1.5">
+            <div className="mt-3 p-3 bg-soft2 rounded-lg border border-line">
+              <p className="text-xs font-semibold text-ink mb-1.5">
                 ⏳ TBD 슬롯 {tbdSlots.length}개 — 조 경기 완료 시 자동으로 팀명이 채워집니다
               </p>
               <div className="flex flex-wrap gap-1">
                 {tbdSlots.map((t, i) => (
-                  <span key={i} className="text-xs bg-blue-100 text-blue-700 px-2 py-0.5 rounded-full">
+                  <span key={i} className="text-xs bg-soft2 text-ink px-2 py-0.5 rounded-full">
                     {t.label}
                   </span>
                 ))}
@@ -359,16 +359,16 @@ export default function TournamentPage() {
           )}
 
           {!hasTbd && !allGroupsDone && (
-            <p className="text-xs text-stone-400 mt-2">모든 TBD 슬롯이 채워졌습니다 ✓</p>
+            <p className="text-xs text-faint mt-2">모든 TBD 슬롯이 채워졌습니다 ✓</p>
           )}
         </div>
       )}
 
       {/* 브래킷 표시 */}
       {loading ? (
-        <p className="text-stone-400 text-center py-10">불러오는 중...</p>
+        <p className="text-faint text-center py-10">불러오는 중...</p>
       ) : bracket.length === 0 ? (
-        <p className="text-stone-400 text-center py-10">아직 본선 토너먼트가 없습니다.</p>
+        <p className="text-faint text-center py-10">아직 본선 토너먼트가 없습니다.</p>
       ) : (
         <div className="bg-white rounded-xl border p-4 overflow-hidden">
           <TournamentBracket matches={bracket} />

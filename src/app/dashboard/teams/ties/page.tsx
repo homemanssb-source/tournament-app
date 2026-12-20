@@ -329,11 +329,11 @@ export default function TiesPage() {
     return `${mins}분`;
   }
 
-  if (loading) return <div className="p-8 text-center text-gray-500">불러오는 중...</div>;
+  if (loading) return <div className="p-8 text-center text-sub">불러오는 중...</div>;
   if (ties.length === 0) return (
     <div className="max-w-5xl mx-auto p-6">
       <h1 className="text-2xl font-bold mb-4">대전 관리</h1>
-      <div className="bg-gray-50 rounded-lg border border-dashed p-8 text-center text-gray-400">
+      <div className="bg-soft rounded-lg border border-dashed p-8 text-center text-faint">
         타이가 없습니다. 먼저 조편성에서 타이를 생성하세요.
       </div>
     </div>
@@ -346,7 +346,7 @@ export default function TiesPage() {
     <div className="max-w-5xl mx-auto p-6 space-y-6">
       <div className="flex items-center justify-between">
         <h1 className="text-2xl font-bold">대전 관리</h1>
-        <span className="text-sm text-gray-500">
+        <span className="text-sm text-sub">
           전체 {ties.length}타이 · 완료 {ties.filter(t => t.status === 'completed').length}
         </span>
       </div>
@@ -357,7 +357,7 @@ export default function TiesPage() {
           {divisions.map(d => (
             <button key={d.id} onClick={() => setSelectedDiv(d.id)}
               className={`px-4 py-1.5 rounded-full text-sm font-medium whitespace-nowrap transition-all ${
-                selectedDiv === d.id ? 'bg-blue-600 text-white' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
+                selectedDiv === d.id ? 'bg-ink text-white' : 'bg-soft2 text-sub hover:bg-soft2'
               }`}>{d.name}{(d as any).team_match_type ? ` (${(d as any).team_match_type === '5_doubles' ? 5 : 3}복식)` : ''}</button>
           ))}
         </div>
@@ -385,89 +385,89 @@ export default function TiesPage() {
 
             return (
               <div key={tie.id} className={`bg-white rounded-lg border overflow-hidden ${
-                tie.status === 'completed' ? 'border-green-300' :
-                tie.status === 'in_progress' ? 'border-red-300' : ''
+                tie.status === 'completed' ? 'border-accent/30' :
+                tie.status === 'in_progress' ? 'border-live/30' : ''
               }`}>
                 {/* tie 헤더 */}
                 <div onClick={() => handleSelectTie(tie)}
-                  className={`p-4 cursor-pointer hover:bg-gray-50 transition ${
-                    tie.status === 'completed' ? 'bg-green-50/30' :
-                    tie.status === 'in_progress' ? 'bg-red-50/20' : ''
+                  className={`p-4 cursor-pointer hover:bg-soft transition ${
+                    tie.status === 'completed' ? 'bg-soft2/30' :
+                    tie.status === 'in_progress' ? 'bg-liveSoft/20' : ''
                   }`}>
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-3 flex-wrap">
-                      <span className="text-xs text-gray-400">#{tie.tie_order}</span>
-                      <span className={`font-semibold px-2 py-0.5 rounded ${aWin ? 'bg-blue-100 text-blue-700' : bWin ? 'text-gray-400' : ''}`}>
+                      <span className="text-xs text-faint">#{tie.tie_order}</span>
+                      <span className={`font-semibold px-2 py-0.5 rounded ${aWin ? 'bg-soft2 text-ink' : bWin ? 'text-faint' : ''}`}>
                         {aWin && '🏆 '}{tiePh[tie.id]?.a || tie.club_a?.name || 'TBD'}
                       </span>
-                      <span className="text-gray-400 text-sm">vs</span>
-                      <span className={`font-semibold px-2 py-0.5 rounded ${bWin ? 'bg-blue-100 text-blue-700' : aWin ? 'text-gray-400' : ''}`}>
+                      <span className="text-faint text-sm">vs</span>
+                      <span className={`font-semibold px-2 py-0.5 rounded ${bWin ? 'bg-soft2 text-ink' : aWin ? 'text-faint' : ''}`}>
                         {bWin && '🏆 '}{tiePh[tie.id]?.b || tie.club_b?.name || 'TBD'}
                       </span>
                       {tie.court_number && (
-                        <span className="text-xs bg-green-100 text-green-700 px-2 py-0.5 rounded">
+                        <span className="text-xs bg-soft2 text-accent px-2 py-0.5 rounded">
                           {courtNames[tie.court_number - 1] || `코트 ${tie.court_number}`}
                         </span>
                       )}
                       {tie.is_bye && (
-                        <span className="text-xs bg-gray-100 text-gray-500 px-2 py-0.5 rounded">부전승</span>
+                        <span className="text-xs bg-soft2 text-sub px-2 py-0.5 rounded">부전승</span>
                       )}
                     </div>
                     <div className="flex items-center gap-2">
                       {(tie.status === 'completed' || tie.status === 'in_progress') && (
                         <span className="text-lg font-bold">
-                          <span className={aWin ? 'text-blue-700' : ''}>{tie.club_a_rubbers_won}</span>
-                          <span className="text-gray-400 mx-1">-</span>
-                          <span className={bWin ? 'text-blue-700' : ''}>{tie.club_b_rubbers_won}</span>
+                          <span className={aWin ? 'text-ink' : ''}>{tie.club_a_rubbers_won}</span>
+                          <span className="text-faint mx-1">-</span>
+                          <span className={bWin ? 'text-ink' : ''}>{tie.club_b_rubbers_won}</span>
                         </span>
                       )}
                       <span className={`text-xs px-2 py-1 rounded-full ${getTieStatusColor(tie.status)}`}>
                         {getTieStatusLabel(tie.status)}
                       </span>
-                      <span className="text-gray-400 text-sm">{isSelected ? '▲' : '▼'}</span>
+                      <span className="text-faint text-sm">{isSelected ? '▲' : '▼'}</span>
                     </div>
                   </div>
 
                   {/* 시작/종료 시간 */}
                   {(tieAny.started_at || tieAny.ended_at) && (
-                    <div className="flex items-center gap-3 mt-2 text-xs text-gray-400">
+                    <div className="flex items-center gap-3 mt-2 text-xs text-faint">
                       {tieAny.started_at && <span>▶ 시작 {formatTime(tieAny.started_at)}</span>}
                       {tieAny.ended_at && <span>■ 종료 {formatTime(tieAny.ended_at)}</span>}
                       {tieAny.started_at && tieAny.ended_at && (
-                        <span className="text-blue-500">⏱ {calcDuration(tieAny.started_at, tieAny.ended_at)}</span>
+                        <span className="text-ink">⏱ {calcDuration(tieAny.started_at, tieAny.ended_at)}</span>
                       )}
                     </div>
                   )}
 
                   {/* 라인업 제출 상태 */}
-                  <div className="flex items-center gap-4 mt-2 text-xs text-gray-500">
+                  <div className="flex items-center gap-4 mt-2 text-xs text-sub">
                     <span>
                       {tie.club_a?.name?.slice(0, 6)}: {tie.club_a_lineup_submitted
-                        ? <span className="text-green-600 ml-1">제출완료</span>
-                        : <span className="text-orange-500 ml-1">미제출</span>}
+                        ? <span className="text-accent ml-1">제출완료</span>
+                        : <span className="text-wait ml-1">미제출</span>}
                     </span>
                     <span>
                       {tie.club_b?.name?.slice(0, 6)}: {tie.club_b_lineup_submitted
-                        ? <span className="text-green-600 ml-1">제출완료</span>
-                        : <span className="text-orange-500 ml-1">미제출</span>}
+                        ? <span className="text-accent ml-1">제출완료</span>
+                        : <span className="text-wait ml-1">미제출</span>}
                     </span>
-                    {tie.lineup_revealed && <span className="text-blue-600">📋 라인업 공개됨</span>}
+                    {tie.lineup_revealed && <span className="text-ink">📋 라인업 공개됨</span>}
                   </div>
                 </div>
 
                 {/* 선택된 tie 상세 */}
                 {isSelected && (
-                  <div className="border-t bg-gray-50 p-4 space-y-4">
+                  <div className="border-t bg-soft p-4 space-y-4">
                     {/* 액션 버튼 */}
                     <div className="flex gap-2 flex-wrap">
                       <button onClick={e => { e.stopPropagation(); copyLineupUrl(tie.id); }}
-                        className="text-xs bg-blue-100 text-blue-700 px-3 py-1.5 rounded-lg hover:bg-blue-200">
+                        className="text-xs bg-soft2 text-ink px-3 py-1.5 rounded-lg hover:bg-soft2">
                         {copiedTieId === tie.id ? '복사됨!' : '🔗 라인업 URL 복사'}
                       </button>
 
                       {(tie.status === 'pending' || tie.status === 'lineup_phase' || tie.status === 'lineup_ready') && (
                         <button onClick={e => { e.stopPropagation(); handleStartTie(tie.id); }}
-                          className="text-xs bg-red-500 text-white px-3 py-1.5 rounded-lg hover:bg-red-600">
+                          className="text-xs bg-live text-white px-3 py-1.5 rounded-lg hover:bg-live">
                           ▶ 경기 시작
                         </button>
                       )}
@@ -478,8 +478,8 @@ export default function TiesPage() {
                         <button onClick={e => { e.stopPropagation(); handleRevealLineup(tie); }}
                           className={`text-xs px-3 py-1.5 rounded-lg ${
                             tie.lineup_revealed
-                              ? 'bg-gray-200 text-gray-600 hover:bg-gray-300'
-                              : 'bg-amber-500 text-white hover:bg-amber-600'
+                              ? 'bg-soft2 text-sub hover:bg-line'
+                              : 'bg-wait text-white hover:bg-wait'
                           }`}>
                           {tie.lineup_revealed ? '📋 라인업 공개됨' : '📋 라인업 공개'}
                         </button>
@@ -489,14 +489,14 @@ export default function TiesPage() {
                       {!tie.lineup_revealed && !tie.is_bye && tie.club_a_id && tie.club_b_id && tie.status !== 'completed' &&
                         (['a', 'b'] as const).map(side => (
                           <button key={side} onClick={e => { e.stopPropagation(); openProxy(tie, side); }}
-                            className="text-xs bg-orange-100 text-orange-700 px-3 py-1.5 rounded-lg hover:bg-orange-200">
+                            className="text-xs bg-waitSoft text-wait px-3 py-1.5 rounded-lg hover:bg-waitSoft">
                             📝 {(side === 'a' ? tie.club_a?.name : tie.club_b?.name)?.slice(0, 6)} 오더 대리입력
                           </button>
                         ))}
 
                       {!isEditingThisCourt ? (
                         <button onClick={e => { e.stopPropagation(); setEditingCourt(tie.id); setCourtInput(tie.court_number?.toString() || ''); }}
-                          className="text-xs bg-green-100 text-green-700 px-3 py-1.5 rounded-lg hover:bg-green-200">
+                          className="text-xs bg-soft2 text-accent px-3 py-1.5 rounded-lg hover:bg-soft2">
                           {tie.court_number ? `코트 ${tie.court_number} (변경)` : '🏟 코트 배정'}
                         </button>
                       ) : (
@@ -508,17 +508,17 @@ export default function TiesPage() {
                             ))}
                           </select>
                           <button onClick={() => handleCourtAssign(tie.id, courtInput ? parseInt(courtInput) : null)}
-                            className="text-xs bg-green-600 text-white px-2 py-1 rounded hover:bg-green-700">확인</button>
-                          <button onClick={() => setEditingCourt(null)} className="text-xs text-gray-400 px-1">취소</button>
+                            className="text-xs bg-accent text-white px-2 py-1 rounded hover:bg-ink2">확인</button>
+                          <button onClick={() => setEditingCourt(null)} className="text-xs text-faint px-1">취소</button>
                         </div>
                       )}
                     </div>
 
                     {/* 러버 목록 */}
                     {rubbersLoading ? (
-                      <p className="text-center text-gray-400 text-sm">로딩...</p>
+                      <p className="text-center text-faint text-sm">로딩...</p>
                     ) : rubbers.length === 0 ? (
-                      <p className="text-center text-gray-400 text-sm py-4">러버 정보가 없습니다.</p>
+                      <p className="text-center text-faint text-sm py-4">러버 정보가 없습니다.</p>
                     ) : (
                       <div className="space-y-3">
                         {rubbers.map(r => {
@@ -534,12 +534,12 @@ export default function TiesPage() {
 
                           return (
                             <div key={r.id} className={`bg-white rounded-lg border p-3 ${
-                              rubberWinA ? 'border-blue-200' : rubberWinB ? 'border-blue-200' : ''
+                              rubberWinA ? 'border-line' : rubberWinB ? 'border-line' : ''
                             }`}>
                               <div className="flex items-center justify-between mb-2">
-                                <span className="text-xs font-bold text-gray-600">러버 {r.rubber_number}</span>
+                                <span className="text-xs font-bold text-sub">러버 {r.rubber_number}</span>
                                 {hasScore && (
-                                  <span className="text-xs text-gray-400">
+                                  <span className="text-xs text-faint">
                                     {rubberWinA ? tie.club_a?.name : rubberWinB ? tie.club_b?.name : ''}승
                                   </span>
                                 )}
@@ -548,21 +548,21 @@ export default function TiesPage() {
                               {/* ✅ 라인업 표시 (is_revealed 관계없이) */}
                               {(laA || laB) && (
                                 <div className="grid grid-cols-5 items-center gap-1 mb-3 text-xs">
-                                  <div className={`col-span-2 text-right rounded p-1 ${rubberWinA ? 'bg-blue-50 text-blue-700 font-bold' : ''}`}>
+                                  <div className={`col-span-2 text-right rounded p-1 ${rubberWinA ? 'bg-soft2 text-ink font-bold' : ''}`}>
                                     <div>{laA && !laA.player1_id && !laA.player2_id ? '공오더' : <>{getMemberName(laA?.player1_id)} / {getMemberName(laA?.player2_id)}</>}</div>
-                                    <div className="text-gray-400">{tie.club_a?.name}{laA?.submitted_by === 'admin' && ' · 운영자입력'}</div>
-                                    {!laA?.is_revealed && <div className="text-orange-400 text-[10px]">미공개</div>}
+                                    <div className="text-faint">{tie.club_a?.name}{laA?.submitted_by === 'admin' && ' · 운영자입력'}</div>
+                                    {!laA?.is_revealed && <div className="text-wait text-[10px]">미공개</div>}
                                   </div>
-                                  <div className="text-center text-gray-400 font-bold">vs</div>
-                                  <div className={`col-span-2 text-left rounded p-1 ${rubberWinB ? 'bg-blue-50 text-blue-700 font-bold' : ''}`}>
+                                  <div className="text-center text-faint font-bold">vs</div>
+                                  <div className={`col-span-2 text-left rounded p-1 ${rubberWinB ? 'bg-soft2 text-ink font-bold' : ''}`}>
                                     <div>{laB && !laB.player1_id && !laB.player2_id ? '공오더' : <>{getMemberName(laB?.player1_id)} / {getMemberName(laB?.player2_id)}</>}</div>
-                                    <div className="text-gray-400">{tie.club_b?.name}{laB?.submitted_by === 'admin' && ' · 운영자입력'}</div>
-                                    {!laB?.is_revealed && <div className="text-orange-400 text-[10px]">미공개</div>}
+                                    <div className="text-faint">{tie.club_b?.name}{laB?.submitted_by === 'admin' && ' · 운영자입력'}</div>
+                                    {!laB?.is_revealed && <div className="text-wait text-[10px]">미공개</div>}
                                   </div>
                                 </div>
                               )}
                               {!laA && !laB && (
-                                <p className="text-xs text-gray-400 mb-2">라인업 미제출</p>
+                                <p className="text-xs text-faint mb-2">라인업 미제출</p>
                               )}
 
                               {/* ✅ 수정1: 점수 항상 표시 (라인업 유무 관계없이) */}
@@ -570,7 +570,7 @@ export default function TiesPage() {
                                 <div className="flex items-center justify-between">
                                   <div className="text-center flex-1">
                                     <div className="text-lg font-bold">
-                                      {r.is_walkover ? <span className="text-orange-600">w.o</span> : <>
+                                      {r.is_walkover ? <span className="text-wait">w.o</span> : <>
                                       {formatSetScore(r.set1_a, r.set1_b)}
                                       {r.set2_a !== null && ' / ' + formatSetScore(r.set2_a, r.set2_b)}
                                       {r.set3_a !== null && ' / ' + formatSetScore(r.set3_a, r.set3_b)}
@@ -578,16 +578,16 @@ export default function TiesPage() {
                                     </div>
                                   </div>
                                   <button onClick={() => startScoreEdit(r)}
-                                    className="text-xs text-gray-400 hover:text-blue-600 px-2">수정</button>
+                                    className="text-xs text-faint hover:text-ink px-2">수정</button>
                                 </div>
                               )}
                               {/* ✅ 점수 없으면 항상 입력 버튼 표시 */}
                               {deadRubber && (
-                                <p className="text-xs text-gray-400 text-center py-1">승부 결정 — 입력하지 않음</p>
+                                <p className="text-xs text-faint text-center py-1">승부 결정 — 입력하지 않음</p>
                               )}
                               {!hasScore && !isEditing && !deadRubber && (
                                 <button onClick={() => startScoreEdit(r)}
-                                  className="w-full bg-blue-50 text-blue-700 py-2 rounded-lg text-sm hover:bg-blue-100 font-medium">
+                                  className="w-full bg-soft2 text-ink py-2 rounded-lg text-sm hover:bg-soft2 font-medium">
                                   + 점수 입력
                                 </button>
                               )}
@@ -608,12 +608,12 @@ export default function TiesPage() {
                                       setB={v => setScoreInput(p => ({ ...p, set3b: v }))}
                                       clubA={tie.club_a?.name} clubB={tie.club_b?.name} />
                                   </>)}
-                                  {saveError && <p className="text-red-500 text-xs">{saveError}</p>}
+                                  {saveError && <p className="text-live text-xs">{saveError}</p>}
                                   <div className="flex gap-2">
                                     <button onClick={() => { setEditingRubber(null); setSaveError(''); }}
-                                      className="flex-1 bg-gray-100 py-2 rounded-lg text-sm">취소</button>
+                                      className="flex-1 bg-soft2 py-2 rounded-lg text-sm">취소</button>
                                     <button onClick={() => handleSaveScore(r.id)} disabled={saving}
-                                      className="flex-1 bg-green-600 text-white py-2 rounded-lg text-sm hover:bg-green-700 disabled:opacity-50">
+                                      className="flex-1 bg-accent text-white py-2 rounded-lg text-sm hover:bg-ink2 disabled:opacity-50">
                                       {saving ? '저장...' : '점수 확정'}
                                     </button>
                                   </div>
@@ -653,16 +653,16 @@ function SetRow({ label, aVal, bVal, setA, setB, clubA, clubB }: {
 }) {
   return (
     <div className="flex items-center gap-2">
-      <span className="text-xs text-gray-500 w-12">{label}</span>
+      <span className="text-xs text-sub w-12">{label}</span>
       <div className="flex items-center gap-1 flex-1">
         <input type="number" min="0" max="7" value={aVal}
           onChange={e => setA(e.target.value)} placeholder={clubA?.slice(0, 4)}
           className="flex-1 border rounded px-2 py-1.5 text-center text-sm" />
-        <span className="text-gray-400 text-xs">:</span>
+        <span className="text-faint text-xs">:</span>
         <input type="number" min="0" max="7" value={bVal}
           onChange={e => setB(e.target.value)} placeholder={clubB?.slice(0, 4)}
           className="flex-1 border rounded px-2 py-1.5 text-center text-sm" />
       </div>
     </div>
   );
-}
+}

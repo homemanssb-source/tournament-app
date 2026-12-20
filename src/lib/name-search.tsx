@@ -18,4 +18,4 @@ export const NameSearchContext = createContext<string>('')
 export const useNameSearch = () => useContext(NameSearchContext)
 
 // 강조 표시 (노란 바탕)
-export const HIT_CLASS = 'bg-yellow-200 !text-stone-900 rounded px-0.5'
+export const HIT_CLASS = 'bg-waitSoft !text-body rounded px-0.5'

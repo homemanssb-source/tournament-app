@@ -99,7 +99,7 @@ export default function TournamentBracket({ matches }: { matches: BracketMatch[]
 
   const rounds = ROUND_ORDER.filter(r => byRound.has(r))
   if (!rounds.length) return (
-    <p className="text-center py-10 text-stone-400 text-sm">토너먼트 데이터가 없습니다.</p>
+    <p className="text-center py-10 text-faint text-sm">토너먼트 데이터가 없습니다.</p>
   )
 
   const firstRoundCount = (byRound.get(rounds[0]) || []).length
@@ -253,30 +253,30 @@ function MatchCard({ m, byRound, roundIdx, rounds }: {
     <div
       style={{ height: CARD_H }}
       data-search-hit={isHit ? '1' : undefined}
-      className={`rounded-lg border overflow-hidden shadow-sm flex flex-col ${isHit ? 'ring-2 ring-yellow-400 ' : ''}${
-        inProgress       ? 'border-red-300'
-        : done && !isBye ? 'border-green-300'
-        : isBye          ? 'border-amber-200'
-        : isQualifierA || isQualifierB ? 'border-blue-200'
-        :                  'border-stone-200'
+      className={`rounded-lg border overflow-hidden shadow-sm flex flex-col ${isHit ? 'ring-2 ring-wait ' : ''}${
+        inProgress       ? 'border-live/30'
+        : done && !isBye ? 'border-accent/30'
+        : isBye          ? 'border-wait/30'
+        : isQualifierA || isQualifierB ? 'border-line'
+        :                  'border-line'
       } ${
-        isBye ? 'bg-amber-50/40'
-        : isQualifierA || isQualifierB ? 'bg-blue-50/20'
+        isBye ? 'bg-waitSoft/40'
+        : isQualifierA || isQualifierB ? 'bg-soft2/20'
         : 'bg-white'
       }`}
     >
       {/* LIVE 바 */}
       {inProgress && (
-        <div className="flex items-center gap-1 px-2 bg-red-50 border-b border-red-100" style={{ height: 14, flexShrink: 0 }}>
-          <span className="inline-block w-1.5 h-1.5 rounded-full bg-red-500 animate-pulse" />
-          <span className="text-red-700 font-bold" style={{ fontSize: 9, letterSpacing: 1 }}>LIVE</span>
+        <div className="flex items-center gap-1 px-2 bg-liveSoft border-b border-liveSoft" style={{ height: 14, flexShrink: 0 }}>
+          <span className="inline-block w-1.5 h-1.5 rounded-full bg-live animate-pulse" />
+          <span className="text-live font-bold" style={{ fontSize: 9, letterSpacing: 1 }}>LIVE</span>
         </div>
       )}
 
       {/* 팀 A */}
       <div
-        className={`flex items-start px-2 py-1 border-b border-stone-100 ${
-          aWon ? 'bg-green-50' : bWon && done ? 'bg-stone-50' : ''
+        className={`flex items-start px-2 py-1 border-b border-line ${
+          aWon ? 'bg-soft2' : bWon && done ? 'bg-soft' : ''
         }`}
         style={{ flex: 1, minHeight: 0 }}
       >
@@ -295,9 +295,9 @@ function MatchCard({ m, byRound, roundIdx, rounds }: {
           )}
         </div>
         <div className="flex-shrink-0 flex items-center gap-0.5 ml-1 pt-0.5">
-          {aWon && <span className="text-green-600 text-xs">✓</span>}
+          {aWon && <span className="text-accent text-xs">✓</span>}
           {inProgress && m.team_a_id && (
-            <span className="text-red-400 animate-pulse" style={{ fontSize: 9 }}>●</span>
+            <span className="text-live animate-pulse" style={{ fontSize: 9 }}>●</span>
           )}
         </div>
       </div>
@@ -305,13 +305,13 @@ function MatchCard({ m, byRound, roundIdx, rounds }: {
       {/* 팀 B */}
       <div
         className={`flex items-start px-2 py-1 ${
-          bWon ? 'bg-green-50' : aWon && done ? 'bg-stone-50' : ''
+          bWon ? 'bg-soft2' : aWon && done ? 'bg-soft' : ''
         }`}
         style={{ flex: 1, minHeight: 0 }}
       >
         <div className="flex-1 min-w-0 overflow-hidden">
           {isBye ? (
-            <span className="text-stone-300 italic text-xs">BYE</span>
+            <span className="text-faint italic text-xs">BYE</span>
           ) : isQualifierB ? (
             // qualifier_label_b: "B조 2위" 등 표시
             <QualifierLabel label={m.qualifier_label_b!} />
@@ -325,18 +325,18 @@ function MatchCard({ m, byRound, roundIdx, rounds }: {
             />
           )}
         </div>
-        {bWon && <span className="text-green-600 flex-shrink-0 ml-1 text-xs pt-0.5">✓</span>}
+        {bWon && <span className="text-accent flex-shrink-0 ml-1 text-xs pt-0.5">✓</span>}
       </div>
 
       {/* 점수 바 (+ 종료 시각) */}
       {done && !isBye && m.score && (
         <div
-          className="flex items-center justify-center gap-1 bg-green-50 border-t border-green-100 text-green-700 font-bold"
+          className="flex items-center justify-center gap-1 bg-soft2 border-t border-soft2 text-accent font-bold"
           style={{ height: 13, flexShrink: 0, fontSize: 10 }}
         >
           <span>{m.score}</span>
           {m.ended_at && (
-            <span className="text-green-500 font-normal" style={{ fontSize: 8 }}>
+            <span className="text-accent font-normal" style={{ fontSize: 8 }}>
               {fmtEndTime(m.ended_at)}
             </span>
           )}
@@ -344,7 +344,7 @@ function MatchCard({ m, byRound, roundIdx, rounds }: {
       )}
       {isBye && (
         <div
-          className="flex items-center justify-center bg-amber-50 border-t border-amber-100 text-amber-600 font-bold tracking-widest"
+          className="flex items-center justify-center bg-waitSoft border-t border-waitSoft text-wait font-bold tracking-widest"
           style={{ height: 13, flexShrink: 0, fontSize: 9 }}
         >
           BYE
@@ -353,7 +353,7 @@ function MatchCard({ m, byRound, roundIdx, rounds }: {
       {/* TBD 슬롯 바 */}
       {(isQualifierA || isQualifierB) && !done && (
         <div
-          className="flex items-center justify-center bg-blue-50 border-t border-blue-100 text-blue-500 font-medium"
+          className="flex items-center justify-center bg-soft2 border-t border-line text-ink font-medium"
           style={{ height: 13, flexShrink: 0, fontSize: 9 }}
         >
           예선 진행 중
@@ -367,8 +367,8 @@ function MatchCard({ m, byRound, roundIdx, rounds }: {
 function QualifierLabel({ label }: { label: string }) {
   return (
     <div className="flex items-center gap-1 min-w-0">
-      <span className="inline-block w-1.5 h-1.5 rounded-full bg-blue-400 animate-pulse flex-shrink-0" />
-      <span className="text-xs text-blue-600 font-semibold leading-tight truncate">
+      <span className="inline-block w-1.5 h-1.5 rounded-full bg-ink animate-pulse flex-shrink-0" />
+      <span className="text-xs text-ink font-semibold leading-tight truncate">
         {label}
       </span>
     </div>
@@ -383,31 +383,31 @@ function TeamRow({ raw, won, muted, tbd, candidates }: {
       return (
         <div className="flex items-start gap-1 min-w-0 flex-wrap">
           {candidates.map((name: string, i: number) => (
-            <span key={i} className="text-[10px] text-stone-400 leading-tight whitespace-nowrap">
-              {i > 0 && <span className="text-stone-200 mx-0.5">/</span>}{name}
+            <span key={i} className="text-[10px] text-faint leading-tight whitespace-nowrap">
+              {i > 0 && <span className="text-faint mx-0.5">/</span>}{name}
             </span>
           ))}
         </div>
       )
     }
-    return <span className="text-stone-300 italic text-xs">TBD</span>
+    return <span className="text-faint italic text-xs">TBD</span>
   }
   const players = parsePlayers(raw)
   if (players.length === 0) {
-    return <span className={`text-xs font-bold ${won ? 'text-green-800' : muted ? 'text-stone-300' : 'text-stone-800'}`}>{raw}</span>
+    return <span className={`text-xs font-bold ${won ? 'text-accent' : muted ? 'text-faint' : 'text-body'}`}>{raw}</span>
   }
   return (
     <div className="flex items-start gap-1 min-w-0">
       {players.map((p, i) => (
         <div key={i} className="flex items-start gap-0.5 min-w-0 flex-1">
-          {i > 0 && <span className="text-stone-300 text-[10px] flex-shrink-0 pt-px">/</span>}
+          {i > 0 && <span className="text-faint text-[10px] flex-shrink-0 pt-px">/</span>}
           <div className="min-w-0 flex-1">
             <PlayerName name={p.name} club={p.club} className={`block text-xs font-bold leading-tight whitespace-nowrap ${
-              won ? 'text-green-800' : muted ? 'text-stone-300' : 'text-stone-800'
+              won ? 'text-accent' : muted ? 'text-faint' : 'text-body'
             }`} />
             {p.club && (
               <div className={`text-[10px] leading-tight truncate ${
-                won ? 'text-green-600' : muted ? 'text-stone-200' : 'text-stone-400'
+                won ? 'text-accent' : muted ? 'text-faint' : 'text-faint'
               }`}>
                 {p.club}
               </div>
