@@ -278,6 +278,9 @@ export default function TeamsPage() {
   const [groups, setGroups] = useState<GroupOption[]>([])
 
   const [searchQuery, setSearchQuery] = useState('')
+  const [addOpen, setAddOpen] = useState(false)                  // 폰: 팀 추가 영역 펼침
+  const [moreId, setMoreId] = useState<string | null>(null)       // 폰: 카드 '더 보기' 펼친 팀
+  const [pinShownId, setPinShownId] = useState<string | null>(null) // 폰: PIN 을 보여 주는 팀 (한 번에 한 팀)
 
   const fileRef = useRef<HTMLInputElement>(null)
 
@@ -521,14 +524,14 @@ export default function TeamsPage() {
 
       <h1 className="text-2xl font-bold mb-4">👥 팀 관리</h1>
 
-      {/* 부서 탭 — 날짜 뱃지 포함 */}
-      <div className="flex flex-wrap gap-2 mb-4">
+      {/* 부서 탭 — 날짜 뱃지 포함 (폰: 한 줄로 옆으로 넘김) */}
+      <div className="flex md:flex-wrap gap-2 mb-4 overflow-x-auto md:overflow-visible -mx-4 px-4 md:mx-0 md:px-0 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         {divisions.map(d => {
           const date = divDates[d.id]
           const isActive = selected === d.id
           return (
             <button key={d.id} onClick={() => setSelected(d.id)}
-              className={`flex items-center gap-1.5 px-4 py-2 rounded-full text-sm font-medium border transition-all ${
+              className={`flex items-center gap-1.5 px-4 py-2.5 md:py-2 rounded-full text-sm font-medium border transition-all whitespace-nowrap shrink-0 ${
                 isActive ? 'bg-ink text-white border-ink' : 'bg-white text-sub border-line hover:border-ink/50'
               }`}>
               {d.name}
@@ -560,10 +563,14 @@ export default function TeamsPage() {
         </div>
       )}
 
-      {/* 추가 영역 */}
-      <div className="bg-white rounded-xl border p-4 mb-4">
+      {/* 추가 영역 — 폰에서는 접어 둠 */}
+      <button onClick={() => setAddOpen(o => !o)}
+        className="md:hidden w-full flex items-center justify-between bg-white rounded-xl border px-4 py-3 mb-3 text-sm font-bold">
+        <span>➕ 팀 추가 · CSV 일괄등록</span><span className="text-xs text-faint">{addOpen ? '접기 ▲' : '펼치기 ▼'}</span>
+      </button>
+      <div className={`bg-white rounded-xl border p-4 mb-4 ${addOpen ? '' : 'hidden md:block'}`}>
         <h3 className="text-sm font-bold mb-2">수동 추가</h3>
-        <div className="flex gap-2 mb-3">
+        <div className="flex flex-col md:flex-row gap-2 mb-3">
           <input type="text" placeholder="선수1 이름" value={p1Name}
             onChange={e => setP1Name(e.target.value)}
             className="flex-1 border border-line rounded-lg px-3 py-2 text-sm" />
@@ -591,16 +598,16 @@ export default function TeamsPage() {
         <p className="text-faint py-6 text-center">등록된 팀이 없습니다.</p>
       ) : (
         <>
-          <div className="flex justify-between items-center mb-2 gap-2">
+          <div className="flex flex-col md:flex-row md:justify-between md:items-center mb-2 gap-2">
             {/* 검색 */}
-            <div className="relative flex-1 max-w-xs">
+            <div className="relative flex-1 md:max-w-xs">
               <span className="absolute left-3 top-1/2 -translate-y-1/2 text-faint text-sm">🔍</span>
               <input
                 type="text"
                 placeholder="선수 이름 검색..."
                 value={searchQuery}
                 onChange={e => setSearchQuery(e.target.value)}
-                className="w-full border border-line rounded-lg pl-8 pr-8 py-1.5 text-sm focus:outline-none focus:border-accent"
+                className="w-full border border-line rounded-lg pl-8 pr-8 py-2.5 md:py-1.5 text-base md:text-sm bg-white focus:outline-none focus:border-accent"
               />
               {searchQuery && (
                 <button
@@ -609,11 +616,11 @@ export default function TeamsPage() {
                 >×</button>
               )}
             </div>
-            <div className="flex items-center gap-3 flex-shrink-0">
+            <div className="flex items-center justify-between md:justify-start gap-3 flex-shrink-0">
               <span className="text-sm text-sub">
                 {searchQuery.trim() ? `${filteredTeams.length} / ${teams.length}팀` : `총 ${teams.length}팀`}
               </span>
-              <button onClick={copyPinList} className="text-xs text-accent hover:underline">📋 PIN 목록 복사</button>
+              <button onClick={copyPinList} className="text-xs text-accent hover:underline py-2.5 md:py-0">📋 PIN 목록 복사</button>
             </div>
           </div>
 
@@ -626,7 +633,66 @@ export default function TeamsPage() {
               </button>
             </div>
           ) : (
-            <div className="bg-white rounded-xl border overflow-hidden">
+            <>
+            {/* 폰: 팀 한 줄씩 카드 (표는 화면보다 넓어 이름이 쪼개짐) */}
+            <div className="md:hidden space-y-2">
+              {filteredTeams.map(t => {
+                const groupLabel = groups.find(g => g.id === t.group_id)?.label
+                const hl = (s: string) => searchQuery.trim() ? highlightMatch(s, searchQuery) : s
+                const clubs = [t.p1_club, t.p2_club].filter(Boolean).join(' · ')
+                const open = moreId === t.id
+                return (
+                  <div key={t.id} className={`rounded-xl border border-line p-3 ${t.withdrawn_at ? 'bg-soft' : 'bg-white'}`}>
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="min-w-0">
+                        <div className={`font-bold text-[15px] leading-snug break-keep ${t.withdrawn_at ? 'text-faint' : 'text-body'}`}>
+                          {hl(t.player1_name)}{t.p1_grade && <span className="text-xs font-normal text-ink ml-0.5">{t.p1_grade}</span>}
+                          {t.player2_name
+                            ? <> <span className="text-faint font-normal">/</span> {hl(t.player2_name)}{t.p2_grade && <span className="text-xs font-normal text-ink ml-0.5">{t.p2_grade}</span>}</>
+                            : <span className="ml-1.5 text-xs font-normal text-faint">단식</span>}
+                        </div>
+                        <div className="text-xs text-faint mt-0.5 break-keep">{clubs || '클럽 없음'}{t.team_num && <><span className="mx-1">·</span>{t.team_num}</>}</div>
+                      </div>
+                      {t.withdrawn_at
+                        ? <span className="shrink-0 whitespace-nowrap bg-liveSoft text-live text-xs font-bold px-2.5 py-1 rounded-full">기권</span>
+                        : groupLabel
+                        ? <span className="shrink-0 whitespace-nowrap bg-ink/10 text-ink text-xs font-bold px-2.5 py-1 rounded-full">{groupLabel}</span>
+                        : <span className="shrink-0 whitespace-nowrap bg-soft2 text-faint text-xs px-2.5 py-1 rounded-full">조 없음</span>}
+                    </div>
+                    <div className="flex gap-2 mt-2.5">
+                      {t.withdrawn_at ? (
+                        <button onClick={() => cancelWithdraw(t)}
+                          className="flex-1 h-11 rounded-lg border border-line bg-white text-sm font-semibold text-sub">기권 취소</button>
+                      ) : (
+                        <>
+                          {groups.length > 1 && (
+                            <button onClick={() => setOpsTeam({ team: t, mode: 'move' })}
+                              className="flex-1 h-11 rounded-lg border border-line text-sm font-semibold text-accent">조 이동</button>
+                          )}
+                          <button onClick={() => setOpsTeam({ team: t, mode: 'withdraw' })}
+                            className="flex-1 h-11 rounded-lg border border-line text-sm font-semibold text-live">기권</button>
+                        </>
+                      )}
+                      <button onClick={() => { setMoreId(open ? null : t.id); setPinShownId(null) }} aria-label="더 보기" aria-expanded={open}
+                        className={`w-11 h-11 shrink-0 rounded-lg border border-line text-lg leading-none ${open ? 'bg-soft2 text-body' : 'text-sub'}`}>⋯</button>
+                    </div>
+                    {open && (
+                      <div className="mt-2 pt-2 border-t border-line flex flex-wrap items-center gap-2">
+                        <button onClick={() => { setEditModalTeam(t); setEditId(null); setMoreId(null) }}
+                          className="h-11 px-4 rounded-lg border border-line text-sm font-semibold text-body">✏️ 수정</button>
+                        <button onClick={() => setPinShownId(pinShownId === t.id ? null : t.id)}
+                          className="h-11 px-4 rounded-lg border border-line text-sm font-semibold text-body">
+                          {pinShownId === t.id ? <span className="font-mono tracking-wider">{t.pin_plain || 'PIN 없음'}</span> : '🔑 PIN 보기'}
+                        </button>
+                        <button onClick={() => { setMoreId(null); deleteTeam(t.id, t.team_name) }}
+                          className="h-11 px-4 rounded-lg border border-line text-sm font-semibold text-live ml-auto">🗑️ 삭제</button>
+                      </div>
+                    )}
+                  </div>
+                )
+              })}
+            </div>
+            <div className="hidden md:block bg-white rounded-xl border overflow-hidden">
               <table className="w-full text-sm">
                 <thead className="bg-soft text-sub">
                   <tr>
@@ -720,6 +786,7 @@ export default function TeamsPage() {
                 </tbody>
               </table>
             </div>
+            </>
           )}
         </>
       )}

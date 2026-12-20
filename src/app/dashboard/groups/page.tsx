@@ -62,6 +62,9 @@ export default function GroupsPage() {
   const [savingRank, setSavingRank] = useState(false)
   // 슬롯 채우기
   const [fillingGroup, setFillingGroup] = useState<string | null>(null)
+  // 폰 전용: 설정 영역과 조를 접어 둔다 (조 13개면 화면 12장 분량이라)
+  const [toolsOpen, setToolsOpen] = useState(false)
+  const [openGroups, setOpenGroups] = useState<Record<string, boolean>>({})
 
   const loadGroups = useCallback(async () => {
     if (!eventId || !selected) return
@@ -471,6 +474,11 @@ export default function GroupsPage() {
         </div>
       )}
 
+      <button onClick={() => setToolsOpen(o => !o)}
+        className="sm:hidden w-full flex items-center justify-between bg-white rounded-xl border px-4 py-3 mb-3 text-sm font-bold">
+        <span>⚙️ {isLeague ? '풀리그 만들기' : '조 만들기 · 시드 설정'}</span><span className="text-xs text-faint">{toolsOpen ? '접기 ▲' : '펼치기 ▼'}</span>
+      </button>
+      <div className={toolsOpen ? '' : 'hidden sm:block'}>
       {/* 시드 배정 — 조편성 전에 정해 두면 예선·본선 모두 반영 */}
       {divTeams.length >= 2 && !isLeague && (
         <SeedPanel
@@ -543,10 +551,20 @@ export default function GroupsPage() {
             : ' · 시드는 서로 다른 조 첫 자리에 배치')}
         </p>
       </div>}
+      </div>
 
       {/* 범례 */}
       {totalCount > 0 && (
         <div className="flex items-center gap-4 mb-3 px-1">
+          {groups.length > 1 && (() => {
+            const allOpen = groups.every(g => openGroups[g.id])
+            return (
+              <button onClick={() => setOpenGroups(allOpen ? {} : Object.fromEntries(groups.map(g => [g.id, true])))}
+                className="sm:hidden order-last ml-auto text-xs font-semibold text-accent border border-line rounded-lg px-3 py-2 bg-white">
+                {allOpen ? '모두 접기' : '모두 펼치기'}
+              </button>
+            )
+          })()}
           <div className="flex items-center gap-1.5 text-xs text-sub">
             <span className="w-3 h-3 rounded-sm bg-soft2 border border-accent/30 inline-block" />참석 확인
           </div>
@@ -564,7 +582,7 @@ export default function GroupsPage() {
           {isLeague ? '아직 풀리그가 없습니다. 풀리그 생성 버튼을 눌러주세요.' : '아직 조편성이 없습니다. 자동 조편성 버튼을 눌러주세요.'}
         </p>
       ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 sm:gap-4">
           {groups.map(g => {
             const gChecked = g.members.filter(m => m.checked_in).length
             const gStandings = standings[g.id] || []
@@ -578,8 +596,11 @@ export default function GroupsPage() {
 
             return (
               <div key={g.id} className="bg-white rounded-xl border overflow-hidden">
-                {/* 조 헤더 */}
-                <div className={`text-white px-4 py-2 font-bold text-sm flex justify-between items-center ${
+                {/* 조 헤더 — 폰에서는 눌러서 접고 펼침 (동률인 조는 처음부터 펼침) */}
+                <div role="button" tabIndex={0} aria-expanded={openGroups[g.id] ?? hasTie}
+                  onClick={() => setOpenGroups(o => ({ ...o, [g.id]: !(o[g.id] ?? hasTie) }))}
+                  onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setOpenGroups(o => ({ ...o, [g.id]: !(o[g.id] ?? hasTie) })) } }}
+                  className={`text-white px-4 py-3 sm:py-2 font-bold text-sm flex justify-between items-center cursor-pointer sm:cursor-default ${
                   hasTie ? 'bg-wait' : isDone ? 'bg-accent' : 'bg-accent'
                 }`}>
                   <div className="flex items-center gap-2">
@@ -590,8 +611,10 @@ export default function GroupsPage() {
                   <div className="flex items-center gap-2">
                     <span className="text-xs bg-white/20 px-2 py-0.5 rounded-full">{gChecked}/{g.members.length}</span>
                     <span className="text-white/60">{g.members.length}팀</span>
+                    <span className="sm:hidden text-white/80 text-xs">{(openGroups[g.id] ?? hasTie) ? '▲' : '▼'}</span>
                   </div>
                 </div>
+                <div className={(openGroups[g.id] ?? hasTie) ? '' : 'hidden sm:block'}>
 
                 {/* 순위표 (경기 완료 시) */}
                 {showTable && (
@@ -677,6 +700,7 @@ export default function GroupsPage() {
                       </div>
                     </div>
                   ))}
+                </div>
                 </div>
               </div>
             )
