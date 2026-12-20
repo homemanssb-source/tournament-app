@@ -223,7 +223,7 @@ export default function CourtsPage() {
   const [zoneTab, setZoneTab]       = useState<string>('group')   // 'group' | 'finals' | 라운드 키 | 'avail'
   const [availDate, setAvailDate]   = useState<string>('*')
   const [planMsg, setPlanMsg]       = useState('')                // 미리보기를 못 만든 이유 (버튼 아래 표시)
-  const [matchMin, setMatchMin]     = useState<string>('')        // 경기 예상 시간(분) — 비우면 개인 30 · 단체 복식 수×30
+  const [matchMin, setMatchMin]     = useState<string>('')        // 경기 예상 시간(분) — 비우면 개인 45 · 단체 복식 수×45 (2026 실제 중앙값 38~52분)
   const [zoneOpen, setZoneOpen]     = useState(false)
   const [zoneSaving, setZoneSaving] = useState(false)
 
@@ -627,12 +627,23 @@ export default function CourtsPage() {
     }
     return { load, next, date }
   }
-  // 경기 하나 예상 시간(분): 입력값 > 단체전(복식 수 × 30) > 30
+  // 경기 하나 예상 시간(분): 입력값 > 단체전(복식 수 × 45) > 45  — 2026 실제 경기 시간 중앙값이 38~52분
   function defaultMinutes(isTie: boolean, rubbers?: number | null): number {
     const n = Number(matchMin)
     if (n > 0) return n
-    return isTie ? (rubbers || 3) * 30 : 30
+    return isTie ? (rubbers || 3) * 45 : 45
   }
+  // 예선은 코트가 다 정해졌는데 본선은 아직 코트가 없고 ⚡ 가 꺼져 있음 → 켜라고 알려 줌
+  const finalsNeedFill = (() => {
+    if (!autoFill || autoFill.fill) return 0
+    const open = matches.filter(m => m.status !== 'FINISHED')
+    const grp = open.filter(m => m.stage === 'GROUP'), fin = open.filter(m => m.stage !== 'GROUP')
+    const tOpen = ties.filter((t: any) => t.status !== 'completed' && !t.is_bye)
+    const tGrp = tOpen.filter((t: any) => t.round === 'group' || t.round === 'full_league'), tFin = tOpen.filter((t: any) => t.round !== 'group' && t.round !== 'full_league')
+    const groupDone = (grp.length + tGrp.length) > 0 && grp.every(m => !!m.court) && tGrp.every((t: any) => t.court_number != null)
+    const waiting = fin.filter(m => !m.court).length + tFin.filter((t: any) => t.court_number == null).length
+    return groupDone ? waiting : 0
+  })()
   // 코트 고르기: 사용 시간 안인 코트 중 남은 경기가 가장 적은 코트 (시간 설정이 없으면 예전과 같음)
   function pickCourt(ctx: PlanCtx, pool: string[]): string {
     const open = pool.filter(c => ctx.next[c] == null || courtOpenAt(courtZones, ctx.date, c, ctx.next[c]!))
@@ -1266,6 +1277,12 @@ export default function CourtsPage() {
       {/* ④ 빈 코트 자동 이어 배정 (개인전 + 단체전, 037) */}
       {autoFill && (
         <div className={`rounded-xl border p-4 mb-4 ${autoFill.fill ? 'bg-soft2 border-line' : 'bg-white'}`}>
+          {finalsNeedFill > 0 && (
+            <div className="mb-3 rounded-lg bg-waitSoft border border-wait/30 text-wait text-sm px-3 py-2">
+              예선은 코트가 모두 정해졌고, 본선 {finalsNeedFill}경기는 아직 코트가 없습니다.
+              <b> ⚡를 켜 두면</b> 본선은 경기가 끝나 비는 코트에 자동으로 들어갑니다 — 본선을 미리 다 배정하지 않아도 됩니다.
+            </div>
+          )}
           <div className="flex items-start gap-3 flex-wrap">
             <div className="flex-1 min-w-[220px]">
               <h3 className="font-bold text-sm">⚡ 빈 코트 자동 이어 배정 <span className="text-xs font-normal text-faint">(개인전·단체전 · 이 대회에만 적용)</span></h3>
@@ -1385,7 +1402,7 @@ export default function CourtsPage() {
             경기 예상
             <input type="number" min={10} step={5} value={matchMin} onChange={e => setMatchMin(e.target.value)}
               placeholder="자동" className="w-16 border rounded px-1.5 py-0.5 text-xs" />분
-            <span className="text-faint">(비우면 개인 30 · 단체 복식 수×30 — 예상 시각·사용 시간 계산용)</span>
+            <span className="text-faint">(비우면 개인 45 · 단체 복식 수×45 — 예상 시각·사용 시간 계산용)</span>
           </label>
         </div>
 

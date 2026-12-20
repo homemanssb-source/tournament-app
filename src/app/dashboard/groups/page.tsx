@@ -255,8 +255,21 @@ export default function GroupsPage() {
     return true
   }
 
+  // 예선 경기가 남아 있는데 조를 다시 만들면 옛 경기가 주인 없이 남는다 → 먼저 조편성 삭제를 하게 한다
+  async function blockedByGroupMatches(): Promise<boolean> {
+    const { data, error } = await supabase.from('matches').select('status, score')
+      .eq('event_id', eventId).eq('division_id', selected).eq('stage', 'GROUP')
+    if (error || !data || data.length === 0) return false
+    const started = data.filter((m: any) => m.status !== 'PENDING' || m.score).length
+    setMsg(started
+      ? `❌ 이 부서에는 이미 시작됐거나 끝난 예선 경기가 ${started}개 있습니다. 조를 다시 만들 수 없습니다.`
+      : `❌ 이 부서에 예선 경기가 ${data.length}개 있습니다. 조를 다시 만들면 이 경기들이 주인 없이 남습니다. 아래 [조편성 삭제]를 먼저 누른 뒤 다시 만들어 주세요.`)
+    return true
+  }
+
   async function generateGroups() {
     if (await blockedByWithdrawn()) return
+    if (await blockedByGroupMatches()) return
     const seedCount = divTeams.filter(t => t.seed != null).length
     const groupCount = calcGroupDistribution(divTeams.length, groupSize).length
     // 전체 랭킹제(전 팀 시드)는 허용 — 서버가 순위대로 지그재그 배치
@@ -303,6 +316,10 @@ export default function GroupsPage() {
     setMsg('')
     const groupIds = groups.map(g => g.id)
     if (groupIds.length === 0) return
+    // 시작됐거나 끝난 예선 경기가 있으면 지우지 않는다 (결과가 사라짐)
+    const { data: played } = await supabase.from('matches').select('id')
+      .eq('event_id', eventId).eq('division_id', selected).eq('stage', 'GROUP').or('status.neq.PENDING,score.not.is.null')
+    if (played && played.length > 0) { setMsg(`❌ 이미 시작됐거나 끝난 예선 경기가 ${played.length}개 있어 조편성을 삭제할 수 없습니다.`); return }
     await supabase.from('group_members').delete().in('group_id', groupIds)
     await supabase.from('matches').delete().eq('event_id', eventId).eq('division_id', selected).eq('stage', 'GROUP')
     await supabase.from('groups').delete().in('id', groupIds)

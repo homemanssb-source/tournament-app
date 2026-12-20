@@ -162,8 +162,13 @@ export function runPrecheck(input: PrecheckInput): CheckItem[] {
     else {
       const dup = pinDup(d.teams, t => t.pin, (a, b) => players(a).some(p => players(b).includes(p)), tLabel)
       // 같은 PIN 인 팀들은 PIN 화면에서 경기가 함께 보이고 점수도 넣을 수 있다 (_same_pin_team_ids)
-      check(G.roster, dup.fail, 'warn', '서로 다른 팀이 같은 PIN을 쓰지 않음', n => `서로 다른 팀이 같은 PIN을 씁니다 (${n}건)`,
-        { detail: 'PIN을 넣으면 서로의 경기가 함께 보이고 점수도 넣을 수 있습니다. 형제·가족이면 그대로 둬도 되고, 남남이면 한쪽 PIN을 바꿔 주세요.', href: '/dashboard/teams', hrefLabel: '팀 관리로' })
+      // 2026 실자료: 같은 PIN 묶음 25개 중 22개가 성이 같은 형제(부모 폰 하나로 봄) → 형제는 참고로만, 성이 다른 묶음만 경고
+      const sur = (t: PrecheckInput['teams'][number]) => norm(t.player1_name).slice(0, 1)
+      const stranger = pinDup(d.teams, t => t.pin, (a, b) => players(a).some(p => players(b).includes(p)) || (!!sur(a) && sur(a) === sur(b)), tLabel).fail
+      const family = dup.fail.filter(x => !stranger.includes(x))
+      check(G.roster, stranger, 'warn', '남남인 팀이 같은 PIN을 쓰지 않음', n => `성이 다른 팀끼리 같은 PIN을 씁니다 (${n}건)`,
+        { detail: 'PIN을 넣으면 서로의 경기가 함께 보이고 점수도 넣을 수 있습니다. 가족이 아니면 팀 관리에서 한쪽 PIN을 바꿔 주세요.', href: '/dashboard/teams', hrefLabel: '팀 관리로' })
+      if (family.length) add(G.roster, 'info', `형제·가족으로 보이는 팀 ${family.length}묶음은 PIN 하나로 경기를 함께 봅니다`, { detail: '성이 같아 가족으로 봤습니다. 남남이면 한쪽 PIN을 바꿔 주세요.', list: family })
       if (dup.warn.length) add(G.roster, 'info', `두 부서에 나오는 선수 ${dup.warn.length}명은 PIN 하나로 두 팀 경기를 함께 봅니다`, { list: dup.warn })
       check(G.roster, d.teams.filter(t => !(t.pin || '').trim()).map(tLabel), 'fail', '모든 팀에 PIN 있음', n => `PIN이 없는 팀 ${n}`,
         { detail: '선수가 점수를 넣을 수 없습니다.', href: '/dashboard/teams', hrefLabel: '팀 관리로' })
@@ -538,8 +543,20 @@ export function runPrecheck(input: PrecheckInput): CheckItem[] {
     const unit = isTeam ? '클럽' : '팀'
     if (rows.length) add(G.notify, off.length * 2 > rows.length ? 'warn' : 'ok', `알림을 켠 ${unit} ${rows.length - off.length} / ${rows.length}`,
       off.length ? { detail: '안 켠 팀은 코트 호출 알림을 못 받습니다. 공지에 알림 켜는 방법을 한 번 더 안내해 주세요.', list: off.map(r => r.label) } : {})
-    add(G.notify, 'info', d.event.auto_fill_courts ? '⚡ 빈 코트 자동 배정이 켜져 있습니다' : '⚡ 빈 코트 자동 배정이 꺼져 있습니다 (코트는 직접 배정)',
-      { href: '/dashboard/courts', hrefLabel: '코트 배정으로' })
+    // ⚡ 와 코트 배정 상태가 맞는지: 예선만 깔았으면 ⚡ 를 켜야 본선이 자동으로 들어간다
+    const openM = d.matches.filter(m => m.status !== 'FINISHED'), openT = d.ties.filter(t => t.status !== 'completed' && !t.is_bye)
+    const isGrpT = (t: PrecheckInput['ties'][number]) => t.round === 'group' || t.round === 'full_league'
+    const grpAll = openM.filter(m => m.stage === 'GROUP').length + openT.filter(isGrpT).length
+    const grpNoCourt = openM.filter(m => m.stage === 'GROUP' && !m.court).length + openT.filter(t => isGrpT(t) && t.court_number == null).length
+    const finAll = openM.filter(m => m.stage !== 'GROUP').length + openT.filter(t => !isGrpT(t)).length
+    const finNoCourt = openM.filter(m => m.stage !== 'GROUP' && !m.court).length + openT.filter(t => !isGrpT(t) && t.court_number == null).length
+    const courtsHref = { href: '/dashboard/courts', hrefLabel: '코트 배정으로' }
+    if (!d.event.auto_fill_courts && grpAll > 0 && grpNoCourt === 0 && finNoCourt > 0)
+      add(G.notify, 'warn', `본선 ${finNoCourt}경기에 코트가 없고 ⚡ 자동 배정도 꺼져 있습니다`,
+        { detail: '⚡를 켜면 본선은 비는 코트에 자동으로 들어갑니다. 끈 채로 두려면 본선 코트를 직접 배정해야 합니다.', ...courtsHref })
+    else if (d.event.auto_fill_courts && finAll > 0 && finNoCourt === 0)
+      add(G.notify, 'info', '⚡ 자동 배정이 켜져 있지만 본선까지 모두 직접 배정돼 있어 ⚡가 할 일이 없습니다', courtsHref)
+    else add(G.notify, 'info', d.event.auto_fill_courts ? '⚡ 빈 코트 자동 배정이 켜져 있습니다' : '⚡ 빈 코트 자동 배정이 꺼져 있습니다 (코트는 직접 배정)', courtsHref)
   }
   return out
 }
