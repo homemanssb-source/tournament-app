@@ -2,7 +2,7 @@
 // 운영자: 홈 · 단체전 대전 관리 · 대진표 보기(/dashboard/bracket-view) · 코트 배정 · 알림 로그 · 리포트
 const ADMIN_ONLY_EXACT  = ['/dashboard/teams']
 const ADMIN_ONLY_PREFIX = ['/dashboard/groups', '/dashboard/tournament', '/dashboard/teams/clubs', '/dashboard/teams/groups',
-  '/dashboard/teams/bracket', '/dashboard/teams/standings', '/dashboard/sync', '/dashboard/settings', '/dashboard/operators']
+  '/dashboard/teams/bracket', '/dashboard/teams/standings', '/dashboard/sync', '/dashboard/settings', '/dashboard/operators', '/dashboard/precheck']
 
 export function isAdminOnlyPath(path: string): boolean {
   const p = path.split('?')[0]
