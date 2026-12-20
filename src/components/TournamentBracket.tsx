@@ -112,26 +112,26 @@ export default function TournamentBracket({ matches }: { matches: BracketMatch[]
   const hasTbd = matches.some(m => m.qualifier_label_a || m.qualifier_label_b)
 
   return (
-    <div className="w-full rounded-xl border border-stone-200 overflow-hidden">
+    <div className="w-full rounded-[20px] border border-line bg-white overflow-hidden">
 
       {/* TBD 안내 배너 */}
       {hasTbd && (
-        <div className="bg-blue-50 border-b border-blue-100 px-4 py-2 flex items-center gap-2">
-          <span className="text-blue-500 text-sm">⏳</span>
-          <span className="text-xs text-blue-700 font-medium">
+        <div className="bg-soft2 border-b border-line px-4 py-2.5 flex items-center gap-2">
+          <span className="w-2 h-2 rounded-full bg-accent animate-pulse flex-shrink-0" />
+          <span className="text-[13px] text-ink font-semibold">
             조별 예선 진행 중 — 경기 완료 시 팀명이 자동으로 채워집니다
           </span>
         </div>
       )}
 
       {/* 헤더 (라운드명) */}
-      <div ref={headerRef} style={{ overflowX: 'hidden' }} className="border-b border-stone-200 bg-stone-50">
+      <div ref={headerRef} style={{ overflowX: 'hidden' }} className="border-b border-line bg-soft">
         <div className="flex" style={{ minWidth: totalWidth }}>
           {rounds.map(round => (
             <div
               key={round}
               style={{ width: COL_W, flexShrink: 0 }}
-              className="text-center py-2 text-xs font-bold text-stone-500 tracking-wide border-r border-stone-100 last:border-r-0"
+              className="text-center py-2 text-[13px] font-extrabold text-ink tracking-wide border-r border-line last:border-r-0"
             >
               {round}
             </div>

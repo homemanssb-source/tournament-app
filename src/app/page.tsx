@@ -4,30 +4,25 @@ import { ifVisible } from '@/lib/polling'
 import Link from 'next/link'
 import { supabase } from '@/lib/supabase'
 import { TEST_EVENT_PREFIX } from '@/components/useEventSelect'
+import Icon from '@/components/Icon'
+import { useBigText } from '@/lib/big-text'
 
-// ── 스타일 토큰 ─────────────────────────────────────────────
-const SOFT_SHADOW = '0 1px 2px rgba(0,0,0,0.03), 0 8px 32px -4px rgba(0,0,0,0.06)'
-const SOFT_SHADOW_LG = '0 2px 4px rgba(0,0,0,0.04), 0 16px 40px -8px rgba(0,0,0,0.08)'
-const BG_COLOR = '#f5f3ee'
-const DAY_LABELS = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT']
+const DAY_LABELS = ['일', '월', '화', '수', '목', '금', '토']
 
 // 앱A (jeju-tennis-app) 외부 링크
 const APP_A_BASE = 'https://jeju-tennis-app.vercel.app'
 const QUICK_LINKS = [
-  { href: `${APP_A_BASE}/notice`, title: '공지사항' },
-  { href: `${APP_A_BASE}/apply`,  title: '신청확인' },
-  { href: `${APP_A_BASE}/search`, title: '선수조회' },
+  { href: `${APP_A_BASE}/notice`, title: '공지사항', icon: 'megaphone' },
+  { href: `${APP_A_BASE}/apply`,  title: '신청 확인', icon: 'clipboard' },
+  { href: `${APP_A_BASE}/search`, title: '선수 조회', icon: 'search' },
 ]
 
 // ── 유틸 ────────────────────────────────────────────────────
-function formatToday(): string {
-  const d = new Date()
-  return `${d.getMonth() + 1}.${d.getDate()} · ${DAY_LABELS[d.getDay()]}`
-}
-
 function formatEventDate(ymd: string | null | undefined): string {
   if (!ymd) return ''
-  return ymd.replaceAll('-', '.')
+  const d = new Date(ymd + 'T00:00:00')
+  const day = isNaN(d.getTime()) ? '' : ` (${DAY_LABELS[d.getDay()]})`
+  return ymd.replaceAll('-', '.') + day
 }
 
 function daysUntil(ymd: string): number {
@@ -68,13 +63,8 @@ export default function HomePage() {
   const [state, setState] = useState<PageState>({ kind: 'standby' })
   const [stats, setStats] = useState<Stats>({ inProgress: 0, activeCourts: 0, totalCourts: 0, totalTeams: 0 })
   const [statsLoading, setStatsLoading] = useState(true)
-  const [todayLabel, setTodayLabel] = useState('')
   const [sheetOpen, setSheetOpen] = useState(false)
-
-  // SSR 불일치 방지: 마운트 후에만 오늘 날짜 계산
-  useEffect(() => {
-    setTodayLabel(formatToday())
-  }, [])
+  const [bigText, toggleBigText] = useBigText()
 
   // 이벤트 + 통계 조회
   useEffect(() => {
@@ -177,240 +167,126 @@ export default function HomePage() {
     }
   }, [sheetOpen])
 
-  // ── 상태별 프리셋 ─────────────────────────────────────────
-  const cardPreset = (() => {
-    if (state.kind === 'live') {
-      return {
-        dotBg: 'bg-red-500',
-        dotLabel: 'LIVE',
-        dotLabelColor: 'text-red-500',
-        badgeText: '진행중',
-        badgeClass: 'text-stone-400 bg-stone-50',
-        radialStyle: { background: 'radial-gradient(circle, #fef3f2 0%, transparent 70%)' },
-      }
-    }
-    if (state.kind === 'upcoming') {
-      return {
-        dotBg: 'bg-blue-500',
-        dotLabel: 'UPCOMING',
-        dotLabelColor: 'text-blue-600',
-        badgeText: ddayLabel(state.event.date),
-        badgeClass: 'bg-blue-500 text-white',
-        radialStyle: { background: 'radial-gradient(circle, #eff6ff 0%, transparent 70%)' },
-      }
-    }
-    return {
-      dotBg: 'bg-stone-300',
-      dotLabel: 'STANDBY',
-      dotLabelColor: 'text-stone-400',
-      badgeText: '',
-      badgeClass: '',
-      radialStyle: { background: 'radial-gradient(circle, #f5f5f4 0%, transparent 70%)' },
-    }
-  })()
-
   const currentEvent =
     state.kind === 'live' || state.kind === 'upcoming' ? state.event : null
 
+  const statItems = [
+    { label: '진행 경기', value: String(stats.inProgress), total: '' },
+    {
+      label: state.kind === 'live' ? '사용 코트' : '코트',
+      value: state.kind === 'live' || stats.totalCourts === 0 ? String(stats.activeCourts) : String(stats.totalCourts),
+      total: state.kind === 'live' && stats.totalCourts > 0 ? ` / ${stats.totalCourts}` : '',
+    },
+    { label: '참가팀', value: String(stats.totalTeams), total: '' },
+  ]
+
   return (
-    <div className="min-h-screen" style={{ backgroundColor: BG_COLOR }}>
-      <div className="max-w-sm mx-auto py-6 px-5">
+    <div className="min-h-screen bg-page text-body">
+      {/* 1) 헤더 — 제주시테니스앱과 같은 로고 */}
+      <header className="max-w-lg mx-auto flex items-center gap-2.5 pl-5 pr-3.5 pt-[18px] pb-3">
+        <h1 className="flex-1 min-w-0 m-0">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/jta-logo.png" alt="제주시테니스협회" width={394} height={269}
+            className="block h-[60px] w-auto mix-blend-multiply" />
+        </h1>
+        <span className="shrink-0 text-[13px] font-extrabold text-ink bg-soft2 rounded-full px-[11px] py-[5px]">대회 진행</span>
+        <button type="button" onClick={toggleBigText} aria-pressed={bigText} aria-label="글씨 크게 보기"
+          className={`press shrink-0 w-12 h-12 rounded-full border text-[17px] font-extrabold ${
+            bigText ? 'bg-ink border-ink text-ball' : 'bg-white border-line text-body'}`}>
+          가<sup className="text-[12px] ml-px">+</sup>
+        </button>
+      </header>
 
-        {/* 1) 헤더 */}
-        <div className="flex items-center mb-6">
-          <div className="text-[10px] font-black tracking-[0.15em] text-stone-500 uppercase">
-            제주시테니스협회
-          </div>
-          <div
-            className="ml-auto rounded-full px-3 py-1.5 bg-white"
-            style={{ boxShadow: SOFT_SHADOW }}
-          >
-            <span className="text-[10px] tabular-nums text-stone-500 font-bold">
-              {todayLabel || '\u00A0'}
-            </span>
-          </div>
-        </div>
+      <main className="max-w-lg mx-auto px-4 pb-7">
+        {/* 2) 대회 카드 */}
+        <section className="relative overflow-hidden bg-ink text-white rounded-3xl px-[18px] pt-[18px] pb-4">
+          <svg className="absolute -right-[34px] -top-[54px] text-white/[0.07] pointer-events-none" width="200" height="200"
+            viewBox="0 0 230 230" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+            <rect x="30" y="30" width="170" height="170" /><path d="M30 115h170M72 30v170M158 30v170M72 115h86" />
+          </svg>
 
-        {/* 2) 대회 대형 카드 */}
-        <div
-          className="relative overflow-hidden bg-white rounded-[28px] p-7 mb-4"
-          style={{ boxShadow: SOFT_SHADOW_LG }}
-        >
-          <div
-            aria-hidden="true"
-            className="absolute -top-16 -right-16 w-48 h-48 rounded-full pointer-events-none"
-            style={cardPreset.radialStyle}
-          />
-
-          <div className="relative">
-            {/* 상태 배지 행 */}
-            <div className="flex items-center gap-2 mb-5">
-              {state.kind === 'live' ? (
-                <span className="relative flex h-2 w-2">
-                  <span className="absolute inline-flex h-full w-full rounded-full bg-red-500 animate-ping opacity-80" />
-                  <span className="relative inline-flex h-2 w-2 rounded-full bg-red-500 animate-pulse" />
-                </span>
-              ) : (
-                <span className={`inline-flex h-2 w-2 rounded-full ${cardPreset.dotBg}`} />
-              )}
-
-              <span
-                className={`text-[10px] font-black tracking-[0.2em] uppercase ${cardPreset.dotLabelColor}`}
-              >
-                {cardPreset.dotLabel}
-              </span>
-
-              {cardPreset.badgeText && (
-                <span
-                  className={`ml-auto text-[10px] font-bold rounded-full px-2.5 py-1 tabular-nums ${cardPreset.badgeClass}`}
-                  style={
-                    state.kind === 'upcoming'
-                      ? { letterSpacing: '0.05em' }
-                      : undefined
-                  }
-                >
-                  {cardPreset.badgeText}
-                </span>
-              )}
-            </div>
-
-            {/* 대회명 */}
-            {currentEvent ? (
-              <>
-                <h1
-                  className="text-[24px] leading-[1.15] font-black text-stone-900"
-                  style={{ letterSpacing: '-0.03em' }}
-                >
-                  {currentEvent.name}
-                </h1>
-
-                <div className="mt-5 flex flex-wrap items-center gap-1.5">
-                  <span className="text-[11px] font-bold text-stone-600 bg-stone-100 rounded-full px-2.5 py-1">
-                    {currentEvent.event_type === 'team' ? '단체전' : '개인전'}
+          {currentEvent ? (
+            <>
+              <div className="relative flex items-center gap-2">
+                {state.kind === 'live' ? (
+                  <span className="inline-flex items-center gap-1.5 text-[13px] font-extrabold px-[11px] py-1 rounded-full bg-white text-live">
+                    <span className="w-2 h-2 rounded-full bg-live animate-pulse" />진행 중
                   </span>
-                  <span className="text-[11px] font-bold text-stone-600 bg-stone-100 rounded-full px-2.5 py-1 tabular-nums">
-                    {formatEventDate(currentEvent.date)}
+                ) : (
+                  <span className="inline-flex text-[13px] font-extrabold px-[11px] py-1 rounded-full bg-ball text-ink">대회 예정</span>
+                )}
+                {state.kind === 'upcoming' && (
+                  <span className="tnum ml-auto text-2xl leading-none font-black tracking-tight text-ball">
+                    {ddayLabel(currentEvent.date)}
                   </span>
-                </div>
-              </>
-            ) : (
-              <>
-                <h1
-                  className="text-[24px] leading-[1.15] font-black text-stone-900"
-                  style={{ letterSpacing: '-0.03em' }}
-                >
-                  다음 대회를
-                  <br />
-                  기다리고 있습니다
-                </h1>
-                <p className="mt-4 text-[12px] text-stone-400">
-                  현재 진행 중인 대회가 없습니다
-                </p>
-              </>
-            )}
-          </div>
-        </div>
-
-        {/* 3) 통계 그리드 (Live + Upcoming 상태에 표시) */}
-        {(state.kind === 'live' || state.kind === 'upcoming') && (
-          <div className="grid grid-cols-3 gap-2.5 mb-4">
-            {[
-              { label: '진행경기', value: String(stats.inProgress) },
-              {
-                label: '코트',
-                value: stats.totalCourts > 0
-                  ? `${stats.activeCourts}/${stats.totalCourts}`
-                  : String(stats.activeCourts),
-              },
-              { label: '참가팀', value: String(stats.totalTeams) },
-            ].map(s => (
-              <div
-                key={s.label}
-                className="bg-white rounded-2xl p-4"
-                style={{ boxShadow: SOFT_SHADOW }}
-              >
-                <div className="text-[10px] font-bold text-stone-400 mb-1.5">
-                  {s.label}
-                </div>
-                <div
-                  className="text-[26px] tabular-nums font-black text-stone-900 leading-none"
-                  style={{ letterSpacing: '-0.03em' }}
-                >
-                  {statsLoading ? '·' : s.value}
-                </div>
+                )}
               </div>
-            ))}
-          </div>
+              <h2 className="relative mt-3 text-[22px] leading-tight font-extrabold tracking-tight break-keep">
+                {currentEvent.name}
+              </h2>
+              <p className="tnum relative mt-[5px] text-[15px] text-white/80">
+                {currentEvent.event_type === 'team' ? '단체전' : '개인전'} · {formatEventDate(currentEvent.date)}
+              </p>
+              <div className="tnum relative grid grid-cols-3 mt-4 pt-3.5 border-t border-white/[0.16]">
+                {statItems.map((s, i) => (
+                  <div key={s.label} className={i > 0 ? 'border-l border-white/[0.16] pl-3.5' : ''}>
+                    <span className="block text-[13px] font-semibold text-white/70">{s.label}</span>
+                    <b className="block mt-0.5 text-[26px] leading-tight font-black tracking-tight">
+                      {statsLoading ? '·' : s.value}
+                      {!statsLoading && s.total && <small className="text-[15px] font-bold text-white/60">{s.total}</small>}
+                    </b>
+                  </div>
+                ))}
+              </div>
+            </>
+          ) : (
+            <>
+              <h2 className="relative text-[22px] leading-tight font-extrabold tracking-tight break-keep">
+                다음 대회를 기다리고 있습니다
+              </h2>
+              <p className="relative mt-[5px] text-[15px] text-white/80">대회가 등록되면 여기에 표시됩니다.</p>
+            </>
+          )}
+        </section>
+
+        {/* 3) 대회 당일에만: 코트 현황 바로가기 */}
+        {state.kind === 'live' && (
+          <MenuCard href={`/events/${state.event.id}?tab=courts`} icon="court" lime
+            title="코트 현황" desc="지금 어느 코트에서 누가 치는지" />
         )}
 
-        {/* 4) 메뉴 카드 2개 */}
-        <MenuCard
-          href="/events"
-          title="대회 보기"
-          desc="조별리그 · 토너먼트 · 경기결과"
-        />
-        <MenuCard
-          href="/pin"
-          title="내 경기"
-          desc="점수 입력 · 알람 설정 · 오더 제출"
-        />
+        {/* 4) 메뉴 */}
+        <MenuCard href="/events" icon="bracket" title="대회 목록" desc="조편성 · 토너먼트 · 경기 결과" />
+        <MenuCard href="/pin" icon="ball" title="내 경기" desc="점수 입력 · 알림 받기 · 오더 제출" />
 
-        {/* ========== 회원 서비스 퀵 링크 (앱A 외부 이동) ========== */}
-        <div className="mt-4">
-          <div className="flex items-center gap-2 mb-3 px-1">
-            <span className="text-[10px] font-black tracking-[0.22em] text-stone-400 uppercase">
-              회원 서비스
-            </span>
-            <div className="flex-1 h-px bg-stone-200" />
-          </div>
-
-          <div className="grid grid-cols-3 gap-2">
-            {QUICK_LINKS.map(link => (
-              <a
-                key={link.href}
-                href={link.href}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="group bg-white rounded-2xl py-4 px-3 text-center relative transition-shadow hover:shadow-md active:scale-[0.97]"
-                style={{ boxShadow: SOFT_SHADOW }}
-              >
-                <span className="absolute top-2.5 right-2.5 text-[11px] text-stone-300 group-hover:text-stone-900 transition-colors">
-                  ↗
-                </span>
-                <div className="text-[13px] font-black text-stone-900 tracking-tight">
-                  {link.title}
-                </div>
-              </a>
-            ))}
-          </div>
+        {/* 5) 회원 서비스 (제주시테니스앱으로 이동) */}
+        <h2 className="mt-[26px] mb-2.5 pl-1 text-[19px] font-extrabold tracking-tight text-ink">회원 서비스</h2>
+        <div className="grid grid-cols-3 gap-2">
+          {QUICK_LINKS.map(link => (
+            <a key={link.href} href={link.href} target="_blank" rel="noopener noreferrer"
+              className="press relative min-h-[100px] bg-white rounded-[20px] px-0.5 pt-3.5 pb-3 flex flex-col items-center gap-2">
+              <Icon name="arrowUpRight" size={14} className="absolute top-[9px] right-[9px] text-faint" />
+              <span className="w-12 h-12 rounded-full bg-soft2 text-ink flex items-center justify-center">
+                <Icon name={link.icon} size={23} />
+              </span>
+              <span className="text-[14.5px] leading-tight font-bold tracking-tight text-body">{link.title}</span>
+            </a>
+          ))}
         </div>
+        <p className="mt-2 mx-1 text-[13px] text-faint">제주시테니스앱으로 이동합니다.</p>
 
-        {/* 5) 푸터 */}
-        <div className="pt-10 pb-4 flex flex-col items-center gap-5">
-          <button
-            type="button"
-            onClick={() => setSheetOpen(true)}
-            aria-label="관리자 메뉴 열기"
-            className="group w-10 h-10 rounded-full bg-white flex items-center justify-center gap-1"
-            style={{ boxShadow: SOFT_SHADOW }}
-          >
-            {[0, 1, 2].map(i => (
-              <span
-                key={i}
-                className="w-[3px] h-[3px] rounded-full bg-stone-300 group-hover:bg-stone-700 transition-colors"
-              />
-            ))}
+        {/* 6) 푸터 — 운영자 메뉴는 회원 눈에 띄지 않게 옅은 점 세 개 */}
+        <div className="mt-[30px] flex flex-col items-center gap-3.5">
+          <button type="button" onClick={() => setSheetOpen(true)} aria-label="메뉴"
+            className="w-11 h-11 flex items-center justify-center gap-1">
+            {[0, 1, 2].map(i => <span key={i} className="w-[3px] h-[3px] rounded-full bg-[#c3ccc6]" />)}
           </button>
-          <div className="text-[9px] text-stone-400 tracking-[0.25em] font-bold">
-            JEJU TENNIS ASSOCIATION
-          </div>
+          <div className="text-[11px] text-faint tracking-[0.2em] font-bold">JEJUSI TENNIS ASSOCIATION</div>
         </div>
-      </div>
+      </main>
 
-      {/* 관리자 바텀시트 */}
-      {sheetOpen && (
-        <AdminSheet onClose={() => setSheetOpen(false)} />
-      )}
+      {/* 운영자 바텀시트 */}
+      {sheetOpen && <AdminSheet onClose={() => setSheetOpen(false)} />}
 
       <style jsx global>{`
         @keyframes fadeIn {
@@ -427,97 +303,57 @@ export default function HomePage() {
 }
 
 // ── 메뉴 카드 ──────────────────────────────────────────────
-function MenuCard({
-  href,
-  title,
-  desc,
-}: {
-  href: string
-  title: string
-  desc: string
+function MenuCard({ href, icon, title, desc, lime }: {
+  href: string; icon: string; title: string; desc: string; lime?: boolean
 }) {
   return (
-    <Link
-      href={href}
-      className="group block bg-white rounded-2xl p-5 mb-2.5 active:scale-[0.99] transition-transform"
-      style={{ boxShadow: SOFT_SHADOW }}
-    >
-      <div className="flex items-center">
-        <div className="flex-1 min-w-0">
-          <div className="text-[17px] font-black text-stone-900 tracking-tight">
-            {title}
-          </div>
-          <div className="text-[11px] text-stone-400 mt-1">{desc}</div>
-        </div>
-        <div className="w-9 h-9 rounded-full bg-stone-50 flex items-center justify-center group-hover:bg-stone-900 transition-colors">
-          <span className="text-stone-400 group-hover:text-white text-sm transition-colors">
-            →
-          </span>
-        </div>
-      </div>
+    <Link href={href}
+      className={`press mt-2 flex items-center gap-[13px] min-h-[80px] px-3.5 py-[13px] rounded-[20px] ${lime ? 'bg-ball' : 'bg-white'}`}>
+      <span className="shrink-0 w-[50px] h-[50px] rounded-full bg-ink text-ball flex items-center justify-center">
+        <Icon name={icon} size={24} />
+      </span>
+      <span className="flex-1 min-w-0">
+        <b className="block text-[19px] leading-tight font-extrabold tracking-tight text-body">{title}</b>
+        <span className={`block mt-px text-sm ${lime ? 'text-ink/75 font-semibold' : 'text-sub'}`}>{desc}</span>
+      </span>
+      <Icon name="chevron" size={18} className={lime ? 'text-ink' : 'text-faint'} />
     </Link>
   )
 }
 
-// ── 관리자 바텀시트 ────────────────────────────────────────
-const ADMIN_MENUS: { href: string; title: string; desc: string }[] = [
-  { href: '/venue', title: '현장 경기관리', desc: '경기장 PIN으로 이벤트 관리' },
-  { href: '/admin-pin', title: '관리자 모드', desc: '마스터 PIN으로 점수조정 · 설정' },
-  { href: '/dashboard', title: '대회 운영 대시보드', desc: '팀관리 · 조편성 · 전체 관리' },
+// ── 운영자 바텀시트 ────────────────────────────────────────
+const ADMIN_MENUS: { href: string; title: string; desc: string; icon: string }[] = [
+  { href: '/venue', title: '현장 경기관리', desc: '경기장 PIN으로 코트 보기 · 점수 입력', icon: 'court' },
+  { href: '/admin-pin', title: '관리자 모드', desc: '마스터 PIN으로 점수 조정 · 코트 배정', icon: 'key' },
+  { href: '/dashboard', title: '대회 운영 대시보드', desc: '팀 관리 · 조편성 · 전체 관리', icon: 'monitor' },
 ]
 
 function AdminSheet({ onClose }: { onClose: () => void }) {
   return (
-    <div
-      className="fixed inset-0 z-50"
-      role="dialog"
-      aria-modal="true"
-      aria-label="관리자 메뉴"
-    >
-      <div
-        onClick={onClose}
-        className="absolute inset-0 bg-black/50 backdrop-blur-sm"
-        style={{ animation: 'fadeIn 0.25s ease-out' }}
-      />
-      <div
-        className="absolute bottom-0 left-1/2 w-full max-w-sm bg-white rounded-t-3xl p-6 pb-10"
-        style={{
-          transform: 'translate(-50%, 0)',
-          animation: 'slideUpSheet 0.3s cubic-bezier(0.32, 0.72, 0, 1)',
-        }}
-      >
-        <div className="flex justify-center mb-5">
-          <div className="w-10 h-1 rounded-full bg-stone-200" />
-        </div>
+    <div className="fixed inset-0 z-50" role="dialog" aria-modal="true" aria-label="운영자 전용">
+      <div onClick={onClose} className="absolute inset-0 bg-[rgba(8,20,15,0.5)]"
+        style={{ animation: 'fadeIn 0.25s ease-out' }} />
+      <div className="absolute bottom-0 left-1/2 w-full max-w-lg bg-white rounded-t-[26px] px-[18px] pt-2.5 pb-7"
+        style={{ transform: 'translate(-50%, 0)', animation: 'slideUpSheet 0.3s cubic-bezier(0.32, 0.72, 0, 1)' }}>
+        <div className="w-10 h-1 rounded-full bg-line mx-auto mb-3.5" />
+        <h3 className="text-[17px] font-extrabold text-body mx-0.5 mb-1.5">운영자 전용</h3>
 
-        <div className="text-[10px] font-black tracking-[0.22em] text-stone-400 uppercase mb-3">
-          관리자 기능
-        </div>
+        {ADMIN_MENUS.map(m => (
+          <Link key={m.href} href={m.href} onClick={onClose}
+            className="flex items-center gap-3 min-h-[66px] px-0.5 py-2 border-b border-line">
+            <span className="shrink-0 w-[42px] h-[42px] rounded-full bg-soft2 text-ink flex items-center justify-center">
+              <Icon name={m.icon} size={22} />
+            </span>
+            <span className="flex-1 min-w-0">
+              <b className="block text-base font-bold text-body">{m.title}</b>
+              <span className="block text-[13.5px] text-sub">{m.desc}</span>
+            </span>
+            <Icon name="chevron" size={18} className="text-faint" />
+          </Link>
+        ))}
 
-        <div>
-          {ADMIN_MENUS.map((m, idx) => (
-            <Link
-              key={m.href}
-              href={m.href}
-              onClick={onClose}
-              className={`flex items-center py-4 px-2 -mx-2 rounded-xl hover:bg-stone-50 transition-colors ${
-                idx < ADMIN_MENUS.length - 1 ? 'border-b border-stone-100' : ''
-              }`}
-            >
-              <div className="flex-1 min-w-0">
-                <div className="text-[15px] font-black text-stone-900">{m.title}</div>
-                <div className="text-[11px] text-stone-400 mt-0.5">{m.desc}</div>
-              </div>
-              <span className="text-stone-300 text-lg font-light">→</span>
-            </Link>
-          ))}
-        </div>
-
-        <button
-          type="button"
-          onClick={onClose}
-          className="w-full mt-6 py-3.5 rounded-2xl bg-stone-100 text-stone-600 text-sm font-bold hover:bg-stone-200 transition-colors"
-        >
+        <button type="button" onClick={onClose}
+          className="w-full min-h-[52px] mt-4 rounded-2xl bg-page text-sub text-base font-bold">
           닫기
         </button>
       </div>
