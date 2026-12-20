@@ -237,6 +237,10 @@ export default function CourtsPage() {
   const [editMatch, setEditMatch]   = useState<MatchSlim | null>(null)
   // 코트·순서 지정 창 (개인전 경기)
   const [placeItem, setPlaceItem]   = useState<MatchSlim | null>(null)
+  // 폰 전용: 한 번에 한 코트만 보기('__UN__' = 미배정), 설정 영역 접기
+  const [phoneCourt, setPhoneCourt] = useState<string | null>(null)
+  const [fillOpen, setFillOpen]     = useState<boolean | null>(null)
+  const [autoOpen, setAutoOpen]     = useState(false)
   const [placeBusy, setPlaceBusy]   = useState(false)
   const [placeErr, setPlaceErr]     = useState('')
   const [editScore, setEditScore]   = useState('')
@@ -1216,6 +1220,8 @@ export default function CourtsPage() {
   const filteredAll = viewFilter==='ALL' ? dateFilteredItems : dateFilteredItems.filter(m=>m.division_id===viewFilter)
   // 미배정은 라운드(조별→128강→…→결승) → 부서 → 경기번호 순 — 컬럼에서 라운드별 제목줄로 묶어 보여줌
   const divOrder = new Map(divisions.map((d, i) => [d.id, i]))
+  // 폰에서 보고 있는 코트 (고른 코트가 목록에 없으면 첫 코트)
+  const phoneSel = phoneCourt === '__UN__' || (phoneCourt && filteredCourtNames.includes(phoneCourt)) ? phoneCourt : (filteredCourtNames[0] ?? '__UN__')
   const unassigned  = filteredAll
     .filter(m => !m.court && m.status !== 'FINISHED')
     .sort((a,b) => {
@@ -1276,7 +1282,16 @@ export default function CourtsPage() {
 
       {/* ④ 빈 코트 자동 이어 배정 (개인전 + 단체전, 037) */}
       {autoFill && (
-        <div className={`rounded-xl border p-4 mb-4 ${autoFill.fill ? 'bg-soft2 border-line' : 'bg-white'}`}>
+        <button onClick={() => setFillOpen(!(fillOpen ?? finalsNeedFill > 0))}
+          className="sm:hidden w-full flex items-center justify-between gap-2 bg-white rounded-xl border px-4 py-3 mb-3 text-sm font-bold">
+          <span className="flex items-center gap-2">⚡ 자동 이어 배정
+            <span className={`text-xs font-bold px-2 py-0.5 rounded-full ${autoFill.fill ? 'bg-soft2 text-accent' : 'bg-soft2 text-faint'}`}>{autoFill.fill ? '켜짐' : '꺼짐'}</span>
+          </span>
+          <span className="text-xs text-faint">{(fillOpen ?? finalsNeedFill > 0) ? '접기 ▲' : '펼치기 ▼'}</span>
+        </button>
+      )}
+      {autoFill && (
+        <div className={`rounded-xl border p-4 mb-4 ${autoFill.fill ? 'bg-soft2 border-line' : 'bg-white'} ${(fillOpen ?? finalsNeedFill > 0) ? '' : 'hidden sm:block'}`}>
           {finalsNeedFill > 0 && (
             <div className="mb-3 rounded-lg bg-waitSoft border border-wait/30 text-wait text-sm px-3 py-2">
               예선은 코트가 모두 정해졌고, 본선 {finalsNeedFill}경기는 아직 코트가 없습니다.
@@ -1292,7 +1307,7 @@ export default function CourtsPage() {
               </p>
             </div>
             <label className="flex items-center gap-2 text-sm font-medium cursor-pointer">
-              <input type="checkbox" className="w-4 h-4" checked={autoFill.fill} disabled={autoFillSaving}
+              <input type="checkbox" className="w-6 h-6 sm:w-4 sm:h-4" checked={autoFill.fill} disabled={autoFillSaving}
                 onChange={e => saveAutoFill({ fill: e.target.checked, steal: autoFill.steal })} />
               {autoFill.fill ? '켜짐' : '꺼짐'}
             </label>
@@ -1310,8 +1325,12 @@ export default function CourtsPage() {
         </div>
       )}
 
-      {/* 자동 배정 패널 */}
-      <div className="bg-white rounded-xl border p-4 mb-4 space-y-4">
+      {/* 자동 배정 패널 — 폰에서는 접어 둠 */}
+      <button onClick={() => setAutoOpen(o => !o)}
+        className="sm:hidden w-full flex items-center justify-between bg-white rounded-xl border px-4 py-3 mb-3 text-sm font-bold">
+        <span>🎯 자동 배정 · 코트 구역</span><span className="text-xs text-faint">{autoOpen ? '접기 ▲' : '펼치기 ▼'}</span>
+      </button>
+      <div className={`bg-white rounded-xl border p-4 mb-4 space-y-4 ${autoOpen ? '' : 'hidden sm:block'}`}>
         <h3 className="font-bold text-sm">🎯 자동 코트 배정</h3>
         <div className="flex flex-wrap gap-3 items-start">
           <div>
@@ -1596,6 +1615,28 @@ export default function CourtsPage() {
         </div>
       )}
 
+      {/* 폰: 코트 고르기 줄 — 한 번에 한 코트만 */}
+      <div className="sm:hidden flex gap-2 overflow-x-auto -mx-4 px-4 pb-2 mb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        <button onClick={() => setPhoneCourt('__UN__')}
+          className={`shrink-0 whitespace-nowrap px-4 py-2.5 rounded-full text-sm font-semibold border ${phoneSel === '__UN__' ? 'bg-ink text-white border-ink' : 'bg-white text-sub border-line'}`}>
+          미배정
+          <span className={`ml-1.5 text-xs font-bold px-1.5 py-0.5 rounded-full ${unassigned.length > 0 ? 'bg-waitSoft text-wait' : phoneSel === '__UN__' ? 'text-white/70' : 'text-faint'}`}>{unassigned.length}</span>
+        </button>
+        {filteredCourtNames.map(c => {
+          const left = (byCourt.get(c) || []).filter(m => m.status !== 'FINISHED')
+          const liveNow = left.some(m => m.status === 'IN_PROGRESS')
+          const on = phoneSel === c
+          return (
+            <button key={c} onClick={() => setPhoneCourt(c)}
+              className={`shrink-0 whitespace-nowrap px-4 py-2.5 rounded-full text-sm font-semibold border ${on ? 'bg-ink text-white border-ink' : 'bg-white text-sub border-line'}`}>
+              {liveNow && <span className="inline-block w-2 h-2 rounded-full bg-live mr-1.5 align-middle" />}
+              {c}
+              <span className={`ml-1.5 text-xs font-normal ${on ? 'text-white/70' : 'text-faint'}`}>{left.length}</span>
+            </button>
+          )
+        })}
+      </div>
+
       {/* ═══ 메인 그리드: 미배정 + 코트 ═══ */}
       <div className="grid grid-cols-1 lg:grid-cols-5 gap-4 items-start">
 
@@ -1609,6 +1650,8 @@ export default function CourtsPage() {
           onDragStart={setDragMatch}
           onClickScore={openScoreEdit}
           onClickUnassign={unassignItem}
+          onClickPlace={m => { setPlaceErr(''); setPlaceItem(m) }}
+          phoneHidden={phoneSel !== '__UN__'}
           onTouchStart={handleTouchStart}
           onTouchMove={handleTouchMove}
           onTouchEnd={handleTouchEnd}
@@ -1642,7 +1685,7 @@ export default function CourtsPage() {
             return (
               <div key={court} data-court={court}
                 onDragOver={handleDragOver} onDrop={() => handleDropOnCourt(court)}
-                className={`bg-white rounded-xl border overflow-hidden min-h-[100px] transition-all ${touchOver==='court:'+court?'ring-2 ring-accent bg-soft2':''}`}>
+                className={`bg-white rounded-xl border overflow-hidden min-h-[100px] transition-all ${phoneSel === court ? '' : 'hidden sm:block'} ${touchOver==='court:'+court?'ring-2 ring-accent bg-soft2':''}`}>
 
                 <div className={`px-3 py-2 font-bold text-sm flex items-center justify-between ${isLive?'bg-live':'bg-ink'} text-white`}>
                   <div className="flex items-center gap-1.5 min-w-0">
@@ -1653,7 +1696,7 @@ export default function CourtsPage() {
                   <div className="flex items-center gap-1.5 flex-shrink-0">
                     <span className="text-white/60 text-xs">{finished}/{courtItems.length}</span>
                     <button onClick={() => sendCourtNotify(court,'manual')} disabled={notifying===court||!hasPending}
-                      className="text-white/80 hover:text-white disabled:opacity-30 text-sm leading-none">
+                      className="text-white/80 hover:text-white disabled:opacity-30 text-lg sm:text-sm leading-none p-2 -m-2 sm:p-0 sm:m-0">
                       {notifying===court?'⏳':'🔔'}
                     </button>
                   </div>
@@ -1661,7 +1704,7 @@ export default function CourtsPage() {
 
                 {notifyMsg[court] && <div className="px-3 py-1 text-xs bg-waitSoft text-wait border-b">{notifyMsg[court]}</div>}
 
-                <div className="p-1.5 space-y-1 max-h-[600px] overflow-y-auto">
+                <div className="p-2 sm:p-1.5 space-y-2 sm:space-y-1 sm:max-h-[600px] sm:overflow-y-auto">
                   {courtItems.filter(m=>m.status!=='FINISHED').map((m) => {
                     const allIdx = courtItems.indexOf(m)
                     let badge = ''
@@ -1788,7 +1831,7 @@ function FinishedCourtItems({ items, onClickScore, onClickUnassign, divColors }:
   return (
     <div className="border-t border-line mt-1 pt-1">
       <button onClick={() => setOpen(!open)}
-        className="text-xs text-faint hover:text-sub w-full text-left px-1 py-0.5 flex items-center gap-1">
+        className="text-sm sm:text-xs text-faint hover:text-sub w-full text-left px-1 py-2.5 sm:py-0.5 flex items-center gap-1">
         <span>{open ? '▼' : '▶'}</span>
         <span>완료 {items.length}경기</span>
       </button>
@@ -1803,8 +1846,8 @@ function FinishedCourtItems({ items, onClickScore, onClickUnassign, divColors }:
                 <div className="flex items-center gap-1 flex-shrink-0">
                   {m.score && <span className="text-xs font-bold text-sub">{m.score}</span>}
                   {m.ended_at && <span className="text-[10px] text-faint">🕒{fmtEndTime(m.ended_at)}</span>}
-                  <button onClick={() => onClickScore(m)} className="text-[10px] text-faint hover:text-ink">✏</button>
-                  <button onClick={() => onClickUnassign(m.id)} className="text-[10px] text-faint hover:text-live">✕</button>
+                  <button onClick={() => onClickScore(m)} className="text-base sm:text-[10px] p-2 sm:p-0 text-faint hover:text-ink">✏</button>
+                  <button onClick={() => onClickUnassign(m.id)} className="text-base sm:text-[10px] p-2 sm:p-0 text-faint hover:text-live">✕</button>
                 </div>
               </div>
             </div>
@@ -1816,18 +1859,20 @@ function FinishedCourtItems({ items, onClickScore, onClickUnassign, divColors }:
 }
 
 // ── MatchChip 컴포넌트
-function MatchChip({ m, badge, divColor, isCurrentSlot, conflicts, allMatches, onDragStart, onClickScore, onClickStart, onClickUnassign, onClickPlace, onClickPending, onMoveUp, onMoveDown, onTouchStart, onTouchMove, onTouchEnd }: {
+function MatchChip({ m, badge, divColor, isCurrentSlot, conflicts, allMatches, onDragStart, onClickScore, onClickStart, onClickUnassign, onClickPlace, placePhoneOnly, onClickPending, onMoveUp, onMoveDown, onTouchStart, onTouchMove, onTouchEnd }: {
   m: MatchSlim; badge?: string; divColor?: string; isCurrentSlot?: boolean
   conflicts?: PlayerConflict[]
   allMatches?: MatchSlim[]
   onDragStart: (id: string) => void; onClickScore: () => void
   onClickStart?: () => void; onClickUnassign?: () => void
   onClickPlace?: () => void     // 📍 코트·순서 지정 창
+  placePhoneOnly?: boolean      // 폰 큰 버튼으로만 (PC 미배정 칸은 그대로 끌어다 놓기)
   onClickPending?: () => void   // ⏸ 겹쳐 켜진 '진행 중'을 대기로
   onMoveUp?: () => void; onMoveDown?: () => void
   onTouchStart?: () => void; onTouchMove?: (e: React.TouchEvent) => void; onTouchEnd?: () => void
 }) {
   const done = m.status==='FINISHED'; const live = m.status==='IN_PROGRESS'; const isTeam = m.is_team_tie
+  const [more, setMore] = React.useState(false)   // 폰: ⋯ 메뉴
 
   // TBD 예상 후보: A슬롯/B슬롯 각각 직전 라운드 1경기씩 표시
   function getTbdCandidates(teamName: string | null, abSlot: 'A' | 'B'): string[] {
@@ -1869,7 +1914,7 @@ function MatchChip({ m, badge, divColor, isCurrentSlot, conflicts, allMatches, o
   }
   return (
     <div draggable onDragStart={() => onDragStart(m.id)}
-      className={`rounded-lg border p-2 text-xs lg:cursor-grab lg:active:cursor-grabbing transition-all ${
+      className={`rounded-lg border p-3 sm:p-2 text-xs lg:cursor-grab lg:active:cursor-grabbing transition-all ${
         isTeam
           ? (live?'bg-soft2 border-line':done?'bg-soft2 border-line':'bg-white border-line hover:border-ink2')
           : live?'bg-liveSoft border-live/30':done?'bg-soft2 border-accent/30':isCurrentSlot?'bg-waitSoft border-wait/30':'bg-white border-line hover:border-line'
@@ -1883,12 +1928,12 @@ function MatchChip({ m, badge, divColor, isCurrentSlot, conflicts, allMatches, o
         }
         {isTeam && <span className="text-faint text-[10px] flex-1 min-w-0 truncate">{m.match_num}</span>}
         {!isTeam && <span className="flex-1" />}
-        <div className="flex items-center gap-0.5 flex-shrink-0">
+        <div className="hidden sm:flex items-center gap-0.5 flex-shrink-0">
           {onMoveUp    && <button onClick={e=>{e.stopPropagation();onMoveUp()}}    className="text-faint hover:text-sub px-0.5">▲</button>}
           {onMoveDown  && <button onClick={e=>{e.stopPropagation();onMoveDown()}}  className="text-faint hover:text-sub px-0.5">▼</button>}
           {onClickStart && <button onClick={e=>{e.stopPropagation();onClickStart()}} className="text-xs bg-live text-white px-1.5 py-0.5 rounded hover:bg-live">▶</button>}
           {onClickPending && <button onClick={e=>{e.stopPropagation();onClickPending()}} title="대기 상태로 되돌리기" className="text-[10px] bg-waitSoft text-wait px-1 py-0.5 rounded hover:bg-waitSoft font-semibold">⏸대기로</button>}
-          {onClickPlace && <button onClick={e=>{e.stopPropagation();onClickPlace()}} title="코트·순서 지정" className="text-faint hover:text-ink px-0.5">📍</button>}
+          {onClickPlace && !placePhoneOnly && <button onClick={e=>{e.stopPropagation();onClickPlace()}} title="코트·순서 지정" className="text-faint hover:text-ink px-0.5">📍</button>}
           {!isTeam && (
             <button onClick={e=>{e.stopPropagation();onClickScore()}}
               className={`px-1 py-0.5 rounded text-[10px] transition-colors ${done?'text-wait hover:text-wait':'text-faint hover:text-ink'}`}>
@@ -1903,8 +1948,8 @@ function MatchChip({ m, badge, divColor, isCurrentSlot, conflicts, allMatches, o
         const { round: rLabel } = getRoundBadge(m.round, m.group_label, m.division_name)
         return (
           <div className="flex items-center gap-1 mt-0.5 mb-1 min-w-0">
-            <span className="text-[10px] text-faint truncate flex-1 min-w-0">{m.division_name}</span>
-            <span className={`text-[10px] font-bold flex-shrink-0 whitespace-nowrap px-1.5 py-0.5 rounded ${
+            <span className="text-xs sm:text-[10px] text-faint truncate flex-1 min-w-0">{m.division_name}</span>
+            <span className={`text-xs sm:text-[10px] font-bold flex-shrink-0 whitespace-nowrap px-1.5 py-0.5 rounded ${
               rLabel === '예선' || rLabel.includes('조')
                 ? 'bg-soft2 text-sub'
                 : 'bg-waitSoft text-wait'
@@ -1921,10 +1966,50 @@ function MatchChip({ m, badge, divColor, isCurrentSlot, conflicts, allMatches, o
         <div className={`mt-0.5 font-bold ${isTeam?'text-ink':done?'text-faint':'text-accent'}`}>{m.score}</div>
       )}
       {conflicts && conflicts.length > 0 && (
-        <div className="mt-1 px-1.5 py-1 rounded bg-liveSoft text-live text-[10px] leading-snug">
+        <div className="mt-1 px-1.5 py-1 rounded bg-liveSoft text-live text-xs sm:text-[10px] leading-snug">
           ⚠️ 선수 중복: {describeConflicts(conflicts)}
         </div>
       )}
+      {/* 폰: 큰 버튼 줄 (부르는 기능은 위 작은 버튼과 같음) */}
+      {!done && (() => {
+        const big = 'h-11 rounded-lg border border-line bg-white text-sm font-semibold'
+        const scoreMain = live && !isTeam
+        const menu = [
+          !isTeam && !scoreMain ? { t: '점수 입력', f: onClickScore } : null,
+          scoreMain && onClickPlace ? { t: '코트 이동', f: onClickPlace } : null,
+          onClickPending ? { t: '대기로 되돌리기', f: onClickPending } : null,
+          onClickUnassign && m.court ? { t: '배정 해제', f: onClickUnassign } : null,
+        ].filter(Boolean) as { t: string; f: () => void }[]
+        return (
+          <div className="sm:hidden mt-2.5">
+            <div className="flex gap-1.5">
+              {onClickStart && <button onClick={onClickStart} className="flex-1 h-11 rounded-lg bg-live text-white text-sm font-bold">▶ 시작</button>}
+              {scoreMain && <button onClick={onClickScore} className="flex-1 h-11 rounded-lg bg-accent text-white text-sm font-bold">점수 입력</button>}
+              {m.court && !live && (onMoveUp || onMoveDown) && (
+                <>
+                  <button onClick={onMoveUp} disabled={!onMoveUp} aria-label="순서 위로" className={`${big} w-11 shrink-0 text-sub disabled:opacity-30`}>▲</button>
+                  <button onClick={onMoveDown} disabled={!onMoveDown} aria-label="순서 아래로" className={`${big} w-11 shrink-0 text-sub disabled:opacity-30`}>▼</button>
+                </>
+              )}
+              {onClickPlace && !scoreMain && (
+                <button onClick={onClickPlace} className={`${big} flex-1 text-accent`}>{m.court ? '코트 이동' : '코트 정하기'}</button>
+              )}
+              {menu.length > 0 && (
+                <button onClick={() => setMore(o => !o)} aria-label="더 보기" aria-expanded={more}
+                  className={`${big} w-11 shrink-0 text-lg leading-none ${more ? 'bg-soft2 text-body' : 'text-sub'}`}>⋯</button>
+              )}
+            </div>
+            {more && menu.length > 0 && (
+              <div className="flex flex-wrap gap-1.5 mt-1.5 pt-1.5 border-t border-line">
+                {menu.map(x => (
+                  <button key={x.t} onClick={() => { setMore(false); x.f() }}
+                    className={`${big} px-4 ${x.t === '배정 해제' ? 'text-live' : 'text-body'}`}>{x.t}</button>
+                ))}
+              </div>
+            )}
+          </div>
+        )
+      })()}
     </div>
   )
 }
@@ -1943,7 +2028,7 @@ function MatchTeamRow({ raw, done, candidates }: { raw: string; done?: boolean; 
           {candidates.map((name, i) => (
             <React.Fragment key={i}>
               {i > 0 && <span className="text-faint text-[9px] self-center">/</span>}
-              <span className="text-[10px] text-faint leading-tight whitespace-nowrap">{name}</span>
+              <span className="text-xs sm:text-[10px] text-faint leading-tight whitespace-nowrap">{name}</span>
             </React.Fragment>
           ))}
         </div>
@@ -1961,11 +2046,11 @@ function MatchTeamRow({ raw, done, candidates }: { raw: string; done?: boolean; 
         <React.Fragment key={i}>
           {i > 0 && <span className="text-faint text-[9px] flex-shrink-0 pt-px">/</span>}
           <div className="min-w-0 flex-1">
-            <div className={`text-xs font-bold leading-tight whitespace-nowrap ${done ? 'text-faint' : 'text-body'}`}>
+            <div className={`text-[15px] sm:text-xs font-bold leading-tight whitespace-nowrap ${done ? 'text-faint' : 'text-body'}`}>
               {p.name}
             </div>
             {p.club && (
-              <div className="text-[9px] leading-tight truncate text-faint">{p.club}</div>
+              <div className="text-xs sm:text-[9px] leading-tight truncate text-faint">{p.club}</div>
             )}
           </div>
         </React.Fragment>
@@ -1987,7 +2072,7 @@ function unassignedRoundRank(m: MatchSlim): number {
 }
 
 // ── 미배정 컬럼: 모바일 접기 가능
-function UnassignedColumn({ unassigned, divColors, touchOver, onDragOver, onDrop, onDragStart, onClickScore, onClickUnassign, onTouchStart, onTouchMove, onTouchEnd }: {
+function UnassignedColumn({ unassigned, divColors, touchOver, onDragOver, onDrop, onDragStart, onClickScore, onClickUnassign, onClickPlace, phoneHidden, onTouchStart, onTouchMove, onTouchEnd }: {
   unassigned: MatchSlim[]
   divColors: Record<string, string>
   touchOver: string | null
@@ -1996,6 +2081,8 @@ function UnassignedColumn({ unassigned, divColors, touchOver, onDragOver, onDrop
   onDragStart: (id: string) => void
   onClickScore: (m: MatchSlim) => void
   onClickUnassign: (id: string) => void
+  onClickPlace: (m: MatchSlim) => void   // 폰: [코트 정하기]
+  phoneHidden: boolean                   // 폰: 다른 코트를 보고 있으면 숨김
   onTouchStart: (id: string) => void
   onTouchMove: (e: React.TouchEvent) => void
   onTouchEnd: () => void
@@ -2010,7 +2097,7 @@ function UnassignedColumn({ unassigned, divColors, touchOver, onDragOver, onDrop
     else sections.push({ label, items: [m] })
   }
   return (
-    <div className="lg:col-span-1" data-unassigned onDragOver={onDragOver} onDrop={onDrop}>
+    <div className={`lg:col-span-1 ${phoneHidden ? 'hidden sm:block' : ''}`} data-unassigned onDragOver={onDragOver} onDrop={onDrop}>
       <div className={`bg-white rounded-xl border overflow-hidden transition-all ${touchOver === 'unassigned' ? 'ring-2 ring-faint' : ''}`}>
         <button
           onClick={() => setOpen(o => !o)}
@@ -2020,15 +2107,16 @@ function UnassignedColumn({ unassigned, divColors, touchOver, onDragOver, onDrop
           <span className="text-white/60 text-xs lg:hidden">{open ? '▲' : '▼'}</span>
         </button>
         {open && (
-          <div className="p-1.5 space-y-1 max-h-[400px] lg:max-h-[700px] overflow-y-auto">
+          <div className="p-2 sm:p-1.5 space-y-2 sm:space-y-1 sm:max-h-[400px] lg:max-h-[700px] sm:overflow-y-auto">
             {sections.map(s => (
               <React.Fragment key={s.label}>
-                <div className="sticky top-0 z-10 bg-soft2 text-sub text-[11px] font-bold rounded px-2 py-1 flex justify-between">
+                <div className="sm:sticky sm:top-0 z-10 bg-soft2 text-sub text-xs sm:text-[11px] font-bold rounded px-2 py-1.5 sm:py-1 flex justify-between">
                   <span>{s.label}</span><span className="text-faint">{s.items.length}</span>
                 </div>
                 {s.items.map(m => (
                   <MatchChip key={m.id} m={m} divColor={divColors[m.division_id]}
                     onDragStart={onDragStart} onClickScore={() => onClickScore(m)}
+                    onClickPlace={!m.is_team_tie ? () => onClickPlace(m) : undefined} placePhoneOnly
                     onClickUnassign={() => onClickUnassign(m.id)} />
                 ))}
               </React.Fragment>
