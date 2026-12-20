@@ -1020,18 +1020,18 @@ export default function AdminPinManagePage() {
                 return (
                   <div key={tie.id} className="bg-white rounded-2xl border overflow-hidden">
                     <div onClick={() => handleSelectTie(tie)} className="p-4 cursor-pointer hover:bg-soft transition">
-                      <div className="flex items-center justify-between">
-                        <div className="flex items-center gap-2 flex-wrap">
+                      <div className="flex items-center justify-between gap-2">
+                        <div className="flex items-center gap-x-2 gap-y-0.5 flex-wrap min-w-0">
                           <span className="text-[13px] text-faint">#{tie.tie_order}</span>
                           <span className={`font-semibold ${aWin?'text-ink':''}`}>{tiePh[tie.id]?.a||tie.club_a?.name||'TBD'}</span>
                           <span className="text-faint text-sm">vs</span>
                           <span className={`font-semibold ${bWin?'text-ink':''}`}>{tiePh[tie.id]?.b||tie.club_b?.name||'TBD'}</span>
                         </div>
-                        <div className="flex items-center gap-2">
+                        <div className="flex items-center gap-2 shrink-0">
                           {(tie.status==='completed'||tie.status==='in_progress') && (
-                            <span className="text-lg font-bold">{tie.club_a_rubbers_won} - {tie.club_b_rubbers_won}</span>
+                            <span className="tnum text-lg font-bold whitespace-nowrap">{tie.club_a_rubbers_won} - {tie.club_b_rubbers_won}</span>
                           )}
-                          <span className={`text-[13px] px-2 py-1 rounded-full ${getTieStatusColor(tie.status)}`}>
+                          <span className={`text-[13px] px-2 py-1 rounded-full whitespace-nowrap ${getTieStatusColor(tie.status)}`}>
                             {getTieStatusLabel(tie.status)}
                           </span>
                           <span className="text-faint text-[13px]">{isSelected?'▲':'▼'}</span>
@@ -1039,7 +1039,7 @@ export default function AdminPinManagePage() {
                       </div>
                       <div className="flex items-center gap-2 mt-1 flex-wrap">
                         {tie.round && (
-                          <span className="text-[13px] text-faint">{tie.round}</span>
+                          <span className="text-[13px] text-faint">{ROUND_LABEL[tie.round] || tie.round}</span>
                         )}
                         {courtNumToName((tie as any).court_number) && (
                           <span className="text-[13px] bg-ink text-white px-2 py-0.5 rounded-full font-semibold">
