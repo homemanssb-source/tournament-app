@@ -246,7 +246,17 @@ export default function GroupsPage() {
     return () => clearInterval(iv)
   }, [loadGroups])
 
+  // 기권 처리된 팀(048)이 있으면 조를 새로 만들 때 다시 들어가므로 막는다 (칸이 아직 없는 DB 면 그냥 통과)
+  async function blockedByWithdrawn(): Promise<boolean> {
+    const { data, error } = await supabase.from('teams').select('team_name')
+      .eq('event_id', eventId).eq('division_id', selected).not('withdrawn_at', 'is', null)
+    if (error || !data || data.length === 0) return false
+    setMsg(`❌ 기권 처리된 팀이 ${data.length}팀 있습니다 (${data.map((t: any) => t.team_name).join(', ')}). 조를 새로 만들면 이 팀들도 다시 들어갑니다. 팀 관리에서 삭제하거나 기권을 취소한 뒤 만들어 주세요.`)
+    return true
+  }
+
   async function generateGroups() {
+    if (await blockedByWithdrawn()) return
     const seedCount = divTeams.filter(t => t.seed != null).length
     const groupCount = calcGroupDistribution(divTeams.length, groupSize).length
     // 전체 랭킹제(전 팀 시드)는 허용 — 서버가 순위대로 지그재그 배치
@@ -276,6 +286,7 @@ export default function GroupsPage() {
 
   // 풀리그: 부서 전체를 한 조('리그')로 + 서로 한 번씩 경기 생성 (원형 대진 순서)
   async function generateLeague() {
+    if (await blockedByWithdrawn()) return
     const n = divTeams.length
     if (!confirm(`${n}팀 풀리그를 만듭니다. (${fullLeagueMatchCount(n)}경기 · 팀당 ${n - 1}경기)\n본선 없이 리그 순위로 입상이 정해집니다.`)) return
     setGenerating(true); setMsg('')
