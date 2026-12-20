@@ -30,6 +30,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   const [events, setEvents]       = useState<EventLite[]>([])
   const [todayEvents, setTodayEvents] = useState<EventLite[]>([])   // 오늘 날짜 대회들
   const [needChoose, setNeedChoose]   = useState(false)             // 같은 날 2개+ → 선택 화면
+  const [viewer, setViewer]           = useState(false)             // 보기 전용 계정 (저장 안 됨)
   const [role, setRole]               = useState('')                // 'admin' | 'operator'
   const [allowedIds, setAllowedIds]   = useState<string[] | null>(null)  // null = 전체(관리자)
   const allowedRef = useRef<string[] | null>(null)                  // 목록 갱신 리스너용
@@ -77,7 +78,11 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
         const { data: access, error: accessErr } = await supabase.rpc('rpc_my_access')
         let myRole: string = (access as any)?.role || ''
         let myIds: string[] | null
-        if (accessErr) {
+        // 점검용 보기 전용 계정 (DB 역할 viewer_ro, 050): 모든 화면을 보여 주되 DB 가 쓰기를 전부 거절한다
+        const isViewer = (session.user as any)?.role === 'viewer_ro'
+        setViewer(isViewer)
+        if (isViewer) { myRole = 'admin'; myIds = null }
+        else if (accessErr) {
           console.warn('[Dashboard] rpc_my_access 없음/오류 → 전체 접근(레거시):', accessErr.message)
           myRole = 'admin'; myIds = null
         } else {
@@ -225,7 +230,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
       </div>
 
       {/* Sidebar */}
-      <aside className={`${menuOpen ? 'block' : 'hidden'} md:block w-full md:w-56 bg-white border-r border-line md:min-h-screen flex-shrink-0`}>
+      <aside className={`${menuOpen ? 'block' : 'hidden'} md:block w-full md:w-56 bg-white border-r border-line md:min-h-screen flex-shrink-0 print:!hidden`}>
         <div className="hidden md:block p-4 border-b">
           <Link href="/" className="text-xs text-faint hover:text-sub">← 홈으로</Link>
           <h2 className="font-bold mt-1">⚙️ 운영 대시보드</h2>
@@ -297,6 +302,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
           {/* 보조운영자: 대진표는 보기 전용 화면으로 (토너먼트 화면은 생성·삭제 버튼이 있어 메인 관리자만) */}
           {isOperator && navLink('/dashboard/bracket-view', '대진표 보기', '🏆')}
           {navLink('/dashboard/courts',    '코트 배정',  '🏟')}
+          {navLink('/dashboard/sheet',     '순서표·공지', '📋')}
           {navLink('/dashboard/precheck',  '대회 전 점검', '🩺')}
           {navLink('/dashboard/sync',      '앱A 연동',   '🔄')}
           {/* ✅ [FIX] label에서 이모지 제거 → emoji 파라미터와 중복 방지 */}
@@ -314,6 +320,11 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
 
       {/* Main */}
       <main className="flex-1 p-4 md:p-6 max-w-5xl">
+        {viewer && (
+          <div className="mb-4 bg-soft2 border border-line rounded-xl p-3 text-sm text-sub print:hidden">
+            👀 <b className="text-body">보기 전용 계정</b>입니다. 화면은 모두 볼 수 있지만 저장·삭제·배정은 서버가 거절하고, PIN 은 보이지 않습니다.
+          </div>
+        )}
         {/* 대회 종류와 다른 메뉴 화면(북마크 등)으로 들어오면 안내 */}
         {((onTeamPath && eventType === 'individual') || (onIndivPath && eventType === 'team')) && (
           <div className="mb-4 bg-waitSoft border border-wait/30 rounded-xl p-3 text-sm text-wait">

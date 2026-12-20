@@ -28,10 +28,12 @@ function getAppBServiceClient() {
   return createClient(url, key);
 }
 
+// 앱A 상태 → 여기 상태.
+//   앱A 의 CLOSED 는 "신청 마감"이지 대회 종료가 아니다 → 진행(active). (예전엔 completed 로 바꿔 대회가 메인·PIN 에서 사라졌음)
 function mapStatus(appAStatus: string): string {
   const s = (appAStatus || '').toUpperCase();
-  if (s === 'OPEN' || s === 'ACTIVE') return 'active';
-  if (s === 'CLOSED' || s === 'COMPLETED') return 'completed';
+  if (s === 'OPEN' || s === 'ACTIVE' || s === 'CLOSED') return 'active';
+  if (s === 'COMPLETED') return 'completed';
   return 'draft';
 }
 
@@ -73,7 +75,7 @@ export async function POST(request: NextRequest) {
     // 2. 앱B에서 이미 연결된 대회 조회
     const { data: existingEvents } = await appB
       .from('events')
-      .select('id, app_a_event_id, name');
+      .select('id, app_a_event_id, name, date');
 
     const existingMap = new Map(
       (existingEvents || [])
@@ -95,17 +97,28 @@ export async function POST(request: NextRequest) {
         if (existing) {
           appBEventId = existing.id;
           // ★ 수정: team_match_type, team_rubber_count 업데이트 추가
+          // 이미 있는 대회의 상태는 운영자가 대시보드에서 정한 값을 지킨다.
+          // 앱A 가 분명히 "종료(COMPLETED)"라고 할 때만 종료로 맞춘다.
+          const patch: Record<string, any> = {
+            name: ae.event_name,
+            date: ae.event_date,
+            event_type: ae.event_type || 'individual',
+            team_match_type: ae.team_match_type || null,
+            team_rubber_count: getRubberCount(ae.team_match_type),
+          };
+          if ((ae.status || '').toUpperCase() === 'COMPLETED') patch.status = 'completed';
           const { error: updateErr } = await appB
             .from('events')
-            .update({
-              name: ae.event_name,
-              date: ae.event_date,
-              event_type: ae.event_type || 'individual',
-              status: mapStatus(ae.status),
-              team_match_type: ae.team_match_type || null,
-              team_rubber_count: getRubberCount(ae.team_match_type),
-            })
+            .update(patch)
             .eq('id', existing.id);
+
+          // 대회 날짜가 옮겨졌으면, 옛 대회 날짜와 같던 부서 경기일만 같이 옮긴다 (따로 정한 날짜는 그대로)
+          const oldDate = (existing as any).date as string | null;
+          if (!updateErr && oldDate && ae.event_date && oldDate !== ae.event_date) {
+            const { error: mdErr } = await appB.from('divisions')
+              .update({ match_date: ae.event_date }).eq('event_id', existing.id).eq('match_date', oldDate);
+            if (mdErr) errors.push(`${ae.event_name}: 부서 경기일 이동 실패 - ${mdErr.message}`);
+          }
 
           if (updateErr) {
             errors.push(`${ae.event_name}: 업데이트 실패 - ${updateErr.message}`);

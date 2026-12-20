@@ -23,7 +23,8 @@ export async function GET(req: NextRequest) {
     const { data, error } = await svc.auth.getUser(token)
     if (error || !data?.user) return NextResponse.json({ error: '세션이 유효하지 않습니다. 다시 로그인하세요.' }, { status: 401 })
     const { data: profile } = await svc.from('user_profiles').select('role').eq('id', data.user.id).single()
-    if ((profile as any)?.role !== 'admin') return NextResponse.json({ error: '메인 관리자만 사용할 수 있습니다.' }, { status: 403 })
+    // 점검용 보기 전용 계정(DB 역할 viewer_ro)도 볼 수 있다 — 이 API 는 읽기만 하고 응답에 PIN 이 없다
+    if ((profile as any)?.role !== 'admin' && (data.user as any).role !== 'viewer_ro') return NextResponse.json({ error: '메인 관리자만 사용할 수 있습니다.' }, { status: 403 })
 
     const eventId = req.nextUrl.searchParams.get('event_id') || ''
     if (!/^[0-9a-f-]{36}$/i.test(eventId)) return NextResponse.json({ error: 'event_id가 필요합니다.' }, { status: 400 })
@@ -37,6 +38,8 @@ export async function GET(req: NextRequest) {
       event: { id: input.event.id, name: input.event.name, date: input.event.date, event_type: input.event.event_type, status: input.event.status },
       summary: summarize(items),
       items,
+      // 순서표·공지 화면용: 알림을 안 켠 팀(클럽) 이름 — PIN 은 들어 있지 않다
+      push_off: items.find(i => i.title.startsWith('알림을 켠'))?.list || [],
       checked_at: new Date().toISOString(),
     })
   } catch (err: any) {
