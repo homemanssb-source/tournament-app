@@ -5,6 +5,7 @@
 
 import { usePushSubscription } from '@/hooks/usePushSubscription'
 import PushHelp, { usePushEnv } from '@/components/PushHelp'
+import Icon from '@/components/Icon'
 
 interface Props {
   pin: string          // 선수/팀장이 입력한 PIN
@@ -28,32 +29,28 @@ export default function PinSubscribeButton({ pin, mode, eventId, onSuccess }: Pr
 
   if (status === 'success') {
     return (
-      <div className="flex items-center gap-2 text-sm text-green-600 bg-green-50 px-4 py-2 rounded-xl">
-        <span>🔔</span>
+      <div className="flex items-center gap-2 text-[14.5px] font-bold text-ink bg-soft2 px-4 py-3 rounded-2xl">
+        <Icon name="bell" size={18} />
         <span>{message}</span>
       </div>
     )
   }
 
   return (
-    <div className="space-y-1">
+    <div className="space-y-1.5">
       <button
         onClick={handleClick}
         disabled={status === 'loading' || pin.length < 6}
-        className="w-full flex items-center justify-center gap-2 py-3 rounded-xl border-2 border-stone-200
-          text-sm font-medium text-stone-600 hover:border-blue-400 hover:text-blue-600
-          disabled:opacity-40 disabled:cursor-not-allowed transition-all"
+        className="press w-full min-h-[50px] flex items-center justify-center gap-2 rounded-2xl bg-ball text-ink
+          text-base font-extrabold disabled:opacity-40 disabled:cursor-not-allowed"
       >
-        {status === 'loading' ? (
-          <><span className="animate-spin">⏳</span> 알림 등록 중...</>
-        ) : (
-          <><span>🔔</span> 코트 배정 알림 받기</>
-        )}
+        <Icon name="bell" size={18} />
+        {status === 'loading' ? '알림 등록 중...' : '코트 배정 알림 받기'}
       </button>
       {status === 'error' && (
-        <p className="text-xs text-red-500 text-center">{message}</p>
+        <p className="text-[13.5px] text-live text-center">{message}</p>
       )}
-      <p className="text-xs text-stone-400 text-center">
+      <p className="text-[13px] text-faint text-center">
         내 코트 차례가 되면 앱이 꺼져 있어도 알림이 와요
       </p>
     </div>

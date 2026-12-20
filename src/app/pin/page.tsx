@@ -2,6 +2,7 @@
 import { useState, useEffect, useRef } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
+import Icon from '@/components/Icon'
 import { supabase } from '@/lib/supabase'
 import { useEventSelect, EventChooser, EventBar } from '@/components/useEventSelect'
 import { usePushSubscription } from '@/hooks/usePushSubscription'
@@ -301,11 +302,9 @@ export default function PinPage() {
     return m[round] || round
   }
   function roundColor(round: string | null): string {
-    if (!round) return 'bg-stone-100 text-stone-600'
+    if (!round) return 'bg-page text-sub'
     const tournament = ['round_of_32','round_of_16','quarter','semi','final']
-    return tournament.includes(round)
-      ? 'bg-purple-100 text-purple-700 border border-purple-200'
-      : 'bg-blue-100 text-blue-700 border border-blue-200'
+    return tournament.includes(round) ? 'bg-ink text-white' : 'bg-soft2 text-ink'
   }
 
   async function pickDivision(choice: DivisionChoice) {
@@ -334,49 +333,50 @@ export default function PinPage() {
 
   if (loginSuccess) {
     return (
-      <div className="min-h-screen flex flex-col items-center justify-center p-4">
-        <div className="text-6xl mb-4">🔔</div>
-        <h1 className="text-xl font-bold mb-2 text-center">참석 확인 &amp; 알림 받기</h1>
-        <p className="text-stone-500 text-sm mb-2 text-center">
-          알림을 허용하면 <strong>참석 확인</strong>이 자동으로 완료됩니다.
+      <div className="min-h-screen bg-page text-body flex flex-col items-center justify-center px-[22px] py-8">
+        <span className="w-[84px] h-[84px] rounded-full bg-ball text-ink flex items-center justify-center">
+          <Icon name="bell" size={40} />
+        </span>
+        <h1 className="mt-[18px] text-[23px] font-extrabold tracking-tight text-center">참석 확인 &amp; 알림 받기</h1>
+        <p className="mt-2 text-[15.5px] text-sub text-center">
+          알림을 허용하면 <strong className="text-body">참석 확인</strong>이 자동으로 완료됩니다.
         </p>
-        <p className="text-stone-400 text-xs mb-8 text-center">
-          내 코트 차례가 되면 앱이 꺼져 있어도 알림이 와요
-        </p>
-        <div className="w-full max-w-sm space-y-3">
+        <div className="w-full max-w-sm mt-[18px] space-y-3">
           {pushStatus === 'success' ? (
-            <div className="text-center py-4">
-              <div className="text-4xl mb-3">✅</div>
-              <p className="text-green-600 font-bold text-lg">참석 확인 완료!</p>
-              <p className="text-green-500 text-sm mt-1">{pushMessage}</p>
-              <p className="text-stone-400 text-sm mt-2">경기 목록으로 이동 중...</p>
+            <div className="bg-white rounded-[20px] text-center px-4 py-6">
+              <span className="mx-auto w-12 h-12 rounded-full bg-soft2 text-accent flex items-center justify-center"><Icon name="check" size={26} /></span>
+              <p className="mt-3 text-accent font-extrabold text-lg">참석 확인 완료!</p>
+              <p className="text-sub text-sm mt-1">{pushMessage}</p>
+              <p className="text-faint text-sm mt-2">경기 목록으로 이동 중...</p>
             </div>
           ) : (
             <>
+              <ul className="bg-white rounded-[20px] px-4 py-1.5">
+                {NOTIF_POINTS.map((t, i) => (
+                  <li key={t} className={`flex items-center gap-[11px] min-h-[52px] text-[15.5px] font-semibold ${i > 0 ? 'border-t border-line' : ''}`}>
+                    <Icon name="check" size={20} className="text-accent" />{t}
+                  </li>
+                ))}
+              </ul>
               <PushHelp env={pushEnv} />
               {!pushBlocked && <button
                 onClick={handleAllowNotification}
                 disabled={pushStatus === 'loading' || checkinLoading}
-                className="w-full bg-green-600 text-white font-bold py-4 rounded-xl hover:bg-green-700 disabled:opacity-50 transition-all flex items-center justify-center gap-2 text-lg shadow-lg"
+                className={`${BTN} bg-ball text-ink disabled:opacity-50`}
               >
-                {(pushStatus === 'loading' || checkinLoading) ? (
-                  <><span className="animate-spin">⏳</span> 처리 중...</>
-                ) : (
-                  <>✅ 참석 확인 &amp; 알림 켜기</>
-                )}
+                {(pushStatus === 'loading' || checkinLoading) ? '처리 중...' : <>참석 확인 &amp; 알림 켜기</>}
               </button>}
               {pushStatus === 'error' && (
-                <p className="text-xs text-red-500 text-center">{pushMessage}</p>
+                <p className="text-[13.5px] text-live text-center">{pushMessage}</p>
               )}
-              <button
-                onClick={handleSkipNotification}
-                className="w-full text-stone-400 text-sm py-3 hover:text-stone-600"
-              >
-                알림 없이 계속하기
-              </button>
-              {!pushBlocked && <p className="text-xs text-stone-300 text-center">
-                건너뛰면 참석 확인이 되지 않습니다
-              </p>}
+              {/* '알림 없이 계속하기'는 알림을 켤 수 없는 폰(차단·미지원)이나 켜기에 실패했을 때만 — 늘 보이면 대부분 이걸 누름 */}
+              {(pushBlocked || pushStatus === 'error') ? (
+                <button onClick={handleSkipNotification} className={BTN_TEXT}>
+                  알림 없이 계속하기
+                </button>
+              ) : (
+                <p className="text-[13px] text-faint text-center">버튼을 누르면 폰이 알림을 허용할지 묻습니다. &quot;허용&quot;을 눌러 주세요.</p>
+              )}
             </>
           )}
         </div>
@@ -389,78 +389,91 @@ export default function PinPage() {
     {...(needChoose ? {} : { title: '대회를 선택하세요', subtitle: '참가하는 대회를 눌러주세요.' })} />
 
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center p-4">
-      <Link href="/" className="text-stone-400 hover:text-stone-600 mb-8">← 홈으로</Link>
-      <div className="text-5xl mb-4">🎾</div>
-      <h1 className="text-2xl font-bold mb-2">점수 입력</h1>
-      <p className="text-stone-500 text-sm mb-8">내 팀 전용 PIN 입력</p>
+    <div className="min-h-screen bg-page text-body flex flex-col items-center px-5 pt-2 pb-8">
+      <Link href="/" className="self-start inline-flex items-center gap-1 min-h-[44px] text-[15px] font-bold text-sub">
+        <Icon name="chevronLeft" size={16} />홈으로
+      </Link>
+      <span className="mt-[18px] w-[72px] h-[72px] rounded-full bg-ink text-ball flex items-center justify-center">
+        <Icon name="ball" size={34} />
+      </span>
+      <h1 className="mt-3.5 text-[25px] font-extrabold tracking-tight">내 경기</h1>
+      <p className="mt-[3px] mb-4 text-[15px] text-sub text-center">내 팀 전용 PIN으로 들어갑니다</p>
 
       <EventBar event={currentEvent} onChange={openChooser} canChange={canChange} />
-      <div className="w-full max-w-sm space-y-4">
+      <div className="w-full max-w-sm space-y-3">
         {/* 알림이 안 되는 폰이면 PIN 넣기 전에 먼저 안내 — 다른 브라우저/홈 화면 아이콘으로 옮기면 PIN 을 다시 넣어야 하므로
             (단체전 알림 켜기 화면은 자체 안내가 있어 중복 표시 안 함) */}
         {!teamNotifPrompt && <PushHelp env={pushEnv} compact />}
         {mode === 'select' && (
-          <div className="space-y-3">
-            <button onClick={() => setMode('individual')}
-              className="w-full bg-amber-50 border-2 border-amber-200 rounded-2xl p-5 text-left hover:border-amber-400 transition-all">
-              <div className="text-2xl mb-1">🎾</div>
-              <div className="font-bold">개인전</div>
-              <div className="text-sm text-stone-500 mt-1">선수 PIN으로 점수 입력</div>
+          <div className="space-y-2">
+            <button onClick={() => setMode('individual')} className={MODE_CARD}>
+              <span className={MODE_ICON}><Icon name="user" size={24} /></span>
+              <span className="flex-1 min-w-0">
+                <b className="block text-[19px] font-extrabold tracking-tight">개인전</b>
+                <span className="block text-sm text-sub">선수 PIN으로 점수 입력</span>
+              </span>
+              <Icon name="chevron" size={18} className="text-faint" />
             </button>
-            <button onClick={() => setMode('team')}
-              className="w-full bg-blue-50 border-2 border-blue-200 rounded-2xl p-5 text-left hover:border-blue-400 transition-all">
-              <div className="text-2xl mb-1">🏆</div>
-              <div className="font-bold">단체전</div>
-              <div className="text-sm text-stone-500 mt-1">팀장 PIN으로 로그인 후 점수 입력</div>
+            <button onClick={() => setMode('team')} className={MODE_CARD}>
+              <span className={MODE_ICON}><Icon name="users" size={24} /></span>
+              <span className="flex-1 min-w-0">
+                <b className="block text-[19px] font-extrabold tracking-tight">단체전</b>
+                <span className="block text-sm text-sub">팀장 PIN으로 오더 제출 · 점수 입력</span>
+              </span>
+              <Icon name="chevron" size={18} className="text-faint" />
             </button>
           </div>
         )}
 
         {mode === 'individual' && (
           <>
-            <p className="text-center text-sm text-stone-600 font-medium">개인전 점수입력</p>
+            <p className="text-center text-[15px] text-sub font-bold">개인전 · PIN 6자리를 입력하세요</p>
             <input type="tel" maxLength={6} value={pin}
               onChange={e => setPin(e.target.value.replace(/\D/g, '').slice(0, 6))}
               onKeyDown={e => e.key === 'Enter' && handleIndividualSubmit()}
-              placeholder="000000"
-              className="w-full text-center text-3xl tracking-[0.5em] border-2 rounded-xl py-4 focus:border-amber-500 outline-none" autoFocus />
-            {error && <p className="text-red-500 text-sm text-center">{error}</p>}
+              placeholder="000000" aria-label="PIN 6자리"
+              className={PIN_INPUT} autoFocus />
+            {error && <p className="text-live text-sm font-semibold text-center">{error}</p>}
             <button onClick={handleIndividualSubmit} disabled={loading || pin.length !== 6}
-              className="w-full bg-amber-600 text-white font-bold py-3.5 rounded-xl hover:bg-amber-700 disabled:opacity-50 transition-all">
+              className={`${BTN} bg-ink text-white disabled:opacity-40`}>
               {loading ? '확인 중...' : '로그인'}
             </button>
-            <button onClick={resetMode} className="w-full text-stone-400 text-sm py-2 hover:text-stone-600">← 뒤로가기</button>
+            <button onClick={resetMode} className={BTN_TEXT}>뒤로가기</button>
           </>
         )}
 
         {mode === 'team' && teamNotifPrompt && (
-          <div className="space-y-4 text-center">
-            <div className="text-5xl">🔔</div>
-            <h2 className="font-bold text-lg">알림 받기 (휴대폰 꺼져 있어도 OK)</h2>
-            <p className="text-xs text-stone-500">
+          <div className="space-y-3 text-center">
+            <span className="mx-auto w-[72px] h-[72px] rounded-full bg-ball text-ink flex items-center justify-center">
+              <Icon name="bell" size={34} />
+            </span>
+            <h2 className="font-extrabold text-xl tracking-tight">알림 받기 (휴대폰 꺼져 있어도 OK)</h2>
+            <p className="text-[14.5px] text-sub">
               내 팀 코트 차례가 오면 앱이 꺼져 있어도 알림이 와요.<br />
-              <span className="text-stone-400">여러 부서 등록시 모든 부서 알림 한 번에 등록됩니다.</span>
+              <span className="text-faint">여러 부서 등록시 모든 부서 알림 한 번에 등록됩니다.</span>
             </p>
             {pushStatus === 'success' ? (
               <div className="py-2">
-                <div className="text-3xl mb-2">✅</div>
-                <p className="text-green-600 font-bold">알림 설정 완료!</p>
+                <span className="mx-auto w-12 h-12 rounded-full bg-soft2 text-accent flex items-center justify-center"><Icon name="check" size={26} /></span>
+                <p className="mt-2 text-accent font-extrabold">알림 설정 완료!</p>
                 <button onClick={proceedTeamAfterNotif}
-                  className="mt-3 w-full bg-blue-600 text-white py-3 rounded-xl font-bold hover:bg-blue-700">다음</button>
+                  className={`${BTN} mt-3 bg-ink text-white`}>다음</button>
               </div>
             ) : (
               <>
                 <PushHelp env={pushEnv} />
                 {!pushBlocked && <button onClick={handleTeamAllowNotification}
                   disabled={pushStatus === 'loading' || checkinLoading}
-                  className="w-full bg-green-600 text-white font-bold py-4 rounded-xl hover:bg-green-700 disabled:opacity-50 transition-all text-lg shadow-lg">
-                  {(pushStatus === 'loading' || checkinLoading) ? '⏳ 처리 중...' : '✅ 알림 켜기'}
+                  className={`${BTN} bg-ball text-ink disabled:opacity-50`}>
+                  {(pushStatus === 'loading' || checkinLoading) ? '처리 중...' : '알림 켜기'}
                 </button>}
-                {pushStatus === 'error' && <p className="text-xs text-red-500">{pushMessage}</p>}
-                <button onClick={handleTeamSkipNotification} className="w-full text-stone-400 text-sm py-3 hover:text-stone-600">
-                  건너뛰기
-                </button>
+                {pushStatus === 'error' && <p className="text-[13.5px] text-live">{pushMessage}</p>}
+                {/* 건너뛰기는 알림을 켤 수 없는 폰이나 켜기에 실패했을 때만 */}
+                {(pushBlocked || pushStatus === 'error') && (
+                  <button onClick={handleTeamSkipNotification} className={BTN_TEXT}>
+                    알림 없이 계속하기
+                  </button>
+                )}
               </>
             )}
           </div>
@@ -468,51 +481,50 @@ export default function PinPage() {
 
         {mode === 'team' && !teamNotifPrompt && teamTies.length === 0 && divisionChoices.length === 0 && (
           <>
-            <p className="text-center text-sm text-stone-600 font-medium">단체전</p>
-            <p className="text-xs text-stone-400 text-center">팀장 PIN 6자리를 입력하세요</p>
+            <p className="text-center text-[15px] text-sub font-bold">단체전 · 팀장 PIN 6자리를 입력하세요</p>
             <input type="tel" maxLength={6} value={pin}
               onChange={e => setPin(e.target.value.replace(/\D/g, '').slice(0, 6))}
               onKeyDown={e => e.key === 'Enter' && handleTeamSubmit()}
-              placeholder="000000"
-              className="w-full text-center text-3xl tracking-[0.5em] border-2 rounded-xl py-4 focus:border-blue-500 outline-none" autoFocus />
-            {error && <p className="text-red-500 text-sm text-center">{error}</p>}
+              placeholder="000000" aria-label="팀장 PIN 6자리"
+              className={PIN_INPUT} autoFocus />
+            {error && <p className="text-live text-sm font-semibold text-center">{error}</p>}
             <button onClick={() => handleTeamSubmit()} disabled={loading || pin.length !== 6}
-              className="w-full bg-blue-600 text-white font-bold py-3.5 rounded-xl hover:bg-blue-700 disabled:opacity-50 transition-all">
+              className={`${BTN} bg-ink text-white disabled:opacity-40`}>
               {loading ? '확인 중...' : '확인'}
             </button>
-            <button onClick={resetMode} className="w-full text-stone-400 text-sm py-2 hover:text-stone-600">← 뒤로가기</button>
+            <button onClick={resetMode} className={BTN_TEXT}>뒤로가기</button>
           </>
         )}
 
         {mode === 'team' && divisionChoices.length > 0 && (
           <>
-            <p className="text-center text-sm text-stone-600 font-medium">부서를 선택하세요</p>
-            <p className="text-xs text-stone-400 text-center">동일 팀장 PIN으로 여러 부서에 신청되어 있습니다</p>
+            <p className="text-center text-[17px] font-extrabold tracking-tight">부서를 선택하세요</p>
+            <p className="text-[13.5px] text-sub text-center">동일 팀장 PIN으로 여러 부서에 신청되어 있습니다</p>
             <div className="space-y-2">
               {divisionChoices.map(c => (
                 <button key={c.division_id || '_nodiv'} onClick={() => pickDivision(c)}
                   disabled={loading}
-                  className="w-full bg-white border-2 border-blue-200 rounded-xl p-4 text-left hover:border-blue-400 disabled:opacity-50 transition-all">
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <div className="font-bold text-blue-700">{c.division_name}</div>
-                      <div className="text-xs text-stone-500 mt-0.5">
+                  className="press w-full bg-white rounded-[18px] px-4 py-3.5 text-left disabled:opacity-50">
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="min-w-0">
+                      <div className="text-[17px] font-extrabold tracking-tight text-ink">{c.division_name}</div>
+                      <div className="text-[13.5px] text-sub mt-0.5">
                         {c.clubs.map(cl => cl.name).join(', ')}
                       </div>
                     </div>
-                    <span className="text-stone-400">→</span>
+                    <Icon name="chevron" size={18} className="text-faint" />
                   </div>
                 </button>
               ))}
             </div>
-            {error && <p className="text-red-500 text-sm text-center">{error}</p>}
-            <button onClick={resetMode} className="w-full text-stone-400 text-sm py-2 hover:text-stone-600">← 뒤로가기</button>
+            {error && <p className="text-live text-sm font-semibold text-center">{error}</p>}
+            <button onClick={resetMode} className={BTN_TEXT}>뒤로가기</button>
           </>
         )}
 
         {mode === 'team' && teamTies.length > 0 && (
           <>
-            <p className="text-center text-sm text-stone-600 font-medium">
+            <p className="text-center text-[17px] font-extrabold tracking-tight">
               {selectedDivName ? `${selectedDivName} · 대전 선택` : '타이를 선택하세요'}
             </p>
             <div className="space-y-2">
@@ -528,34 +540,32 @@ export default function PinPage() {
                   const isDup = (pairCount.get(key) || 0) > 1
                   return (
                     <button key={tie.id} onClick={() => goToTie(tie.id)}
-                      className={`w-full bg-white border-2 rounded-xl p-4 text-left transition-all ${
-                        isDup ? 'border-amber-300 hover:border-amber-500' : 'border-blue-200 hover:border-blue-400'
-                      }`}>
+                      className={`press w-full bg-white rounded-[18px] px-4 py-3.5 text-left ${isDup ? 'ring-2 ring-wait' : ''}`}>
                       <div className="flex items-center justify-between gap-2 mb-1.5">
-                        <span className={`text-xs px-2 py-0.5 rounded font-bold ${roundColor(tie.round)}`}>
+                        <span className={`text-[12.5px] px-[9px] py-[3px] rounded-full font-extrabold ${roundColor(tie.round)}`}>
                           {roundKR(tie.round)}
                         </span>
-                        <span className="text-xs text-stone-400">#{tie.tie_order || '-'}</span>
+                        <span className="tnum text-[13px] text-faint">#{tie.tie_order || '-'}</span>
                       </div>
-                      <div className="flex items-center">
-                        <span className="font-semibold">{tie.club_a?.name}</span>
-                        <span className="text-stone-400 mx-2">vs</span>
-                        <span className="font-semibold">{tie.club_b?.name}</span>
+                      <div className="flex items-center text-[16.5px]">
+                        <span className="font-bold">{tie.club_a?.name}</span>
+                        <span className="text-faint text-sm mx-2">vs</span>
+                        <span className="font-bold">{tie.club_b?.name}</span>
                       </div>
                       {isDup && (
-                        <p className="text-[10px] text-amber-600 mt-1.5">⚠️ 같은 팀이 여러 라운드에 있어요. 라운드를 잘 확인하세요.</p>
+                        <p className="text-[13px] font-semibold text-wait mt-1.5">같은 팀이 여러 라운드에 있어요. 라운드를 잘 확인하세요.</p>
                       )}
                     </button>
                   )
                 })
               })()}
             </div>
-            <div className="flex justify-center gap-4 text-xs">
+            <div className="flex justify-center gap-5 text-[14px] font-bold">
               {selectedDivName && <button onClick={() => { sessionStorage.removeItem('captain_div'); setTeamTies([]); handleTeamSubmit(pin, true) }}
-                className="text-blue-500 hover:text-blue-700 py-1">부서 바꾸기</button>}
-              <button onClick={forgetCaptain} className="text-stone-400 hover:text-stone-600 py-1">다른 PIN으로 로그인</button>
+                className="text-ink min-h-[40px]">부서 바꾸기</button>}
+              <button onClick={forgetCaptain} className="text-sub min-h-[40px]">다른 PIN으로 로그인</button>
             </div>
-            <button onClick={resetMode} className="w-full text-stone-400 text-sm py-2 hover:text-stone-600">← 뒤로가기</button>
+            <button onClick={resetMode} className={BTN_TEXT}>뒤로가기</button>
           </>
         )}
       </div>
@@ -563,3 +573,10 @@ export default function PinPage() {
   )
 }
 
+// ── 화면 공통 모양 ──
+const BTN = 'press w-full min-h-[54px] rounded-2xl text-[17px] font-extrabold tracking-tight flex items-center justify-center gap-2'
+const BTN_TEXT = 'w-full min-h-[44px] text-[15px] font-bold text-sub'
+const PIN_INPUT = 'tnum w-full h-[68px] text-center text-[30px] font-extrabold tracking-[0.45em] pl-[0.45em] bg-white border-2 border-line rounded-[18px] outline-none focus:border-ink2 placeholder:text-[#c3ccc6]'
+const MODE_CARD = 'press w-full flex items-center gap-[13px] min-h-[84px] px-3.5 py-[13px] bg-white rounded-[20px] text-left'
+const MODE_ICON = 'shrink-0 w-[50px] h-[50px] rounded-full bg-soft2 text-ink flex items-center justify-center'
+const NOTIF_POINTS = ['내 코트 차례가 되면 알림', '코트가 바뀌어도 알림', '앱이 꺼져 있어도 옵니다']
