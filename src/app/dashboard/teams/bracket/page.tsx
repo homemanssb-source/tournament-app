@@ -201,8 +201,8 @@ export default function BracketPage() {
       ? tie.club_a?.name || '' : tie.club_b?.name || '';
   }
 
-  if (!eventId) return <p className="text-gray-400">대시보드 홈에서 대회를 선택해주세요.</p>;
-  if (loading)  return <div className="p-8 text-center text-gray-500">불러오는 중...</div>;
+  if (!eventId) return <p className="text-faint">대시보드 홈에서 대회를 선택해주세요.</p>;
+  if (loading)  return <div className="p-8 text-center text-sub">불러오는 중...</div>;
 
   return (
     <div className="max-w-7xl mx-auto p-6 space-y-6">
@@ -214,21 +214,21 @@ export default function BracketPage() {
           {divisions.map(d => (
             <button key={d.id} onClick={() => setSelectedDiv(d.id)}
               className={`px-4 py-1.5 rounded-full text-sm font-medium whitespace-nowrap transition-all ${
-                selectedDiv === d.id ? 'bg-blue-600 text-white' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
+                selectedDiv === d.id ? 'bg-ink text-white' : 'bg-soft2 text-sub hover:bg-soft2'
               }`}>{d.name}{(d as any).team_match_type ? ` (${(d as any).team_match_type === '5_doubles' ? 5 : 3}복식)` : ''}</button>
           ))}
         </div>
       )}
 
       {msg && (
-        <div className={`p-3 rounded-xl text-sm ${msg.startsWith('✅') ? 'bg-green-50 text-green-700' : 'bg-red-50 text-red-600'}`}>
+        <div className={`p-3 rounded-xl text-sm ${msg.startsWith('✅') ? 'bg-soft2 text-accent' : 'bg-liveSoft text-live'}`}>
           {msg}
         </div>
       )}
 
       {/* 조별 진행 현황 */}
       <div className={`p-4 rounded-xl border text-sm ${
-        allGroupsDone ? 'bg-green-50 border-green-200 text-green-800' : 'bg-amber-50 border-amber-200 text-amber-800'
+        allGroupsDone ? 'bg-soft2 border-accent/30 text-accent' : 'bg-waitSoft border-wait/30 text-wait'
       }`}>
         <div className="flex items-center justify-between mb-2">
           <span className="font-semibold">
@@ -244,8 +244,8 @@ export default function BracketPage() {
               const done = g.total > 0 && g.finished === g.total;
               return (
                 <div key={g.id} className={`flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium ${
-                  done ? 'bg-green-100 text-green-700' :
-                  g.finished > 0 ? 'bg-amber-100 text-amber-700' : 'bg-stone-100 text-stone-500'
+                  done ? 'bg-soft2 text-accent' :
+                  g.finished > 0 ? 'bg-waitSoft text-wait' : 'bg-soft2 text-sub'
                 }`}>
                   <span>{done ? '✓' : `${g.finished}/${g.total}`}</span>
                   <span>{g.name}</span>
@@ -261,14 +261,14 @@ export default function BracketPage() {
         <div className="bg-white rounded-xl border p-4 space-y-4">
           <div className="flex flex-wrap gap-3 items-center">
             <div className="flex items-center gap-2">
-              <label className="text-sm text-stone-600">조별 진출:</label>
+              <label className="text-sm text-sub">조별 진출:</label>
               <select value={advancePerGroup} onChange={e => setAdvancePerGroup(Number(e.target.value))}
                 className="border rounded-lg px-3 py-1.5 text-sm">
                 {[1, 2].map(n => <option key={n} value={n}>각 조 {n}위</option>)}
               </select>
             </div>
             {groupProgress.groups.length > 0 && (
-              <span className="text-xs text-stone-500">
+              <span className="text-xs text-sub">
                 → 총 {totalAdvancing}팀 진출 예정
               </span>
             )}
@@ -277,29 +277,29 @@ export default function BracketPage() {
           <div className="flex flex-wrap gap-2">
             {allGroupsDone ? (
               <button onClick={() => generateTournament(false)} disabled={generating}
-                className="bg-blue-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-blue-700 disabled:opacity-50">
+                className="bg-ink text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-ink2 disabled:opacity-50">
                 {generating ? '생성 중...' : '🏆 본선 토너먼트 생성'}
               </button>
             ) : (
               <>
                 <button onClick={() => generateTournament(true)} disabled={generating}
-                  className="bg-blue-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-blue-700 disabled:opacity-50">
+                  className="bg-ink text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-ink2 disabled:opacity-50">
                   {generating ? '생성 중...' : '🚀 본선 브래킷 미리 생성 (TBD)'}
                 </button>
                 <button onClick={() => generateTournament(false)} disabled={generating}
-                  className="bg-stone-400 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-stone-500 disabled:opacity-50">
+                  className="bg-faint text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-faint disabled:opacity-50">
                   {generating ? '생성 중...' : '🏆 예선 완료 후 생성'}
                 </button>
               </>
             )}
           </div>
           <div className="space-y-0.5">
-            <p className="text-xs text-stone-400">
+            <p className="text-xs text-faint">
               * 시드(조편성 화면에서 지정): 시드 클럽이 속한 조의 1위가 시드 자리 — 1·2번 시드 조는 대진 양 끝(결승에서만 만남),
               BYE 는 상위 시드부터. 시드가 없으면 조 1위끼리 랜덤.
             </p>
             {!allGroupsDone && (
-              <p className="text-xs text-blue-500">
+              <p className="text-xs text-ink">
                 * 미리 생성 시: 완료된 조는 실제 팀명, 미완료 조는 "A조 1위" 형태로 표시됩니다.
               </p>
             )}
@@ -312,7 +312,7 @@ export default function BracketPage() {
         <div className="bg-white rounded-xl border p-4">
           <div className="flex flex-wrap gap-2 items-center">
             <button onClick={deleteTournament}
-              className="bg-red-100 text-red-600 px-4 py-2 rounded-lg text-sm font-medium hover:bg-red-200">
+              className="bg-liveSoft text-live px-4 py-2 rounded-lg text-sm font-medium hover:bg-liveSoft">
               🗑️ 삭제
             </button>
             {/* TBD 슬롯 수동 채우기 */}
@@ -324,7 +324,7 @@ export default function BracketPage() {
                   .map(g => (
                     <button key={g.id} onClick={() => fillGroupSlots(g.id, g.name)}
                       disabled={filling === g.id}
-                      className="bg-blue-100 text-blue-700 px-3 py-1.5 rounded-lg text-xs font-medium hover:bg-blue-200 disabled:opacity-50">
+                      className="bg-soft2 text-ink px-3 py-1.5 rounded-lg text-xs font-medium hover:bg-soft2 disabled:opacity-50">
                       {filling === g.id ? '처리 중...' : `✅ ${g.name} 슬롯 채우기`}
                     </button>
                   ))}
@@ -333,13 +333,13 @@ export default function BracketPage() {
           </div>
 
           {hasTbd && (
-            <div className="mt-3 p-3 bg-blue-50 rounded-lg border border-blue-100">
-              <p className="text-xs font-semibold text-blue-800 mb-1.5">
+            <div className="mt-3 p-3 bg-soft2 rounded-lg border border-line">
+              <p className="text-xs font-semibold text-ink mb-1.5">
                 ⏳ TBD 슬롯 {tbdSlots.length}개 — 조 경기 완료 시 자동으로 팀명이 채워집니다
               </p>
               <div className="flex flex-wrap gap-1">
                 {tbdSlots.map((t, i) => (
-                  <span key={i} className="text-xs bg-blue-100 text-blue-700 px-2 py-0.5 rounded-full">
+                  <span key={i} className="text-xs bg-soft2 text-ink px-2 py-0.5 rounded-full">
                     {t.label}
                   </span>
                 ))}
@@ -347,16 +347,16 @@ export default function BracketPage() {
             </div>
           )}
           {!hasTbd && !allGroupsDone && (
-            <p className="text-xs text-stone-400 mt-2">모든 TBD 슬롯이 채워졌습니다 ✓</p>
+            <p className="text-xs text-faint mt-2">모든 TBD 슬롯이 채워졌습니다 ✓</p>
           )}
         </div>
       )}
 
       {/* 브래킷 표시 */}
       {loading ? (
-        <p className="text-stone-400 text-center py-10">불러오는 중...</p>
+        <p className="text-faint text-center py-10">불러오는 중...</p>
       ) : !hasTournament ? (
-        <p className="text-stone-400 text-center py-10">아직 본선 토너먼트가 없습니다.</p>
+        <p className="text-faint text-center py-10">아직 본선 토너먼트가 없습니다.</p>
       ) : (
         <div className="bg-white rounded-xl border p-4 overflow-x-auto">
           <div className="flex gap-8 min-w-max">
@@ -368,7 +368,7 @@ export default function BracketPage() {
               return (
                 <div key={round} className="flex flex-col" style={{ minWidth: 220 }}>
                   <div className="text-center mb-4">
-                    <span className="text-sm font-semibold text-gray-600 bg-gray-100 px-3 py-1 rounded">
+                    <span className="text-sm font-semibold text-sub bg-soft2 px-3 py-1 rounded">
                       {getRoundLabel(round)}
                     </span>
                   </div>
@@ -381,25 +381,25 @@ export default function BracketPage() {
                       return (
                         <div key={tie.id}
                           className={`border rounded-lg overflow-hidden ${
-                            tie.status === 'completed' ? 'border-green-300' :
-                            tie.is_bye ? 'border-gray-200 bg-gray-50' : 'border-gray-200'
+                            tie.status === 'completed' ? 'border-accent/30' :
+                            tie.is_bye ? 'border-line bg-soft' : 'border-line'
                           }`} style={{ minHeight: 72 }}>
                           <div className={`flex items-center justify-between px-3 py-2 text-sm ${
-                            !!tie.winning_club_id && tie.winning_club_id === tie.club_a_id ? 'bg-green-50 font-bold' : ''
+                            !!tie.winning_club_id && tie.winning_club_id === tie.club_a_id ? 'bg-soft2 font-bold' : ''
                           }`}>
-                            <span className={isTbdA ? 'text-stone-400 italic' : ''}>{nameA}</span>
+                            <span className={isTbdA ? 'text-faint italic' : ''}>{nameA}</span>
                             {tie.status === 'completed' && <span className="font-medium">{tie.club_a_rubbers_won}</span>}
                           </div>
                           <div className="border-t" />
                           <div className={`flex items-center justify-between px-3 py-2 text-sm ${
-                            !!tie.winning_club_id && tie.winning_club_id === tie.club_b_id ? 'bg-green-50 font-bold' : ''
+                            !!tie.winning_club_id && tie.winning_club_id === tie.club_b_id ? 'bg-soft2 font-bold' : ''
                           }`}>
-                            <span className={isTbdB ? 'text-stone-400 italic' : ''}>{nameB}</span>
+                            <span className={isTbdB ? 'text-faint italic' : ''}>{nameB}</span>
                             {tie.status === 'completed' && <span className="font-medium">{tie.club_b_rubbers_won}</span>}
                           </div>
                           {tie.is_bye && (
-                            <div className="bg-gray-100 text-center py-0.5">
-                              <span className="text-xs text-gray-500">부전승</span>
+                            <div className="bg-soft2 text-center py-0.5">
+                              <span className="text-xs text-sub">부전승</span>
                             </div>
                           )}
                           {!tie.is_bye && tie.status !== 'pending' && (
@@ -420,7 +420,7 @@ export default function BracketPage() {
             {/* 최종 우승 */}
             <div className="flex flex-col justify-center" style={{ minWidth: 150 }}>
               <div className="text-center mb-4">
-                <span className="text-sm font-semibold text-yellow-600 bg-yellow-50 px-3 py-1 rounded">
+                <span className="text-sm font-semibold text-wait bg-waitSoft px-3 py-1 rounded">
                   🏆 최종 우승
                 </span>
               </div>
@@ -429,14 +429,14 @@ export default function BracketPage() {
                   const finalTie = tiesByRound['final']?.[0];
                   if (finalTie?.winning_club_id) {
                     return (
-                      <div className="bg-yellow-50 border-2 border-yellow-400 rounded-lg p-4 text-center">
+                      <div className="bg-waitSoft border-2 border-wait rounded-lg p-4 text-center">
                         <div className="text-2xl mb-1">🏆</div>
                         <div className="font-bold text-lg">{getWinnerName(finalTie)}</div>
                       </div>
                     );
                   }
                   return (
-                    <div className="border-2 border-dashed border-gray-200 rounded-lg p-4 text-center text-gray-400">?</div>
+                    <div className="border-2 border-dashed border-line rounded-lg p-4 text-center text-faint">?</div>
                   );
                 })()}
               </div>

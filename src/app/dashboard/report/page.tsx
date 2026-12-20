@@ -428,7 +428,7 @@ export default function ReportPage() {
     }
   }
 
-  if (!eventId) return <p className="text-stone-400">대시보드에서 이벤트를 선택하세요.</p>
+  if (!eventId) return <p className="text-faint">대시보드에서 이벤트를 선택하세요.</p>
 
   const completedMatchCount = matches.filter(m => m.status === 'FINISHED').length
   const completedTieCount = ties.filter(t => t.status === 'completed').length
@@ -443,10 +443,10 @@ export default function ReportPage() {
 
   // 순위 배지 색상
   function placeColor(place: string) {
-    if (place === '우승') return 'bg-yellow-100 text-yellow-800 border-yellow-300'
-    if (place === '준우승') return 'bg-gray-100 text-gray-700 border-gray-300'
-    if (place === '3-4위') return 'bg-orange-50 text-orange-700 border-orange-200'
-    return 'bg-stone-50 text-stone-500 border-stone-200'
+    if (place === '우승') return 'bg-waitSoft text-wait border-wait/30'
+    if (place === '준우승') return 'bg-soft2 text-body border-line'
+    if (place === '3-4위') return 'bg-waitSoft text-wait border-wait/30'
+    return 'bg-soft text-sub border-line'
   }
 
   return (
@@ -456,22 +456,22 @@ export default function ReportPage() {
         {event && (
           <div className="text-right">
             <div className="font-semibold">{event.name}</div>
-            <div className="text-xs text-gray-500">{event.date} · {event.location}</div>
+            <div className="text-xs text-sub">{event.date} · {event.location}</div>
           </div>
         )}
       </div>
 
       {/* ── ✅ 부서별 순위표 (NEW) ── */}
       <div className="bg-white rounded-xl border overflow-hidden">
-        <div className="flex items-center justify-between px-5 py-4 border-b bg-stone-50">
+        <div className="flex items-center justify-between px-5 py-4 border-b bg-soft">
           <div>
             <h3 className="font-bold text-sm">🏆 부서별 순위표</h3>
-            <p className="text-xs text-stone-400 mt-0.5">본선 결과 기준 · 예선 탈락은 &apos;참가&apos; · 선수 1인 1행</p>
+            <p className="text-xs text-faint mt-0.5">본선 결과 기준 · 예선 탈락은 &apos;참가&apos; · 선수 1인 1행</p>
           </div>
           <button
             onClick={downloadRankCSV}
             disabled={playerRanks.length === 0 || rankLoading}
-            className="flex items-center gap-1.5 bg-green-600 text-white px-4 py-2 rounded-lg text-sm font-bold hover:bg-green-700 disabled:opacity-40 transition-all"
+            className="flex items-center gap-1.5 bg-accent text-white px-4 py-2 rounded-lg text-sm font-bold hover:bg-ink2 disabled:opacity-40 transition-all"
           >
             📥 CSV 다운로드
           </button>
@@ -482,7 +482,7 @@ export default function ReportPage() {
           <div className="flex gap-2 px-4 py-3 overflow-x-auto border-b bg-white">
             <button
               onClick={() => setRankFilter('ALL')}
-              className={`px-3 py-1 rounded-full text-xs font-medium whitespace-nowrap transition-all border ${rankFilter === 'ALL' ? 'bg-[#2d5016] text-white border-[#2d5016]' : 'bg-white text-stone-600 border-stone-300'}`}
+              className={`px-3 py-1 rounded-full text-xs font-medium whitespace-nowrap transition-all border ${rankFilter === 'ALL' ? 'bg-ink text-white border-ink' : 'bg-white text-sub border-line'}`}
             >
               전체 부서
             </button>
@@ -490,7 +490,7 @@ export default function ReportPage() {
               <button
                 key={d.id}
                 onClick={() => setRankFilter(d.id)}
-                className={`px-3 py-1 rounded-full text-xs font-medium whitespace-nowrap transition-all border ${rankFilter === d.id ? 'bg-[#2d5016] text-white border-[#2d5016]' : 'bg-white text-stone-600 border-stone-300'}`}
+                className={`px-3 py-1 rounded-full text-xs font-medium whitespace-nowrap transition-all border ${rankFilter === d.id ? 'bg-ink text-white border-ink' : 'bg-white text-sub border-line'}`}
               >
                 {d.name}
               </button>
@@ -500,41 +500,41 @@ export default function ReportPage() {
 
         <div className="p-4">
           {leagueNotes.length > 0 && (
-            <div className="mb-3 text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded-lg p-2 space-y-0.5">
+            <div className="mb-3 text-xs text-wait bg-waitSoft border border-wait/30 rounded-lg p-2 space-y-0.5">
               {leagueNotes.map(n => <p key={n}>⚠️ {n}</p>)}
             </div>
           )}
           {rankLoading ? (
-            <p className="text-center py-6 text-stone-400 text-sm">순위 계산 중...</p>
+            <p className="text-center py-6 text-faint text-sm">순위 계산 중...</p>
           ) : playerRanks.length === 0 ? (
-            <p className="text-center py-6 text-stone-400 text-sm">본선 완료 경기가 없습니다.</p>
+            <p className="text-center py-6 text-faint text-sm">본선 완료 경기가 없습니다.</p>
           ) : (
             <div className="space-y-5">
               {Object.entries(ranksByDiv).map(([divName, rows]) => (
                 <div key={divName}>
                   <div className="flex items-center gap-2 mb-2">
-                    <div className="w-1 h-4 bg-[#2d5016] rounded-full" />
-                    <h4 className="font-bold text-sm text-stone-700">{divName}</h4>
+                    <div className="w-1 h-4 bg-ink rounded-full" />
+                    <h4 className="font-bold text-sm text-body">{divName}</h4>
                   </div>
                   <div className="rounded-xl border overflow-hidden">
                     <table className="w-full text-sm">
-                      <thead className="bg-stone-50 border-b">
+                      <thead className="bg-soft border-b">
                         <tr>
-                          <th className="px-4 py-2.5 text-left text-xs font-semibold text-stone-500">순위</th>
-                          <th className="px-4 py-2.5 text-left text-xs font-semibold text-stone-500">선수명</th>
-                          <th className="px-4 py-2.5 text-left text-xs font-semibold text-stone-500">클럽명</th>
+                          <th className="px-4 py-2.5 text-left text-xs font-semibold text-sub">순위</th>
+                          <th className="px-4 py-2.5 text-left text-xs font-semibold text-sub">선수명</th>
+                          <th className="px-4 py-2.5 text-left text-xs font-semibold text-sub">클럽명</th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-stone-50">
+                      <tbody className="divide-y divide-line">
                         {rows.map((r, i) => (
-                          <tr key={i} className="hover:bg-stone-50">
+                          <tr key={i} className="hover:bg-soft">
                             <td className="px-4 py-2.5">
                               <span className={`inline-block text-xs font-bold px-2.5 py-0.5 rounded-full border ${placeColor(r.place)}`}>
                                 {r.place}
                               </span>
                             </td>
-                            <td className="px-4 py-2.5 font-medium text-stone-800">{r.player_name}</td>
-                            <td className="px-4 py-2.5 text-stone-500">{r.club_name || '-'}</td>
+                            <td className="px-4 py-2.5 font-medium text-body">{r.player_name}</td>
+                            <td className="px-4 py-2.5 text-sub">{r.club_name || '-'}</td>
                           </tr>
                         ))}
                       </tbody>
@@ -551,22 +551,22 @@ export default function ReportPage() {
       {!loading && (
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
           <div className="bg-white rounded-xl border p-4 text-center">
-            <div className="text-3xl font-black text-blue-600">{divisions.length}</div>
-            <div className="text-xs text-gray-500 mt-1">부서</div>
+            <div className="text-3xl font-black text-ink">{divisions.length}</div>
+            <div className="text-xs text-sub mt-1">부서</div>
           </div>
           <div className="bg-white rounded-xl border p-4 text-center">
-            <div className="text-3xl font-black text-green-600">{completedMatchCount}</div>
-            <div className="text-xs text-gray-500 mt-1">완료 경기</div>
+            <div className="text-3xl font-black text-accent">{completedMatchCount}</div>
+            <div className="text-xs text-sub mt-1">완료 경기</div>
           </div>
           <div className="bg-white rounded-xl border p-4 text-center">
-            <div className="text-3xl font-black text-purple-600">{completedTieCount}</div>
-            <div className="text-xs text-gray-500 mt-1">완료 단체전</div>
+            <div className="text-3xl font-black text-ink">{completedTieCount}</div>
+            <div className="text-xs text-sub mt-1">완료 단체전</div>
           </div>
           <div className="bg-white rounded-xl border p-4 text-center">
-            <div className="text-3xl font-black text-orange-600">
+            <div className="text-3xl font-black text-wait">
               {Object.values(standingsMap).reduce((a, s) => a + s.length, 0)}
             </div>
-            <div className="text-xs text-gray-500 mt-1">참가 클럽</div>
+            <div className="text-xs text-sub mt-1">참가 클럽</div>
           </div>
         </div>
       )}
@@ -575,32 +575,32 @@ export default function ReportPage() {
       <div className="bg-white rounded-xl border p-5">
         <h3 className="font-bold mb-4">내보내기</h3>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div className="bg-red-50 rounded-xl border border-red-200 p-4">
+          <div className="bg-liveSoft rounded-xl border border-live/30 p-4">
             <div className="text-2xl mb-2">📄</div>
-            <div className="font-semibold text-red-800 mb-1">PDF 리포트</div>
-            <div className="text-xs text-red-600 mb-3">순위표 + 경기결과 통합 문서</div>
+            <div className="font-semibold text-live mb-1">PDF 리포트</div>
+            <div className="text-xs text-live mb-3">순위표 + 경기결과 통합 문서</div>
             <button onClick={downloadPDF} disabled={loading || exporting}
-              className="w-full bg-red-600 text-white py-2.5 rounded-lg text-sm font-bold hover:bg-red-700 disabled:opacity-50">
+              className="w-full bg-live text-white py-2.5 rounded-lg text-sm font-bold hover:bg-live disabled:opacity-50">
               {exporting ? '생성 중...' : '📄 PDF 다운로드'}
             </button>
-            <p className="text-xs text-red-400 mt-1.5">* jspdf, jspdf-autotable 필요</p>
+            <p className="text-xs text-live mt-1.5">* jspdf, jspdf-autotable 필요</p>
           </div>
 
-          <div className="bg-green-50 rounded-xl border border-green-200 p-4">
+          <div className="bg-soft2 rounded-xl border border-accent/30 p-4">
             <div className="text-2xl mb-2">📊</div>
-            <div className="font-semibold text-green-800 mb-1">CSV 내보내기</div>
-            <div className="text-xs text-green-600 mb-3">엑셀에서 바로 열 수 있는 CSV</div>
+            <div className="font-semibold text-accent mb-1">CSV 내보내기</div>
+            <div className="text-xs text-accent mb-3">엑셀에서 바로 열 수 있는 CSV</div>
             <div className="space-y-2">
               <button onClick={() => downloadCSV('standings')} disabled={loading}
-                className="w-full bg-green-600 text-white py-2 rounded-lg text-sm hover:bg-green-700 disabled:opacity-50">
+                className="w-full bg-accent text-white py-2 rounded-lg text-sm hover:bg-ink2 disabled:opacity-50">
                 📋 순위표 CSV
               </button>
               <button onClick={() => downloadCSV('matches')} disabled={loading}
-                className="w-full bg-green-500 text-white py-2 rounded-lg text-sm hover:bg-green-600 disabled:opacity-50">
+                className="w-full bg-accent text-white py-2 rounded-lg text-sm hover:bg-accent disabled:opacity-50">
                 🎾 개인전 결과 CSV
               </button>
               <button onClick={() => downloadCSV('ties')} disabled={loading}
-                className="w-full bg-green-400 text-white py-2 rounded-lg text-sm hover:bg-green-500 disabled:opacity-50">
+                className="w-full bg-accent text-white py-2 rounded-lg text-sm hover:bg-accent disabled:opacity-50">
                 🏆 단체전 결과 CSV
               </button>
             </div>
@@ -613,7 +613,7 @@ export default function ReportPage() {
         <div className="flex border-b">
           {(['standings', 'matches', 'ties'] as const).map(s => (
             <button key={s} onClick={() => setActiveSection(s)}
-              className={`flex-1 py-2.5 text-sm font-medium transition ${activeSection === s ? 'bg-blue-600 text-white' : 'text-gray-600 hover:bg-gray-50'}`}>
+              className={`flex-1 py-2.5 text-sm font-medium transition ${activeSection === s ? 'bg-ink text-white' : 'text-sub hover:bg-soft'}`}>
               {s === 'standings' ? '📊 순위' : s === 'matches' ? '🎾 개인전' : '🏆 단체전'}
             </button>
           ))}
@@ -621,7 +621,7 @@ export default function ReportPage() {
 
         <div className="p-4">
           {loading ? (
-            <p className="text-center py-8 text-gray-400">불러오는 중...</p>
+            <p className="text-center py-8 text-faint">불러오는 중...</p>
           ) : activeSection === 'standings' ? (
             <StandingsPreview standingsMap={standingsMap} groups={groups} />
           ) : activeSection === 'matches' ? (
@@ -637,7 +637,7 @@ export default function ReportPage() {
 
 function StandingsPreview({ standingsMap, groups }: { standingsMap: Record<string, StandingWithClub[]>, groups: any[] }) {
   const entries = Object.entries(standingsMap)
-  if (entries.length === 0) return <p className="text-center text-gray-400 py-4">순위 데이터 없음</p>
+  if (entries.length === 0) return <p className="text-center text-faint py-4">순위 데이터 없음</p>
   return (
     <div className="space-y-4">
       {entries.map(([key, standings]) => {
@@ -645,9 +645,9 @@ function StandingsPreview({ standingsMap, groups }: { standingsMap: Record<strin
         const groupName = key === 'full' ? '풀리그' : key.startsWith('full:') ? `${key.slice(5)} 풀리그` : group?.group_label || group?.group_name || key
         return (
           <div key={key}>
-            <h4 className="font-semibold text-sm text-gray-600 mb-2">{groupName}</h4>
+            <h4 className="font-semibold text-sm text-sub mb-2">{groupName}</h4>
             <table className="w-full text-xs border rounded overflow-hidden">
-              <thead className="bg-gray-100">
+              <thead className="bg-soft2">
                 <tr>
                   <th className="px-2 py-1.5 text-left">#</th>
                   <th className="px-2 py-1.5 text-left">클럽</th>
@@ -658,7 +658,7 @@ function StandingsPreview({ standingsMap, groups }: { standingsMap: Record<strin
               </thead>
               <tbody className="divide-y">
                 {standings.map(s => (
-                  <tr key={s.id} className={s.is_tied ? 'bg-yellow-50' : ''}>
+                  <tr key={s.id} className={s.is_tied ? 'bg-waitSoft' : ''}>
                     <td className="px-2 py-1.5 font-bold">{s.rank ?? '='}</td>
                     <td className="px-2 py-1.5">{s.club?.name}</td>
                     <td className="px-2 py-1.5 text-center">{s.won}</td>
@@ -677,19 +677,19 @@ function StandingsPreview({ standingsMap, groups }: { standingsMap: Record<strin
 
 function MatchesPreview({ matches }: { matches: MatchRow[] }) {
   const finished = matches.filter(m => m.status === 'FINISHED').slice(0, 20)
-  if (finished.length === 0) return <p className="text-center text-gray-400 py-4">완료 경기 없음</p>
+  if (finished.length === 0) return <p className="text-center text-faint py-4">완료 경기 없음</p>
   return (
     <div className="space-y-1">
       {finished.map(m => (
         <div key={m.id} className="flex items-center gap-2 text-sm py-1.5 border-b last:border-0">
-          <span className="text-xs text-gray-400 w-24 flex-shrink-0">{m.division_name}</span>
+          <span className="text-xs text-faint w-24 flex-shrink-0">{m.division_name}</span>
           <span className="flex-1 font-medium">{m.team_a_name}</span>
-          <span className="font-bold text-green-700 mx-2">{m.score}</span>
+          <span className="font-bold text-accent mx-2">{m.score}</span>
           <span className="flex-1 text-right font-medium">{m.team_b_name}</span>
         </div>
       ))}
       {matches.filter(m => m.status === 'FINISHED').length > 20 && (
-        <p className="text-xs text-gray-400 text-center pt-2">+ 더 많은 경기가 있습니다. CSV로 전체 내보내기 하세요.</p>
+        <p className="text-xs text-faint text-center pt-2">+ 더 많은 경기가 있습니다. CSV로 전체 내보내기 하세요.</p>
       )}
     </div>
   )
@@ -697,13 +697,13 @@ function MatchesPreview({ matches }: { matches: MatchRow[] }) {
 
 function TiesPreview({ ties }: { ties: TieWithClubs[] }) {
   const completed = ties.filter(t => t.status === 'completed' && !t.is_bye)
-  if (completed.length === 0) return <p className="text-center text-gray-400 py-4">완료 단체전 없음</p>
+  if (completed.length === 0) return <p className="text-center text-faint py-4">완료 단체전 없음</p>
   return (
     <div className="space-y-1">
       {completed.map(t => (
         <div key={t.id} className="flex items-center gap-2 text-sm py-1.5 border-b last:border-0">
           <span className="flex-1 font-medium">{t.club_a?.name}</span>
-          <span className="font-black text-blue-700 mx-2">{t.club_a_rubbers_won} - {t.club_b_rubbers_won}</span>
+          <span className="font-black text-ink mx-2">{t.club_a_rubbers_won} - {t.club_b_rubbers_won}</span>
           <span className="flex-1 text-right font-medium">{t.club_b?.name}</span>
         </div>
       ))}

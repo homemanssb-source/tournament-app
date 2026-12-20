@@ -210,24 +210,24 @@ export default function ClubsPage() {
     await loadClubs();
   }
 
-  if (!eventId) return <div className="p-8 text-center text-gray-500">대시보드 홈에서 대회를 선택해주세요.</div>;
-  if (divLoading) return <div className="p-8 text-center text-gray-500">불러오는 중...</div>;
+  if (!eventId) return <div className="p-8 text-center text-sub">대시보드 홈에서 대회를 선택해주세요.</div>;
+  if (divLoading) return <div className="p-8 text-center text-sub">불러오는 중...</div>;
 
   return (
     <div className="max-w-6xl mx-auto p-6 space-y-6">
       <div className="flex items-center justify-between">
         <h1 className="text-2xl font-bold">🏅 클럽·시드 관리</h1>
-        <span className="text-sm text-gray-500">
+        <span className="text-sm text-sub">
           {clubs.length}팀 등록
           {config?.team_member_limit ? ` · 선수 제한: ${config.team_member_limit}명` : ''}
         </span>
       </div>
 
       {/* 앱A 연동과의 관계 안내 — 클럽·선수 등록은 보통 연동으로 */}
-      <div className="bg-blue-50 border border-blue-200 rounded-lg p-3 text-sm text-blue-800 space-y-1">
+      <div className="bg-soft2 border border-line rounded-lg p-3 text-sm text-ink space-y-1">
         <p>💡 클럽·선수 등록은 보통 <a href="/dashboard/sync" className="underline font-medium">앱A 연동</a>으로 가져옵니다.
           <b> 시드</b>와 <b>빈 오더 허용</b>은 여기서만 정할 수 있습니다.</p>
-        <p className="text-xs text-blue-700">
+        <p className="text-xs text-ink">
           다시 연동하면 클럽 이름·주장·주장 PIN·선수 명단이 앱A 기준으로 맞춰집니다 — 여기서 고친 PIN이나 앱A에 없는 선수는 되돌아가거나 빠질 수 있어요(이미 경기에 나온 선수는 유지). 여기서 직접 추가한 클럽은 지워지지 않습니다.
         </p>
       </div>
@@ -242,18 +242,18 @@ export default function ClubsPage() {
       }} />
 
       {selected && (
-        <label className="flex items-center gap-2 text-sm bg-orange-50 border border-orange-200 rounded-lg px-4 py-2.5 w-fit">
+        <label className="flex items-center gap-2 text-sm bg-waitSoft border border-wait/30 rounded-lg px-4 py-2.5 w-fit">
           <input type="checkbox" checked={!!emptyOrder[selected]} disabled={emptyOrderSaving}
             onChange={e => toggleEmptyOrder(selected, e.target.checked)} />
-          <span className="font-medium text-orange-800">
+          <span className="font-medium text-wait">
             {divisions.find(d => d.id === selected)?.name} 공오더 허용
           </span>
-          <span className="text-xs text-orange-600">대전당 복식 1개를 비워 제출 가능 → 그 복식은 상대 6:0 승 (양 팀이 같은 복식을 비우면 승자 없음)</span>
+          <span className="text-xs text-wait">대전당 복식 1개를 비워 제출 가능 → 그 복식은 상대 6:0 승 (양 팀이 같은 복식을 비우면 승자 없음)</span>
         </label>
       )}
 
       {loading ? (
-        <div className="p-8 text-center text-gray-500">불러오는 중...</div>
+        <div className="p-8 text-center text-sub">불러오는 중...</div>
       ) : (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
 
@@ -262,7 +262,7 @@ export default function ClubsPage() {
 
             {/* 새 클럽 추가 폼 */}
             <div className="bg-white rounded-lg border p-4 space-y-3">
-              <h3 className="font-semibold text-sm text-gray-600">➕ 새 클럽 추가</h3>
+              <h3 className="font-semibold text-sm text-sub">➕ 새 클럽 추가</h3>
               <div className="grid grid-cols-2 gap-2">
                 <input
                   placeholder="클럽명 *"
@@ -294,7 +294,7 @@ export default function ClubsPage() {
                 />
                 <button
                   onClick={handleAddClub}
-                  className="bg-blue-600 text-white rounded px-4 py-2 text-sm hover:bg-blue-700"
+                  className="bg-ink text-white rounded px-4 py-2 text-sm hover:bg-ink2"
                 >
                   추가
                 </button>
@@ -303,7 +303,7 @@ export default function ClubsPage() {
 
             {/* 클럽 목록 */}
             {clubs.length === 0 ? (
-              <div className="text-center text-gray-400 py-8">
+              <div className="text-center text-faint py-8">
                 {selected ? '이 부서에 등록된 클럽이 없습니다.' : '부서를 선택해주세요.'}
               </div>
             ) : (
@@ -315,8 +315,8 @@ export default function ClubsPage() {
                       if (editingPin === club.id || editingSeed === club.id) return;
                       loadMembers(club);
                     }}
-                    className={`bg-white rounded-lg border p-4 cursor-pointer transition hover:border-blue-300 ${
-                      selectedClub?.id === club.id ? 'border-blue-500 ring-2 ring-blue-100' : ''
+                    className={`bg-white rounded-lg border p-4 cursor-pointer transition hover:border-line ${
+                      selectedClub?.id === club.id ? 'border-ink2 ring-2 ring-soft2' : ''
                     }`}
                   >
                     {/* 클럽명 + 시드 + 삭제 */}
@@ -324,21 +324,21 @@ export default function ClubsPage() {
                       <div className="flex items-center gap-2 min-w-0">
                         <span className="font-semibold truncate">{club.name}</span>
                         {club.seed_number && (
-                          <span className="text-xs bg-yellow-100 text-yellow-800 px-2 py-0.5 rounded flex-shrink-0">
+                          <span className="text-xs bg-waitSoft text-wait px-2 py-0.5 rounded flex-shrink-0">
                             {club.seed_number}시드
                           </span>
                         )}
                       </div>
                       <button
                         onClick={e => { e.stopPropagation(); handleDeleteClub(club.id); }}
-                        className="text-xs text-red-400 hover:text-red-600 flex-shrink-0 ml-2"
+                        className="text-xs text-live hover:text-live flex-shrink-0 ml-2"
                       >
                         삭제
                       </button>
                     </div>
 
                     {/* 주장 행 */}
-                    <div className="text-sm text-gray-500 mb-2">
+                    <div className="text-sm text-sub mb-2">
                       주장: {club.captain_name || '-'}
                     </div>
 
@@ -364,13 +364,13 @@ export default function ClubsPage() {
                           <button
                             onClick={() => handlePinSave(club.id)}
                             disabled={saving}
-                            className="text-xs text-blue-600 hover:text-blue-800 px-1.5 py-1 rounded hover:bg-blue-50 disabled:opacity-50"
+                            className="text-xs text-ink hover:text-ink px-1.5 py-1 rounded hover:bg-soft2 disabled:opacity-50"
                           >✓</button>
                           <button
                             onClick={() => setEditingPin(null)}
-                            className="text-xs text-gray-400 hover:text-gray-600 px-1.5 py-1 rounded hover:bg-gray-50"
+                            className="text-xs text-faint hover:text-sub px-1.5 py-1 rounded hover:bg-soft"
                           >✕</button>
-                          <span className="text-xs text-gray-400">빈칸=자동생성</span>
+                          <span className="text-xs text-faint">빈칸=자동생성</span>
                         </div>
                       ) : (
                         <button
@@ -379,7 +379,7 @@ export default function ClubsPage() {
                             setEditingPin(club.id);
                             setPinInput(club.captain_pin || '');
                           }}
-                          className="text-xs font-mono bg-gray-100 hover:bg-blue-50 hover:text-blue-700 text-gray-600 px-2 py-1 rounded transition"
+                          className="text-xs font-mono bg-soft2 hover:bg-soft2 hover:text-ink text-sub px-2 py-1 rounded transition"
                         >
                           PIN: {club.captain_pin || '없음'} ✏️
                         </button>
@@ -404,13 +404,13 @@ export default function ClubsPage() {
                           <button
                             onClick={() => handleSeedSave(club.id)}
                             disabled={saving}
-                            className="text-xs text-blue-600 hover:text-blue-800 px-1.5 py-1 rounded hover:bg-blue-50 disabled:opacity-50"
+                            className="text-xs text-ink hover:text-ink px-1.5 py-1 rounded hover:bg-soft2 disabled:opacity-50"
                           >✓</button>
                           <button
                             onClick={() => setEditingSeed(null)}
-                            className="text-xs text-gray-400 hover:text-gray-600 px-1.5 py-1 rounded hover:bg-gray-50"
+                            className="text-xs text-faint hover:text-sub px-1.5 py-1 rounded hover:bg-soft"
                           >✕</button>
-                          <span className="text-xs text-gray-400">빈칸=삭제</span>
+                          <span className="text-xs text-faint">빈칸=삭제</span>
                         </div>
                       ) : (
                         <button
@@ -419,7 +419,7 @@ export default function ClubsPage() {
                             setEditingSeed(club.id);
                             setSeedInput(String(club.seed_number || ''));
                           }}
-                          className="text-xs text-gray-400 hover:text-blue-600 px-2 py-1 rounded hover:bg-blue-50 transition"
+                          className="text-xs text-faint hover:text-ink px-2 py-1 rounded hover:bg-soft2 transition"
                         >
                           시드 ✏️
                         </button>
@@ -441,11 +441,11 @@ export default function ClubsPage() {
                     <h3 className="font-semibold">
                       {selectedClub.name} 선수 명단
                     </h3>
-                    <p className="text-xs text-gray-400 mt-0.5">
+                    <p className="text-xs text-faint mt-0.5">
                       {members.length}명
                       {config?.team_member_limit ? ` / ${config.team_member_limit}명` : ''}
                       {selectedClub.captain_pin && (
-                        <span className="ml-2 font-mono bg-yellow-50 text-yellow-700 px-1.5 py-0.5 rounded">
+                        <span className="ml-2 font-mono bg-waitSoft text-wait px-1.5 py-0.5 rounded">
                           PIN: {selectedClub.captain_pin}
                         </span>
                       )}
@@ -453,7 +453,7 @@ export default function ClubsPage() {
                   </div>
                   <button
                     onClick={() => setCsvMode(!csvMode)}
-                    className="text-xs text-blue-600 hover:underline"
+                    className="text-xs text-ink hover:underline"
                   >
                     {csvMode ? '개별 입력' : 'CSV 일괄입력'}
                   </button>
@@ -485,7 +485,7 @@ export default function ClubsPage() {
                     />
                     <button
                       onClick={handleAddMember}
-                      className="bg-blue-600 text-white rounded px-4 py-2 text-sm hover:bg-blue-700"
+                      className="bg-ink text-white rounded px-4 py-2 text-sm hover:bg-ink2"
                     >
                       추가
                     </button>
@@ -495,7 +495,7 @@ export default function ClubsPage() {
                 {/* 선수 추가 - CSV */}
                 {csvMode && (
                   <div className="space-y-2 mb-3">
-                    <p className="text-xs text-gray-500">형식: 이름,성별(M/F),등급 (한 줄에 한 명)</p>
+                    <p className="text-xs text-sub">형식: 이름,성별(M/F),등급 (한 줄에 한 명)</p>
                     <textarea
                       value={csvText}
                       onChange={e => setCsvText(e.target.value)}
@@ -504,7 +504,7 @@ export default function ClubsPage() {
                     />
                     <button
                       onClick={handleCsvImport}
-                      className="bg-green-600 text-white rounded px-4 py-2 text-sm hover:bg-green-700"
+                      className="bg-accent text-white rounded px-4 py-2 text-sm hover:bg-ink2"
                     >
                       일괄 추가
                     </button>
@@ -513,34 +513,34 @@ export default function ClubsPage() {
 
                 {/* 선수 목록 */}
                 {members.length === 0 ? (
-                  <div className="text-center text-gray-400 py-6 text-sm">선수가 없습니다.</div>
+                  <div className="text-center text-faint py-6 text-sm">선수가 없습니다.</div>
                 ) : (
                   <div className="divide-y">
                     {members.map((m, idx) => (
                       <div key={m.id} className="flex items-center justify-between py-2">
                         <div className="flex items-center gap-2 min-w-0">
-                          <span className="text-xs text-gray-400 w-5 text-right flex-shrink-0">{idx + 1}</span>
+                          <span className="text-xs text-faint w-5 text-right flex-shrink-0">{idx + 1}</span>
                           <span className="font-medium text-sm truncate">{m.name}</span>
-                          <span className="text-xs text-gray-500 flex-shrink-0">{getGenderLabel(m.gender)}</span>
+                          <span className="text-xs text-sub flex-shrink-0">{getGenderLabel(m.gender)}</span>
                           {m.grade && (
-                            <span className="text-xs bg-gray-100 text-gray-600 px-1.5 py-0.5 rounded flex-shrink-0">{m.grade}</span>
+                            <span className="text-xs bg-soft2 text-sub px-1.5 py-0.5 rounded flex-shrink-0">{m.grade}</span>
                           )}
                           {m.is_captain && (
-                            <span className="text-xs bg-blue-100 text-blue-700 px-1.5 py-0.5 rounded flex-shrink-0">주장</span>
+                            <span className="text-xs bg-soft2 text-ink px-1.5 py-0.5 rounded flex-shrink-0">주장</span>
                           )}
                         </div>
                         <div className="flex items-center gap-2 flex-shrink-0">
                           {!m.is_captain && (
                             <button
                               onClick={() => handleSetCaptain(m)}
-                              className="text-xs text-blue-400 hover:text-blue-600"
+                              className="text-xs text-ink hover:text-ink"
                             >
                               주장 지정
                             </button>
                           )}
                           <button
                             onClick={() => handleDeleteMember(m.id)}
-                            className="text-xs text-red-400 hover:text-red-600"
+                            className="text-xs text-live hover:text-live"
                           >
                             삭제
                           </button>
@@ -551,7 +551,7 @@ export default function ClubsPage() {
                 )}
               </div>
             ) : (
-              <div className="bg-gray-50 rounded-lg border border-dashed p-8 text-center text-gray-400">
+              <div className="bg-soft rounded-lg border border-dashed p-8 text-center text-faint">
                 왼쪽에서 클럽을 선택하면 선수 명단을 관리할 수 있습니다.
               </div>
             )}

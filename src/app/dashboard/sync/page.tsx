@@ -150,7 +150,7 @@ function SyncDashboardInner() {
   const individualLogs = syncLogs.filter(l => l.sync_type === 'individual');
   const lastSync = syncLogs[0]?.synced_at ? new Date(syncLogs[0].synced_at).toLocaleString('ko-KR') : '-';
 
-  if (loading) return <div className="p-8 text-center text-gray-500">로딩중...</div>;
+  if (loading) return <div className="p-8 text-center text-sub">로딩중...</div>;
 
   return (
     <div className="max-w-4xl mx-auto p-6 space-y-6">
@@ -158,26 +158,26 @@ function SyncDashboardInner() {
 
       <div className="bg-white rounded-lg border p-6 space-y-3">
         <h2 className="font-semibold">앱A 대회 가져오기</h2>
-        <p className="text-sm text-gray-500">앱A에 등록된 대회 목록을 앱B로 가져옵니다.</p>
+        <p className="text-sm text-sub">앱A에 등록된 대회 목록을 앱B로 가져옵니다.</p>
         <button onClick={handlePullEvents} disabled={syncing}
-          className="w-full bg-indigo-600 text-white py-3 rounded-lg hover:bg-indigo-700 disabled:opacity-50">
+          className="w-full bg-ink text-white py-3 rounded-lg hover:bg-ink2 disabled:opacity-50">
           {syncing ? '가져오는 중...' : '앱A 대회 목록 가져오기'}
         </button>
         {orphans.length > 0 && (
-          <div className="bg-orange-50 border border-orange-200 rounded-lg p-3 text-sm text-orange-800 space-y-1">
+          <div className="bg-waitSoft border border-wait/30 rounded-lg p-3 text-sm text-wait space-y-1">
             <p className="font-semibold">⚠️ 앱A에서 삭제된 대회가 앱B에 남아 있습니다 ({orphans.length}개)</p>
             {orphans.map(o => (
               <div key={o.id} className="flex items-center justify-between gap-2 text-xs">
                 <span>· {o.name}</span>
                 {isAdmin && (
                   <button onClick={() => handleDeleteOrphan(o)} disabled={!!deletingId}
-                    className="shrink-0 bg-red-600 text-white px-2 py-1 rounded hover:bg-red-700 disabled:opacity-50">
+                    className="shrink-0 bg-live text-white px-2 py-1 rounded hover:bg-live disabled:opacity-50">
                     {deletingId === o.id ? '삭제중...' : '삭제'}
                   </button>
                 )}
               </div>
             ))}
-            <p className="text-xs text-orange-700">
+            <p className="text-xs text-wait">
               회원 화면(홈·대회 목록)에도 계속 보입니다.{' '}
               {isAdmin ? '팀·경기 기록이 없는 대회만 삭제할 수 있습니다.' : '필요 없으면 메인 관리자에게 삭제를 요청하세요.'}
             </p>
@@ -186,7 +186,7 @@ function SyncDashboardInner() {
       </div>
 
       <div className="bg-white rounded-lg border p-4">
-        <label className="block text-sm font-medium text-gray-700 mb-2">대회 선택</label>
+        <label className="block text-sm font-medium text-body mb-2">대회 선택</label>
         <select className="w-full border rounded-lg px-4 py-3" value={selectedEventId}
           onChange={(e) => setSelectedEventId(e.target.value)}>
           <option value="">-- 대회 선택 --</option>
@@ -203,25 +203,25 @@ function SyncDashboardInner() {
           <div className="bg-white rounded-lg border p-6 space-y-4">
             <h2 className="font-semibold">앱A 대회 연결</h2>
             {orphanIds.has(selectedEventId) ? (
-              <div className="bg-orange-50 rounded-lg p-4">
-                <p className="text-orange-800 text-sm">
-                  ⚠️ 앱A에서 삭제된 대회입니다 - 앱A ID: <code className="bg-orange-100 px-2 py-0.5 rounded">{event?.app_a_event_id}</code>
+              <div className="bg-waitSoft rounded-lg p-4">
+                <p className="text-wait text-sm">
+                  ⚠️ 앱A에서 삭제된 대회입니다 - 앱A ID: <code className="bg-waitSoft px-2 py-0.5 rounded">{event?.app_a_event_id}</code>
                 </p>
               </div>
             ) : event?.app_a_connected ? (
-              <div className="bg-green-50 rounded-lg p-4">
-                <p className="text-green-800 text-sm">
-                  연결됨 - 앱A ID: <code className="bg-green-100 px-2 py-0.5 rounded">{event.app_a_event_id}</code>
+              <div className="bg-soft2 rounded-lg p-4">
+                <p className="text-accent text-sm">
+                  연결됨 - 앱A ID: <code className="bg-soft2 px-2 py-0.5 rounded">{event.app_a_event_id}</code>
                 </p>
               </div>
             ) : (
               <div className="space-y-3">
-                <p className="text-sm text-gray-500">앱A의 대회 ID를 입력하여 연결하세요.</p>
+                <p className="text-sm text-sub">앱A의 대회 ID를 입력하여 연결하세요.</p>
                 <div className="flex gap-2">
                   <input value={appAEventId} onChange={e => setAppAEventId(e.target.value)}
                     placeholder="앱A event_id (UUID)" className="flex-1 border rounded px-3 py-2 text-sm font-mono" />
                   <button onClick={handleConnect}
-                    className="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700 text-sm">연결</button>
+                    className="bg-ink text-white px-4 py-2 rounded hover:bg-ink2 text-sm">연결</button>
                 </div>
               </div>
             )}
@@ -232,17 +232,17 @@ function SyncDashboardInner() {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="bg-white rounded-lg border p-6 space-y-3">
                   <h3 className="font-semibold">개인전 참가자</h3>
-                  <p className="text-sm text-gray-600">동기화: {individualLogs.length}팀</p>
+                  <p className="text-sm text-sub">동기화: {individualLogs.length}팀</p>
                   <button onClick={handlePullIndividual} disabled={syncing}
-                    className="w-full bg-blue-600 text-white py-3 rounded-lg hover:bg-blue-700 disabled:opacity-50">
+                    className="w-full bg-ink text-white py-3 rounded-lg hover:bg-ink2 disabled:opacity-50">
                     {syncing ? '동기화중...' : '개인전 가져오기'}
                   </button>
                 </div>
                 <div className="bg-white rounded-lg border p-6 space-y-3">
                   <h3 className="font-semibold">단체전 참가팀</h3>
-                  <p className="text-sm text-gray-600">클럽: {clubs.length} / 이력: {teamLogs.length}건</p>
+                  <p className="text-sm text-sub">클럽: {clubs.length} / 이력: {teamLogs.length}건</p>
                   <button onClick={handlePullTeam} disabled={syncing}
-                    className="w-full bg-green-600 text-white py-3 rounded-lg hover:bg-green-700 disabled:opacity-50">
+                    className="w-full bg-accent text-white py-3 rounded-lg hover:bg-ink2 disabled:opacity-50">
                     {syncing ? '동기화중...' : '단체전 가져오기'}
                   </button>
                 </div>
@@ -250,9 +250,9 @@ function SyncDashboardInner() {
 
               <div className="bg-white rounded-lg border p-6 space-y-3">
                 <h3 className="font-semibold">본선 결과 전송</h3>
-                <p className="text-sm text-gray-500">개인전 본선 결과를 앱A에 전송합니다. 예선 탈락팀은 &apos;참가&apos;로 함께 전송됩니다.</p>
+                <p className="text-sm text-sub">개인전 본선 결과를 앱A에 전송합니다. 예선 탈락팀은 &apos;참가&apos;로 함께 전송됩니다.</p>
                 <button onClick={handlePushResults} disabled={syncing}
-                  className="w-full bg-purple-600 text-white py-3 rounded-lg hover:bg-purple-700 disabled:opacity-50">
+                  className="w-full bg-ink text-white py-3 rounded-lg hover:bg-ink2 disabled:opacity-50">
                   {syncing ? '전송중...' : '본선 결과 전송하기'}
                 </button>
               </div>
@@ -260,40 +260,40 @@ function SyncDashboardInner() {
           )}
 
           {syncResult && (
-            <div className={`rounded-lg border p-4 ${syncResult.success ? 'bg-green-50 border-green-200' : 'bg-red-50 border-red-200'}`}>
-              <h3 className={`font-semibold text-sm ${syncResult.success ? 'text-green-800' : 'text-red-800'}`}>
+            <div className={`rounded-lg border p-4 ${syncResult.success ? 'bg-soft2 border-accent/30' : 'bg-liveSoft border-live/30'}`}>
+              <h3 className={`font-semibold text-sm ${syncResult.success ? 'text-accent' : 'text-live'}`}>
                 {syncResult.type === 'team' ? '단체전' : syncResult.type === 'push-results' ? '본선 결과 전송' : syncResult.type === 'pull-events' ? '대회 가져오기' : '개인전'} 결과
               </h3>
               <div className="text-sm mt-2 space-y-1">
                 {syncResult.success ? (
                   <>
-                    <p className="text-green-700">✅ 신규 등록: {syncResult.synced ?? 0}팀</p>
-                    {(syncResult.skipped ?? 0) > 0 && <p className="text-gray-500">⏭ 이미 동기화됨: {syncResult.skipped}팀</p>}
-                    {(syncResult.duplicate ?? 0) > 0 && <p className="text-orange-600">⚠️ 중복 제외: {syncResult.duplicate}팀</p>}
-                    {(syncResult.excluded ?? 0) > 0 && <p className="text-gray-400">🗑 삭제/취소 제외: {syncResult.excluded}팀</p>}
-                    {(syncResult.updated ?? 0) > 0 && <p className="text-blue-600">🔄 업데이트: {syncResult.updated}건</p>}
+                    <p className="text-accent">✅ 신규 등록: {syncResult.synced ?? 0}팀</p>
+                    {(syncResult.skipped ?? 0) > 0 && <p className="text-sub">⏭ 이미 동기화됨: {syncResult.skipped}팀</p>}
+                    {(syncResult.duplicate ?? 0) > 0 && <p className="text-wait">⚠️ 중복 제외: {syncResult.duplicate}팀</p>}
+                    {(syncResult.excluded ?? 0) > 0 && <p className="text-faint">🗑 삭제/취소 제외: {syncResult.excluded}팀</p>}
+                    {(syncResult.updated ?? 0) > 0 && <p className="text-ink">🔄 업데이트: {syncResult.updated}건</p>}
                     {/* 개인전은 cancelled 가 숫자(취소 표시한 팀 수), 단체전은 클럽 이름 목록 */}
                     {typeof syncResult.cancelled === 'number' && syncResult.cancelled > 0 && (
-                      <p className="text-orange-600">🚫 앱A에서 취소됨: {syncResult.cancelled}팀 — 앱B 팀은 그대로 있습니다 (필요하면 직접 삭제)</p>
+                      <p className="text-wait">🚫 앱A에서 취소됨: {syncResult.cancelled}팀 — 앱B 팀은 그대로 있습니다 (필요하면 직접 삭제)</p>
                     )}
-                    <p className="text-gray-600 border-t border-green-200 pt-1 mt-1">
+                    <p className="text-sub border-t border-accent/30 pt-1 mt-1">
                       앱A 전체: {syncResult.total ?? 0}팀
                     </p>
                   </>
                 ) : (
-                  <p className="text-red-700">실패: {syncResult.error}</p>
+                  <p className="text-live">실패: {syncResult.error}</p>
                 )}
                 {Array.isArray(syncResult.cancelled) && syncResult.cancelled.map((c: string, i: number) => (
-                  <p key={`c${i}`} className="text-orange-600 text-xs">🚫 앱A에서 취소됨: {c} — 앱B 클럽은 그대로 있습니다 (필요하면 직접 삭제)</p>
+                  <p key={`c${i}`} className="text-wait text-xs">🚫 앱A에서 취소됨: {c} — 앱B 클럽은 그대로 있습니다 (필요하면 직접 삭제)</p>
                 ))}
                 {syncResult.warnings?.map((w: string, i: number) => (
-                  <p key={`w${i}`} className="text-orange-600 text-xs">⚠️ {w}</p>
+                  <p key={`w${i}`} className="text-wait text-xs">⚠️ {w}</p>
                 ))}
                 {syncResult.unmatched?.map((u: string, i: number) => (
-                  <p key={`u${i}`} className="text-orange-600 text-xs">⚠️ 회원 매칭 실패(동명이인·클럽 불일치): {u}</p>
+                  <p key={`u${i}`} className="text-wait text-xs">⚠️ 회원 매칭 실패(동명이인·클럽 불일치): {u}</p>
                 ))}
                 {syncResult.errors?.map((e: string, i: number) => (
-                  <p key={i} className="text-red-600 text-xs">❌ {e}</p>
+                  <p key={i} className="text-live text-xs">❌ {e}</p>
                 ))}
               </div>
             </div>
@@ -302,17 +302,17 @@ function SyncDashboardInner() {
           {syncLogs.length > 0 && (
             <div className="bg-white rounded-lg border p-6">
               <h3 className="font-semibold mb-3">최근 동기화 이력</h3>
-              <p className="text-xs text-gray-400 mb-3">마지막: {lastSync}</p>
+              <p className="text-xs text-faint mb-3">마지막: {lastSync}</p>
               <div className="divide-y max-h-64 overflow-y-auto">
                 {syncLogs.map(log => (
                   <div key={log.id} className="flex items-center justify-between py-2 text-sm">
                     <div className="flex items-center gap-2">
                       <span className={`text-xs px-2 py-0.5 rounded ${
-                        log.sync_type === 'team' ? 'bg-green-100 text-green-700' : 'bg-blue-100 text-blue-700'
+                        log.sync_type === 'team' ? 'bg-soft2 text-accent' : 'bg-soft2 text-ink'
                       }`}>{log.sync_type === 'team' ? '단체전' : '개인전'}</span>
-                      <span className="text-gray-600">{log.app_b_table}</span>
+                      <span className="text-sub">{log.app_b_table}</span>
                     </div>
-                    <span className="text-xs text-gray-400">
+                    <span className="text-xs text-faint">
                       {new Date(log.synced_at).toLocaleString('ko-KR')}
                     </span>
                   </div>
@@ -328,7 +328,7 @@ function SyncDashboardInner() {
 
 export default function SyncDashboardPage() {
   return (
-    <Suspense fallback={<div className="p-8 text-center text-gray-500">로딩중...</div>}>
+    <Suspense fallback={<div className="p-8 text-center text-sub">로딩중...</div>}>
       <SyncDashboardInner />
     </Suspense>
   );

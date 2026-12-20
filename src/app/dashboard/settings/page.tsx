@@ -307,137 +307,137 @@ export default function SettingsPage() {
 
   function generateRandomPin() { return String(100000 + Math.floor(Math.random() * 900000)) }
 
-  if (!eventId) return <p className="text-stone-400">대시보드 홈에서 대회를 선택해주세요.</p>
+  if (!eventId) return <p className="text-faint">대시보드 홈에서 대회를 선택해주세요.</p>
 
   return (
     <div className="max-w-2xl mx-auto space-y-6">
       <h1 className="text-2xl font-bold">설정</h1>
-      <p className="text-sm text-stone-500">{eventName}</p>
+      <p className="text-sm text-sub">{eventName}</p>
 
       {/* 대회 공개 설정 */}
       <div className="bg-white rounded-xl border p-5 space-y-4">
         <div className="flex items-center gap-2">
           <h2 className="font-bold text-lg">대회 공개 설정</h2>
           {eventStatus === 'active'
-            ? <span className="text-xs bg-green-100 text-green-700 px-2 py-0.5 rounded-full">공개중</span>
+            ? <span className="text-xs bg-soft2 text-accent px-2 py-0.5 rounded-full">공개중</span>
             : eventStatus === 'completed'
-            ? <span className="text-xs bg-blue-100 text-blue-700 px-2 py-0.5 rounded-full">대회 완료</span>
-            : <span className="text-xs bg-amber-100 text-amber-700 px-2 py-0.5 rounded-full">비공개</span>}
+            ? <span className="text-xs bg-soft2 text-ink px-2 py-0.5 rounded-full">대회 완료</span>
+            : <span className="text-xs bg-waitSoft text-wait px-2 py-0.5 rounded-full">비공개</span>}
         </div>
-        <p className="text-xs text-stone-400">공개 상태일 때만 선수들이 대회 목록에서 이 대회를 볼 수 있습니다.</p>
+        <p className="text-xs text-faint">공개 상태일 때만 선수들이 대회 목록에서 이 대회를 볼 수 있습니다.</p>
         {eventStatus === 'completed' ? (
-          <div className="rounded-xl p-4 bg-blue-50 border border-blue-200">
+          <div className="rounded-xl p-4 bg-soft2 border border-line">
             <div className="flex items-center justify-between">
               <div>
-                <p className="font-medium text-sm text-blue-800">🏁 대회가 완료되었습니다</p>
-                <p className="text-xs text-blue-600 mt-0.5">선수들이 대회 목록에서 이 대회를 볼 수 없어요.</p>
+                <p className="font-medium text-sm text-ink">🏁 대회가 완료되었습니다</p>
+                <p className="text-xs text-ink mt-0.5">선수들이 대회 목록에서 이 대회를 볼 수 없어요.</p>
               </div>
               <button onClick={reopenEvent} disabled={statusLoading}
-                className="px-4 py-2 rounded-xl text-sm font-bold bg-green-500 text-white hover:bg-green-600 disabled:opacity-50 transition-all">
+                className="px-4 py-2 rounded-xl text-sm font-bold bg-accent text-white hover:bg-accent disabled:opacity-50 transition-all">
                 {statusLoading ? '변경 중...' : '🔓 다시 공개'}
               </button>
             </div>
           </div>
         ) : (
-          <div className={`rounded-xl p-4 flex items-center justify-between ${eventStatus === 'active' ? 'bg-green-50 border border-green-200' : 'bg-amber-50 border border-amber-200'}`}>
+          <div className={`rounded-xl p-4 flex items-center justify-between ${eventStatus === 'active' ? 'bg-soft2 border border-accent/30' : 'bg-waitSoft border border-wait/30'}`}>
             <div>
               <p className="font-medium text-sm">{eventStatus === 'active' ? '🔓 현재 공개 상태' : '🔒 현재 비공개 상태'}</p>
-              <p className="text-xs text-stone-500 mt-0.5">{eventStatus === 'active' ? '선수들이 대회 목록에서 이 대회를 볼 수 있어요.' : '선수들에게 대회가 보이지 않아요.'}</p>
+              <p className="text-xs text-sub mt-0.5">{eventStatus === 'active' ? '선수들이 대회 목록에서 이 대회를 볼 수 있어요.' : '선수들에게 대회가 보이지 않아요.'}</p>
             </div>
             <div className="flex items-center gap-2">
               <button onClick={toggleEventStatus} disabled={statusLoading}
-                className={`px-4 py-2 rounded-xl text-sm font-bold transition-all disabled:opacity-50 ${eventStatus === 'active' ? 'bg-amber-500 text-white hover:bg-amber-600' : 'bg-green-500 text-white hover:bg-green-600'}`}>
+                className={`px-4 py-2 rounded-xl text-sm font-bold transition-all disabled:opacity-50 ${eventStatus === 'active' ? 'bg-wait text-white hover:bg-wait' : 'bg-accent text-white hover:bg-accent'}`}>
                 {statusLoading ? '변경 중...' : eventStatus === 'active' ? '🔒 비공개로 변경' : '🔓 대회 오픈하기'}
               </button>
               {eventStatus === 'active' && (
                 <button onClick={completeEvent} disabled={statusLoading}
-                  className="px-4 py-2 rounded-xl text-sm font-bold bg-blue-600 text-white hover:bg-blue-700 disabled:opacity-50 transition-all">
+                  className="px-4 py-2 rounded-xl text-sm font-bold bg-ink text-white hover:bg-ink2 disabled:opacity-50 transition-all">
                   🏁 대회 완료
                 </button>
               )}
             </div>
           </div>
         )}
-        {statusMsg && <p className={`text-sm ${statusMsg.startsWith('✅') ? 'text-green-600' : 'text-red-500'}`}>{statusMsg}</p>}
+        {statusMsg && <p className={`text-sm ${statusMsg.startsWith('✅') ? 'text-accent' : 'text-live'}`}>{statusMsg}</p>}
       </div>
 
       {/* ✅ 대회 시작시간 + 부서별 날짜 */}
       <div className="bg-white rounded-xl border p-5 space-y-4">
         <div className="flex items-center gap-2">
           <h2 className="font-bold text-lg">📅 대회 일정 설정</h2>
-          <span className="text-xs bg-blue-100 text-blue-700 px-2 py-0.5 rounded-full">2일 대회 지원</span>
+          <span className="text-xs bg-soft2 text-ink px-2 py-0.5 rounded-full">2일 대회 지원</span>
         </div>
-        <p className="text-xs text-stone-400">
+        <p className="text-xs text-faint">
           시작시간을 설정하면 코트 배정 페이지에서 해당 시간에 첫 경기가 자동으로 시작됩니다.<br />
           부서별 날짜를 다르게 지정하면 회원 뷰, 코트 배정 등에서 날짜 구분이 표시됩니다.
         </p>
 
         {/* 대회 시작시간 */}
-        <div className="bg-stone-50 rounded-xl p-4 space-y-3">
-          <p className="text-sm font-medium text-stone-700">⏰ 경기 시작 시간 (매일 공통)</p>
+        <div className="bg-soft rounded-xl p-4 space-y-3">
+          <p className="text-sm font-medium text-body">⏰ 경기 시작 시간 (매일 공통)</p>
           <div className="flex items-center gap-3">
             <input type="time" value={startTime} onChange={e => setStartTime(e.target.value)}
-              className="border border-stone-300 rounded-lg px-3 py-2 text-sm bg-white" />
+              className="border border-line rounded-lg px-3 py-2 text-sm bg-white" />
             <button onClick={saveStartTime} disabled={startTimeSaving}
-              className="bg-blue-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-blue-700 disabled:opacity-50">
+              className="bg-ink text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-ink2 disabled:opacity-50">
               {startTimeSaving ? '저장 중...' : '저장'}
             </button>
-            {startTime && <span className="text-xs text-blue-600">→ 매일 {startTime} 자동 경기 시작</span>}
+            {startTime && <span className="text-xs text-ink">→ 매일 {startTime} 자동 경기 시작</span>}
           </div>
           {startTimeMsg && (
-            <p className={`text-xs whitespace-pre-wrap ${startTimeMsg.startsWith('✅') ? 'text-green-600' : 'text-amber-600'}`}>{startTimeMsg}</p>
+            <p className={`text-xs whitespace-pre-wrap ${startTimeMsg.startsWith('✅') ? 'text-accent' : 'text-wait'}`}>{startTimeMsg}</p>
           )}
         </div>
 
         {/* 타이브레이크 기준 (개인전 점수 입력에 적용) */}
-        <div className="bg-stone-50 rounded-xl p-4 space-y-3">
-          <p className="text-sm font-medium text-stone-700">🎾 타이브레이크 기준 (개인전 점수 입력)</p>
-          <p className="text-xs text-stone-400">
+        <div className="bg-soft rounded-xl p-4 space-y-3">
+          <p className="text-sm font-medium text-body">🎾 타이브레이크 기준 (개인전 점수 입력)</p>
+          <p className="text-xs text-faint">
             선수 점수 입력 시 최종 점수 규칙이 달라집니다.<br />
             · 동호인: 5-5에서 타이브레이크 → 최대 <b>6:5</b><br />
             · 엘리트: 6-6에서 타이브레이크 → <b>7:5 · 7:6</b> 가능
           </p>
           <div className="flex items-center gap-2">
             <button onClick={() => saveTiebreak(5)} disabled={tiebreakSaving}
-              className={`px-4 py-2 rounded-lg text-sm font-medium border disabled:opacity-50 ${tiebreakAt === 5 ? 'bg-blue-600 text-white border-blue-600' : 'bg-white text-stone-600 border-stone-300 hover:border-blue-300'}`}>
+              className={`px-4 py-2 rounded-lg text-sm font-medium border disabled:opacity-50 ${tiebreakAt === 5 ? 'bg-ink text-white border-ink2' : 'bg-white text-sub border-line hover:border-line'}`}>
               동호인 (5-5)
             </button>
             <button onClick={() => saveTiebreak(6)} disabled={tiebreakSaving}
-              className={`px-4 py-2 rounded-lg text-sm font-medium border disabled:opacity-50 ${tiebreakAt === 6 ? 'bg-blue-600 text-white border-blue-600' : 'bg-white text-stone-600 border-stone-300 hover:border-blue-300'}`}>
+              className={`px-4 py-2 rounded-lg text-sm font-medium border disabled:opacity-50 ${tiebreakAt === 6 ? 'bg-ink text-white border-ink2' : 'bg-white text-sub border-line hover:border-line'}`}>
               엘리트 (6-6)
             </button>
           </div>
           {tiebreakMsg && (
-            <p className={`text-xs whitespace-pre-wrap ${tiebreakMsg.startsWith('✅') ? 'text-green-600' : 'text-amber-600'}`}>{tiebreakMsg}</p>
+            <p className={`text-xs whitespace-pre-wrap ${tiebreakMsg.startsWith('✅') ? 'text-accent' : 'text-wait'}`}>{tiebreakMsg}</p>
           )}
         </div>
 
         {/* 부서별 날짜 */}
         {divisions.length > 0 && (
           <div className="space-y-3">
-            <p className="text-sm font-medium text-stone-700">📆 부서별 경기 날짜 (2일 대회)</p>
-            <p className="text-xs text-stone-400">날짜를 지정하면 해당 부서의 경기가 그 날 열립니다. 비워두면 날짜 구분 없이 표시됩니다.</p>
+            <p className="text-sm font-medium text-body">📆 부서별 경기 날짜 (2일 대회)</p>
+            <p className="text-xs text-faint">날짜를 지정하면 해당 부서의 경기가 그 날 열립니다. 비워두면 날짜 구분 없이 표시됩니다.</p>
             {divDateMsg && (
-              <p className={`text-xs ${divDateMsg.startsWith('✅') ? 'text-green-600' : 'text-amber-600'}`}>{divDateMsg}</p>
+              <p className={`text-xs ${divDateMsg.startsWith('✅') ? 'text-accent' : 'text-wait'}`}>{divDateMsg}</p>
             )}
             <div className="space-y-2">
               {divisions.map(d => (
-                <div key={d.id} className="flex items-center gap-3 p-3 bg-stone-50 rounded-xl">
-                  <span className="text-sm font-medium text-stone-700 w-28 flex-shrink-0">{d.name}</span>
+                <div key={d.id} className="flex items-center gap-3 p-3 bg-soft rounded-xl">
+                  <span className="text-sm font-medium text-body w-28 flex-shrink-0">{d.name}</span>
                   <input type="date" defaultValue={d.match_date || ''}
                     onBlur={e => saveDivDate(d.id, e.target.value)}
-                    className="border border-stone-300 rounded-lg px-3 py-1.5 text-sm bg-white" />
-                  {divDateSaving === d.id && <span className="text-xs text-stone-400">저장 중...</span>}
+                    className="border border-line rounded-lg px-3 py-1.5 text-sm bg-white" />
+                  {divDateSaving === d.id && <span className="text-xs text-faint">저장 중...</span>}
                   {d.match_date && divDateSaving !== d.id && (
-                    <span className="text-xs bg-blue-100 text-blue-700 px-2 py-0.5 rounded-full">
+                    <span className="text-xs bg-soft2 text-ink px-2 py-0.5 rounded-full">
                       {new Date(d.match_date).toLocaleDateString('ko-KR', { month: 'long', day: 'numeric' })}
                     </span>
                   )}
-                  {!d.match_date && <span className="text-xs text-stone-300">날짜 미지정</span>}
+                  {!d.match_date && <span className="text-xs text-faint">날짜 미지정</span>}
                 </div>
               ))}
             </div>
-            <p className="text-xs text-stone-400 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2">
+            <p className="text-xs text-faint bg-waitSoft border border-wait/30 rounded-lg px-3 py-2">
               ⚠️ SQL 필요 (최초 1회):<br />
               <code className="text-xs">ALTER TABLE events ADD COLUMN IF NOT EXISTS start_time time;</code><br />
               <code className="text-xs">ALTER TABLE divisions ADD COLUMN IF NOT EXISTS match_date date;</code>
@@ -451,30 +451,30 @@ export default function SettingsPage() {
         <div className="flex items-center gap-2">
           <h2 className="font-bold text-lg">마스터 PIN</h2>
           {hasMasterPin
-            ? <span className="text-xs bg-green-100 text-green-700 px-2 py-0.5 rounded-full">설정됨</span>
-            : <span className="text-xs bg-red-100 text-red-700 px-2 py-0.5 rounded-full">미설정</span>}
+            ? <span className="text-xs bg-soft2 text-accent px-2 py-0.5 rounded-full">설정됨</span>
+            : <span className="text-xs bg-liveSoft text-live px-2 py-0.5 rounded-full">미설정</span>}
         </div>
-        <p className="text-xs text-stone-400">대시보드 접근에 사용하는 PIN입니다.</p>
+        <p className="text-xs text-faint">대시보드 접근에 사용하는 PIN입니다.</p>
         <div className="space-y-3">
           <div>
-            <label className="block text-sm text-stone-600 mb-1">새 PIN</label>
+            <label className="block text-sm text-sub mb-1">새 PIN</label>
             <div className="flex gap-2">
               <input type="text" value={newPin} onChange={e => setNewPin(e.target.value)}
                 placeholder="새 PIN 입력 (4자리 이상)"
-                className="flex-1 border border-stone-300 rounded-lg px-3 py-2 text-sm" />
+                className="flex-1 border border-line rounded-lg px-3 py-2 text-sm" />
               <button onClick={() => setNewPin(generateRandomPin())}
-                className="text-xs bg-stone-100 text-stone-600 px-3 py-2 rounded-lg hover:bg-stone-200 whitespace-nowrap">랜덤</button>
+                className="text-xs bg-soft2 text-sub px-3 py-2 rounded-lg hover:bg-soft2 whitespace-nowrap">랜덤</button>
             </div>
           </div>
           <div>
-            <label className="block text-sm text-stone-600 mb-1">PIN 확인</label>
+            <label className="block text-sm text-sub mb-1">PIN 확인</label>
             <input type="text" value={confirmPin} onChange={e => setConfirmPin(e.target.value)}
               placeholder="PIN 다시 입력" onKeyDown={e => e.key === 'Enter' && saveMasterPin()}
-              className="w-full border border-stone-300 rounded-lg px-3 py-2 text-sm" />
+              className="w-full border border-line rounded-lg px-3 py-2 text-sm" />
           </div>
-          {pinMsg && <p className={`text-sm ${pinMsg.startsWith('OK') ? 'text-green-600' : 'text-red-500'}`}>{pinMsg}</p>}
+          {pinMsg && <p className={`text-sm ${pinMsg.startsWith('OK') ? 'text-accent' : 'text-live'}`}>{pinMsg}</p>}
           <button onClick={saveMasterPin} disabled={pinSaving || !newPin.trim()}
-            className="bg-blue-600 text-white px-5 py-2.5 rounded-lg text-sm font-medium hover:bg-blue-700 disabled:opacity-50">
+            className="bg-ink text-white px-5 py-2.5 rounded-lg text-sm font-medium hover:bg-ink2 disabled:opacity-50">
             {pinSaving ? '저장 중...' : '마스터 PIN 저장'}
           </button>
         </div>
@@ -483,88 +483,88 @@ export default function SettingsPage() {
       {/* 경기장(부설) 관리 */}
       <div className="bg-white rounded-xl border p-5 space-y-4">
         <h2 className="font-bold text-lg">경기장(부설) 관리</h2>
-        <p className="text-xs text-stone-400">
+        <p className="text-xs text-faint">
           약칭과 코트 수를 설정하면 코트 이름이 자동 생성됩니다.
           &nbsp;예) 약칭 <strong>제주</strong> + 코트 <strong>8</strong>개 → 제주-1 ~ 제주-8
         </p>
 
-        <div className="space-y-3 bg-stone-50 rounded-lg p-4">
-          <p className="text-sm font-medium text-stone-700">새 경기장 추가</p>
+        <div className="space-y-3 bg-soft rounded-lg p-4">
+          <p className="text-sm font-medium text-body">새 경기장 추가</p>
           <div className="flex gap-2">
             <div className="flex-1">
-              <label className="text-xs text-stone-500 mb-1 block">경기장 이름</label>
+              <label className="text-xs text-sub mb-1 block">경기장 이름</label>
               <input type="text" value={newVenueName} onChange={e => setNewVenueName(e.target.value)}
                 placeholder="예: 제주시민체육관"
-                className="w-full border border-stone-300 rounded-lg px-3 py-2 text-sm bg-white" />
+                className="w-full border border-line rounded-lg px-3 py-2 text-sm bg-white" />
             </div>
             <div className="w-28">
-              <label className="text-xs text-stone-500 mb-1 block">약칭 <span className="text-red-400">*</span></label>
+              <label className="text-xs text-sub mb-1 block">약칭 <span className="text-live">*</span></label>
               <input type="text" value={newVenueShortName} onChange={e => setNewVenueShortName(e.target.value)}
                 placeholder="예: 제주"
-                className="w-full border border-stone-300 rounded-lg px-3 py-2 text-sm bg-white" />
+                className="w-full border border-line rounded-lg px-3 py-2 text-sm bg-white" />
             </div>
           </div>
           <div className="flex gap-2">
             <div className="w-28">
-              <label className="text-xs text-stone-500 mb-1 block">관리자명</label>
+              <label className="text-xs text-sub mb-1 block">관리자명</label>
               <input type="text" value={newVenueManager} onChange={e => setNewVenueManager(e.target.value)}
                 placeholder="관리자명"
-                className="w-full border border-stone-300 rounded-lg px-3 py-2 text-sm bg-white" />
+                className="w-full border border-line rounded-lg px-3 py-2 text-sm bg-white" />
             </div>
             <div className="flex gap-2 items-end">
               <div>
-                <label className="text-xs text-stone-500 mb-1 block">PIN (6자리)</label>
+                <label className="text-xs text-sub mb-1 block">PIN (6자리)</label>
                 <input type="text" value={newVenuePin} onChange={e => setNewVenuePin(e.target.value)}
                   placeholder="000000"
-                  className="w-28 border border-stone-300 rounded-lg px-3 py-2 text-sm text-center bg-white" />
+                  className="w-28 border border-line rounded-lg px-3 py-2 text-sm text-center bg-white" />
               </div>
               <button onClick={() => setNewVenuePin(generateRandomPin())}
-                className="text-xs bg-white text-stone-600 px-3 py-2 rounded-lg hover:bg-stone-100 border mb-0.5">랜덤</button>
+                className="text-xs bg-white text-sub px-3 py-2 rounded-lg hover:bg-soft2 border mb-0.5">랜덤</button>
             </div>
           </div>
           <div className="flex items-center gap-3 flex-wrap">
-            <label className="text-xs text-stone-600 whitespace-nowrap">시작 번호:</label>
+            <label className="text-xs text-sub whitespace-nowrap">시작 번호:</label>
             <input type="number" min={1} max={99} value={newCourtStart}
               onChange={e => setNewCourtStart(Math.max(1, Math.min(99, Number(e.target.value))))}
-              className="w-20 border border-stone-300 rounded-lg px-3 py-2 text-sm text-center bg-white" />
-            <label className="text-xs text-stone-600 whitespace-nowrap">코트 수:</label>
+              className="w-20 border border-line rounded-lg px-3 py-2 text-sm text-center bg-white" />
+            <label className="text-xs text-sub whitespace-nowrap">코트 수:</label>
             <input type="number" min={1} max={30} value={newCourtCount}
               onChange={e => setNewCourtCount(Math.max(1, Math.min(30, Number(e.target.value))))}
-              className="w-20 border border-stone-300 rounded-lg px-3 py-2 text-sm text-center bg-white" />
+              className="w-20 border border-line rounded-lg px-3 py-2 text-sm text-center bg-white" />
             {newVenueShortName.trim()
-              ? <span className="text-xs text-blue-600">→ {newVenueShortName}-{newCourtStart} ~ {newVenueShortName}-{newCourtStart + newCourtCount - 1}</span>
-              : <span className="text-xs text-stone-400">약칭 입력 시 미리보기</span>}
+              ? <span className="text-xs text-ink">→ {newVenueShortName}-{newCourtStart} ~ {newVenueShortName}-{newCourtStart + newCourtCount - 1}</span>
+              : <span className="text-xs text-faint">약칭 입력 시 미리보기</span>}
           </div>
-          <p className="text-[11px] text-stone-400">같은 경기장을 다른 대회와 나눠 쓸 때는 시작 번호로 범위를 나누세요 (예: 대회A 1~4, 대회B 5~8)</p>
+          <p className="text-[11px] text-faint">같은 경기장을 다른 대회와 나눠 쓸 때는 시작 번호로 범위를 나누세요 (예: 대회A 1~4, 대회B 5~8)</p>
           {divisions.length > 0 && (
             <div>
-              <label className="text-xs text-stone-600 block mb-1">담당 부서 <span className="text-stone-400">(미선택 시 전 부서 표시)</span></label>
+              <label className="text-xs text-sub block mb-1">담당 부서 <span className="text-faint">(미선택 시 전 부서 표시)</span></label>
               <div className="flex flex-wrap gap-1.5">
                 {divisions.map(d => (
                   <button key={d.id} type="button"
                     onClick={() => setNewDivisionIds(prev => prev.includes(d.id) ? prev.filter(x => x !== d.id) : [...prev, d.id])}
-                    className={`text-xs px-3 py-1 rounded-full border transition-all ${newDivisionIds.includes(d.id) ? 'bg-green-600 text-white border-green-600' : 'bg-white text-stone-600 border-stone-300 hover:border-green-400'}`}>
+                    className={`text-xs px-3 py-1 rounded-full border transition-all ${newDivisionIds.includes(d.id) ? 'bg-accent text-white border-accent' : 'bg-white text-sub border-line hover:border-accent'}`}>
                     {d.name}{d.match_date ? ` (${new Date(d.match_date).toLocaleDateString('ko-KR', { month: 'numeric', day: 'numeric' })})` : ''}
                   </button>
                 ))}
               </div>
-              {newDivisionIds.length > 0 && <p className="text-xs text-green-600 mt-1">✅ {newDivisionIds.map(id => divisions.find(d => d.id === id)?.name).join(', ')} 담당</p>}
+              {newDivisionIds.length > 0 && <p className="text-xs text-accent mt-1">✅ {newDivisionIds.map(id => divisions.find(d => d.id === id)?.name).join(', ')} 담당</p>}
             </div>
           )}
           <button onClick={addVenue}
             disabled={!newVenueName.trim() || !newVenueShortName.trim() || !newVenuePin.trim() || newCourtCount < 1}
-            className="w-full bg-green-600 text-white px-4 py-2.5 rounded-lg text-sm font-medium hover:bg-green-700 disabled:opacity-50">
+            className="w-full bg-accent text-white px-4 py-2.5 rounded-lg text-sm font-medium hover:bg-ink2 disabled:opacity-50">
             + 경기장 추가
           </button>
         </div>
 
-        {venueMsg && <p className={`text-sm ${venueMsg.startsWith('OK') ? 'text-green-600' : 'text-red-500'}`}>{venueMsg}</p>}
-        {venueTimeMsg && <p className={`text-xs whitespace-pre-wrap ${venueTimeMsg.startsWith('✅') ? 'text-green-600' : 'text-amber-600'}`}>{venueTimeMsg}</p>}
+        {venueMsg && <p className={`text-sm ${venueMsg.startsWith('OK') ? 'text-accent' : 'text-live'}`}>{venueMsg}</p>}
+        {venueTimeMsg && <p className={`text-xs whitespace-pre-wrap ${venueTimeMsg.startsWith('✅') ? 'text-accent' : 'text-wait'}`}>{venueTimeMsg}</p>}
 
         {venueLoading ? (
-          <p className="text-stone-400 text-sm text-center py-4">불러오는 중...</p>
+          <p className="text-faint text-sm text-center py-4">불러오는 중...</p>
         ) : venues.length === 0 ? (
-          <p className="text-stone-400 text-sm text-center py-4">등록된 경기장이 없습니다.</p>
+          <p className="text-faint text-sm text-center py-4">등록된 경기장이 없습니다.</p>
         ) : (
           <div className="space-y-3">
             {venues.map(v => {
@@ -577,33 +577,33 @@ export default function SettingsPage() {
                     <div className="flex-1">
                       <div className="flex items-center gap-2 mb-1 flex-wrap">
                         <span className="font-bold text-sm">{v.name}</span>
-                        <span className="text-xs bg-stone-100 text-stone-600 px-2 py-0.5 rounded">약칭: {shortName}</span>
-                        <span className="font-mono text-xs text-blue-600 bg-blue-50 px-2 py-0.5 rounded">{v.pin_plain}</span>
-                        {v.manager_name && <span className="text-xs text-stone-400">{v.manager_name}</span>}
+                        <span className="text-xs bg-soft2 text-sub px-2 py-0.5 rounded">약칭: {shortName}</span>
+                        <span className="font-mono text-xs text-ink bg-soft2 px-2 py-0.5 rounded">{v.pin_plain}</span>
+                        {v.manager_name && <span className="text-xs text-faint">{v.manager_name}</span>}
                         {/* ✅ 경기장별 시작시간 */}
                         <div className="flex items-center gap-1.5">
-                          <span className="text-xs text-stone-400">⏰</span>
+                          <span className="text-xs text-faint">⏰</span>
                           <input type="time"
                             defaultValue={venueStartTimes[v.id] || ''}
                             onBlur={e => saveVenueStartTime(v.id, e.target.value)}
-                            className="border border-stone-200 rounded px-2 py-0.5 text-xs bg-white w-24" />
-                          {venueStartTimeSaving === v.id && <span className="text-xs text-stone-400">저장중...</span>}
+                            className="border border-line rounded px-2 py-0.5 text-xs bg-white w-24" />
+                          {venueStartTimeSaving === v.id && <span className="text-xs text-faint">저장중...</span>}
                         </div>
                       </div>
                       <div className="flex flex-wrap gap-1">
                         {makeCourtNames(shortName, courtCount).map(c => (
-                          <span key={c} className="text-xs bg-green-100 text-green-700 px-2 py-0.5 rounded">{c}</span>
+                          <span key={c} className="text-xs bg-soft2 text-accent px-2 py-0.5 rounded">{c}</span>
                         ))}
                         {v.division_ids && v.division_ids.length > 0
                           ? v.division_ids.map(did => {
                               const div = divisions.find(d => d.id === did)
                               return (
-                                <span key={did} className="text-xs bg-blue-100 text-blue-700 px-2 py-0.5 rounded">
+                                <span key={did} className="text-xs bg-soft2 text-ink px-2 py-0.5 rounded">
                                   {div?.name || did}{div?.match_date ? ` (${new Date(div.match_date).toLocaleDateString('ko-KR', { month: 'numeric', day: 'numeric' })})` : ''}
                                 </span>
                               )
                             })
-                          : <span className="text-xs bg-stone-100 text-stone-500 px-2 py-0.5 rounded">전 부서</span>
+                          : <span className="text-xs bg-soft2 text-sub px-2 py-0.5 rounded">전 부서</span>
                         }
                       </div>
                     </div>
@@ -611,53 +611,53 @@ export default function SettingsPage() {
                       <button onClick={() => {
                         if (isEditing) { setEditVenueId(null) }
                         else { setEditVenueId(v.id); setEditCourtCount(courtCount); setEditCourtStart(parseCourtStart(v.courts)); setEditShortName(shortName); setEditDivisionIds(v.division_ids || []) }
-                      }} className="text-xs text-blue-600 hover:underline">
+                      }} className="text-xs text-ink hover:underline">
                         {isEditing ? '취소' : '수정'}
                       </button>
-                      <button onClick={() => deleteVenue(v)} className="text-xs text-stone-400 hover:text-red-500">삭제</button>
+                      <button onClick={() => deleteVenue(v)} className="text-xs text-faint hover:text-live">삭제</button>
                     </div>
                   </div>
 
                   {isEditing && (
-                    <div className="bg-blue-50 px-4 py-3 space-y-3 border-t">
-                      <p className="text-xs text-blue-700 font-medium">약칭 / 코트 수 변경</p>
+                    <div className="bg-soft2 px-4 py-3 space-y-3 border-t">
+                      <p className="text-xs text-ink font-medium">약칭 / 코트 수 변경</p>
                       <div className="flex gap-3 items-end flex-wrap">
                         <div>
-                          <label className="text-xs text-stone-500 block mb-1">약칭</label>
+                          <label className="text-xs text-sub block mb-1">약칭</label>
                           <input type="text" value={editShortName} onChange={e => setEditShortName(e.target.value)}
-                            className="w-24 border border-stone-300 rounded-lg px-2 py-1.5 text-sm bg-white" />
+                            className="w-24 border border-line rounded-lg px-2 py-1.5 text-sm bg-white" />
                         </div>
                         <div>
-                          <label className="text-xs text-stone-500 block mb-1">시작 번호</label>
+                          <label className="text-xs text-sub block mb-1">시작 번호</label>
                           <input type="number" min={1} max={99} value={editCourtStart}
                             onChange={e => setEditCourtStart(Math.max(1, Math.min(99, Number(e.target.value))))}
-                            className="w-20 border border-stone-300 rounded-lg px-2 py-1.5 text-sm text-center bg-white" />
+                            className="w-20 border border-line rounded-lg px-2 py-1.5 text-sm text-center bg-white" />
                         </div>
                         <div>
-                          <label className="text-xs text-stone-500 block mb-1">코트 수</label>
+                          <label className="text-xs text-sub block mb-1">코트 수</label>
                           <input type="number" min={1} max={30} value={editCourtCount}
                             onChange={e => setEditCourtCount(Math.max(1, Math.min(30, Number(e.target.value))))}
-                            className="w-20 border border-stone-300 rounded-lg px-2 py-1.5 text-sm text-center bg-white" />
+                            className="w-20 border border-line rounded-lg px-2 py-1.5 text-sm text-center bg-white" />
                         </div>
-                        {editShortName.trim() && <span className="text-xs text-blue-600 pb-1">→ {editShortName}-{editCourtStart} ~ {editShortName}-{editCourtStart + editCourtCount - 1}</span>}
+                        {editShortName.trim() && <span className="text-xs text-ink pb-1">→ {editShortName}-{editCourtStart} ~ {editShortName}-{editCourtStart + editCourtCount - 1}</span>}
                       </div>
                       {divisions.length > 0 && (
                         <div>
-                          <label className="text-xs text-stone-500 block mb-1">담당 부서</label>
+                          <label className="text-xs text-sub block mb-1">담당 부서</label>
                           <div className="flex flex-wrap gap-1.5">
                             {divisions.map(d => (
                               <button key={d.id} type="button"
                                 onClick={() => setEditDivisionIds(prev => prev.includes(d.id) ? prev.filter(x => x !== d.id) : [...prev, d.id])}
-                                className={`text-xs px-3 py-1 rounded-full border transition-all ${editDivisionIds.includes(d.id) ? 'bg-blue-600 text-white border-blue-600' : 'bg-white text-stone-600 border-stone-300 hover:border-blue-400'}`}>
+                                className={`text-xs px-3 py-1 rounded-full border transition-all ${editDivisionIds.includes(d.id) ? 'bg-ink text-white border-ink2' : 'bg-white text-sub border-line hover:border-ink2'}`}>
                                 {d.name}{d.match_date ? ` (${new Date(d.match_date).toLocaleDateString('ko-KR', { month: 'numeric', day: 'numeric' })})` : ''}
                               </button>
                             ))}
                           </div>
-                          {editDivisionIds.length === 0 && <p className="text-xs text-stone-400 mt-1">미선택 시 전 부서 미배정 표시</p>}
+                          {editDivisionIds.length === 0 && <p className="text-xs text-faint mt-1">미선택 시 전 부서 미배정 표시</p>}
                         </div>
                       )}
                       <button onClick={() => saveEditVenue(v.id)}
-                        className="bg-blue-600 text-white px-4 py-2 rounded-lg text-xs font-medium hover:bg-blue-700">
+                        className="bg-ink text-white px-4 py-2 rounded-lg text-xs font-medium hover:bg-ink2">
                         저장
                       </button>
                     </div>
@@ -676,7 +676,7 @@ export default function SettingsPage() {
             }).join('\n')
             navigator.clipboard.writeText(text)
             setVenueMsg('OK PIN 목록을 복사했습니다.')
-          }} className="text-xs text-blue-600 hover:underline">PIN + 코트 목록 복사</button>
+          }} className="text-xs text-ink hover:underline">PIN + 코트 목록 복사</button>
         )}
       </div>
     </div>

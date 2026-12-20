@@ -20,14 +20,14 @@ export function getTieStatusLabel(status: TieStatus): string {
 
 export function getTieStatusColor(status: TieStatus): string {
   const colors: Record<TieStatus, string> = {
-    pending: 'bg-gray-100 text-gray-700',
-    lineup_phase: 'bg-yellow-100 text-yellow-800',
-    lineup_ready: 'bg-blue-100 text-blue-800',
-    in_progress: 'bg-green-100 text-green-800',
-    completed: 'bg-purple-100 text-purple-800',
-    bye: 'bg-gray-200 text-gray-500',
+    pending: 'bg-soft2 text-body',
+    lineup_phase: 'bg-waitSoft text-wait',
+    lineup_ready: 'bg-soft2 text-ink',
+    in_progress: 'bg-soft2 text-accent',
+    completed: 'bg-soft2 text-ink',
+    bye: 'bg-soft2 text-sub',
   };
-  return colors[status] || 'bg-gray-100 text-gray-700';
+  return colors[status] || 'bg-soft2 text-body';
 }
 
 // ── 대회 포맷 한글 ──

@@ -144,63 +144,63 @@ function EditModal({ team, groups, eventId, divisionName, onClose, onSaved }: Ed
       <div className="bg-white rounded-2xl shadow-xl w-full max-w-md mx-4 p-6 space-y-4">
         {/* 헤더 */}
         <div className="flex items-center justify-between">
-          <h2 className="text-lg font-bold text-stone-800">✏️ 팀 수정</h2>
-          <button onClick={onClose} className="text-stone-400 hover:text-stone-600 text-2xl leading-none">×</button>
+          <h2 className="text-lg font-bold text-body">✏️ 팀 수정</h2>
+          <button onClick={onClose} className="text-faint hover:text-sub text-2xl leading-none">×</button>
         </div>
 
-        <div className="text-xs text-stone-400 font-mono">{team.team_num} · {divisionName}</div>
+        <div className="text-xs text-faint font-mono">{team.team_num} · {divisionName}</div>
 
         {msg && (
-          <div className={`text-sm px-3 py-2 rounded-lg ${msg.startsWith('✅') ? 'bg-green-50 text-green-700' : 'bg-red-50 text-red-600'}`}>
+          <div className={`text-sm px-3 py-2 rounded-lg ${msg.startsWith('✅') ? 'bg-soft2 text-accent' : 'bg-liveSoft text-live'}`}>
             {msg}
           </div>
         )}
 
         {/* 선수 1 */}
         <div className="space-y-1">
-          <label className="text-xs font-semibold text-stone-500 uppercase tracking-wide">선수 1</label>
+          <label className="text-xs font-semibold text-sub uppercase tracking-wide">선수 1</label>
           <div className="flex gap-2">
             <input
               type="text" value={p1Name} onChange={e => setP1Name(e.target.value)}
               placeholder="이름" autoFocus
-              className="flex-1 border border-stone-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#2d5016]/30"
+              className="flex-1 border border-line rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ink/30"
             />
             <input
               type="text" value={p1Club} onChange={e => setP1Club(e.target.value)}
               placeholder="소속클럽"
-              className="w-28 border border-stone-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#2d5016]/30"
+              className="w-28 border border-line rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ink/30"
             />
           </div>
         </div>
 
         {/* 선수 2 */}
         <div className="space-y-1">
-          <label className="text-xs font-semibold text-stone-500 uppercase tracking-wide">선수 2 <span className="normal-case font-normal text-stone-400">(단식은 비워두세요)</span></label>
+          <label className="text-xs font-semibold text-sub uppercase tracking-wide">선수 2 <span className="normal-case font-normal text-faint">(단식은 비워두세요)</span></label>
           <div className="flex gap-2">
             <input
               type="text" value={p2Name} onChange={e => setP2Name(e.target.value)}
               placeholder="이름"
-              className="flex-1 border border-stone-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#2d5016]/30"
+              className="flex-1 border border-line rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ink/30"
             />
             <input
               type="text" value={p2Club} onChange={e => setP2Club(e.target.value)}
               placeholder="소속클럽"
-              className="w-28 border border-stone-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#2d5016]/30"
+              className="w-28 border border-line rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ink/30"
             />
           </div>
         </div>
 
         {/* PIN 수정 ← 추가 */}
         <div className="space-y-1">
-          <label className="text-xs font-semibold text-stone-500 uppercase tracking-wide">PIN</label>
+          <label className="text-xs font-semibold text-sub uppercase tracking-wide">PIN</label>
           <input
             type="tel" value={pinPlain} maxLength={6}
             onChange={e => setPinPlain(e.target.value.replace(/\D/g, '').slice(0, 6))}
             placeholder="6자리 숫자"
-            className="w-full border border-stone-300 rounded-lg px-3 py-2 text-sm font-mono tracking-widest focus:outline-none focus:ring-2 focus:ring-[#2d5016]/30"
+            className="w-full border border-line rounded-lg px-3 py-2 text-sm font-mono tracking-widest focus:outline-none focus:ring-2 focus:ring-ink/30"
           />
           {pinChanged && pinPlain.length === 6 && (
-            <p className="text-xs text-orange-600 bg-orange-50 rounded-lg px-3 py-1.5">
+            <p className="text-xs text-wait bg-waitSoft rounded-lg px-3 py-1.5">
               ⚠️ PIN 변경: {team.pin_plain} → {pinPlain}
             </p>
           )}
@@ -209,11 +209,11 @@ function EditModal({ team, groups, eventId, divisionName, onClose, onSaved }: Ed
         {/* 조 배정 */}
         {groups.length > 0 && (
           <div className="space-y-1">
-            <label className="text-xs font-semibold text-stone-500 uppercase tracking-wide">조 배정</label>
+            <label className="text-xs font-semibold text-sub uppercase tracking-wide">조 배정</label>
             <select
               value={groupId}
               onChange={e => setGroupId(e.target.value)}
-              className="w-full border border-stone-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#2d5016]/30"
+              className="w-full border border-line rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ink/30"
             >
               <option value="">— 조 없음 —</option>
               {groups.map(g => (
@@ -221,7 +221,7 @@ function EditModal({ team, groups, eventId, divisionName, onClose, onSaved }: Ed
               ))}
             </select>
             {groupChanged && (
-              <p className="text-xs text-orange-600 bg-orange-50 rounded-lg px-3 py-2">
+              <p className="text-xs text-wait bg-waitSoft rounded-lg px-3 py-2">
                 ⚠️ {currentGroup ? `${currentGroup.label}조 → ` : '미배정 → '}{newGroup ? `${newGroup.label}조` : '미배정'}
                 {' '}— 점수 없는 조별 경기에서 자동 제거됩니다.
               </p>
@@ -230,8 +230,8 @@ function EditModal({ team, groups, eventId, divisionName, onClose, onSaved }: Ed
         )}
 
         {/* 팀명 미리보기 */}
-        <div className="bg-stone-50 rounded-lg px-3 py-2 text-sm text-stone-600">
-          <span className="text-stone-400 text-xs mr-1">팀명 미리보기:</span>
+        <div className="bg-soft rounded-lg px-3 py-2 text-sm text-sub">
+          <span className="text-faint text-xs mr-1">팀명 미리보기:</span>
           <span className="font-medium">{buildTeamName(p1Name, p1Club, p2Name, p2Club) || '—'}</span>
         </div>
 
@@ -239,11 +239,11 @@ function EditModal({ team, groups, eventId, divisionName, onClose, onSaved }: Ed
         <div className="flex gap-2 pt-1">
           <button
             onClick={onClose}
-            className="flex-1 border border-stone-300 rounded-lg py-2.5 text-sm text-stone-600 hover:bg-stone-50 transition-colors"
+            className="flex-1 border border-line rounded-lg py-2.5 text-sm text-sub hover:bg-soft transition-colors"
           >취소</button>
           <button
             onClick={handleSave} disabled={saving}
-            className="flex-1 bg-[#2d5016] text-white rounded-lg py-2.5 text-sm font-semibold hover:bg-[#3a6b1e] disabled:opacity-50 transition-colors"
+            className="flex-1 bg-ink text-white rounded-lg py-2.5 text-sm font-semibold hover:bg-ink2 disabled:opacity-50 transition-colors"
           >{saving ? '저장 중...' : '저장'}</button>
         </div>
       </div>
@@ -482,7 +482,7 @@ export default function TeamsPage() {
     }
   }
 
-  if (!eventId) return <p className="text-stone-400">대시보드 홈에서 대회를 선택해주세요.</p>
+  if (!eventId) return <p className="text-faint">대시보드 홈에서 대회를 선택해주세요.</p>
 
   return (
     <div>
@@ -508,11 +508,11 @@ export default function TeamsPage() {
           return (
             <button key={d.id} onClick={() => setSelected(d.id)}
               className={`flex items-center gap-1.5 px-4 py-2 rounded-full text-sm font-medium border transition-all ${
-                isActive ? 'bg-[#2d5016] text-white border-[#2d5016]' : 'bg-white text-stone-600 border-stone-300 hover:border-[#2d5016]/50'
+                isActive ? 'bg-ink text-white border-ink' : 'bg-white text-sub border-line hover:border-ink/50'
               }`}>
               {d.name}
               {date && (
-                <span className={`text-[10px] px-1.5 py-0.5 rounded-full ${isActive ? 'bg-white/20 text-white' : 'bg-blue-100 text-blue-700'}`}>
+                <span className={`text-[10px] px-1.5 py-0.5 rounded-full ${isActive ? 'bg-white/20 text-white' : 'bg-soft2 text-ink'}`}>
                   {new Date(date).toLocaleDateString('ko-KR', { month: 'numeric', day: 'numeric' })}
                 </span>
               )}
@@ -523,7 +523,7 @@ export default function TeamsPage() {
 
       {/* 선택된 부서 날짜 표시 */}
       {selected && divDates[selected] && (
-        <div className="mb-4 flex items-center gap-2 text-sm text-blue-700 bg-blue-50 border border-blue-200 rounded-xl px-4 py-2.5">
+        <div className="mb-4 flex items-center gap-2 text-sm text-ink bg-soft2 border border-line rounded-xl px-4 py-2.5">
           <span>📅</span>
           <span className="font-medium">{selectedDiv?.name}</span>
           <span>경기일:</span>
@@ -534,7 +534,7 @@ export default function TeamsPage() {
       )}
 
       {msg && (
-        <div className={`mb-4 p-3 rounded-xl text-sm ${msg.startsWith('✅') || msg.startsWith('📋') ? 'bg-tennis-50 text-tennis-700' : 'bg-red-50 text-red-600'}`}>
+        <div className={`mb-4 p-3 rounded-xl text-sm ${msg.startsWith('✅') || msg.startsWith('📋') ? 'bg-soft2 text-accent' : 'bg-liveSoft text-live'}`}>
           {msg}
         </div>
       )}
@@ -545,69 +545,69 @@ export default function TeamsPage() {
         <div className="flex gap-2 mb-3">
           <input type="text" placeholder="선수1 이름" value={p1Name}
             onChange={e => setP1Name(e.target.value)}
-            className="flex-1 border border-stone-300 rounded-lg px-3 py-2 text-sm" />
+            className="flex-1 border border-line rounded-lg px-3 py-2 text-sm" />
           <input type="text" placeholder="선수2 이름 (단식은 비움)" value={p2Name}
             onChange={e => setP2Name(e.target.value)}
             onKeyDown={e => e.key === 'Enter' && addTeam()}
-            className="flex-1 border border-stone-300 rounded-lg px-3 py-2 text-sm" />
+            className="flex-1 border border-line rounded-lg px-3 py-2 text-sm" />
           <button onClick={addTeam} disabled={addLoading || !p1Name.trim()}
-            className="bg-tennis-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-tennis-700 disabled:opacity-50 whitespace-nowrap">
+            className="bg-accent text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-ink2 disabled:opacity-50 whitespace-nowrap">
             + 추가
           </button>
         </div>
         <div className="flex gap-2 items-center">
-          <label className="text-xs text-stone-500">CSV 일괄등록:</label>
+          <label className="text-xs text-sub">CSV 일괄등록:</label>
           <input ref={fileRef} type="file" accept=".csv,.txt" onChange={handleCSV}
-            className="text-xs text-stone-500 file:mr-2 file:py-1 file:px-3 file:rounded-lg file:border-0 file:text-xs file:bg-stone-100 file:text-stone-700" />
+            className="text-xs text-sub file:mr-2 file:py-1 file:px-3 file:rounded-lg file:border-0 file:text-xs file:bg-soft2 file:text-body" />
         </div>
-        <p className="text-xs text-stone-400 mt-1">CSV 형식: 부서,선수1,선수2 또는 선수1,선수2 (현재 부서에 추가) · 단식은 선수2를 비우거나 선수1만 한 줄에</p>
+        <p className="text-xs text-faint mt-1">CSV 형식: 부서,선수1,선수2 또는 선수1,선수2 (현재 부서에 추가) · 단식은 선수2를 비우거나 선수1만 한 줄에</p>
       </div>
 
       {/* 팀 목록 */}
       {loading ? (
-        <p className="text-stone-400 py-6 text-center">불러오는 중...</p>
+        <p className="text-faint py-6 text-center">불러오는 중...</p>
       ) : teams.length === 0 ? (
-        <p className="text-stone-400 py-6 text-center">등록된 팀이 없습니다.</p>
+        <p className="text-faint py-6 text-center">등록된 팀이 없습니다.</p>
       ) : (
         <>
           <div className="flex justify-between items-center mb-2 gap-2">
             {/* 검색 */}
             <div className="relative flex-1 max-w-xs">
-              <span className="absolute left-3 top-1/2 -translate-y-1/2 text-stone-400 text-sm">🔍</span>
+              <span className="absolute left-3 top-1/2 -translate-y-1/2 text-faint text-sm">🔍</span>
               <input
                 type="text"
                 placeholder="선수 이름 검색..."
                 value={searchQuery}
                 onChange={e => setSearchQuery(e.target.value)}
-                className="w-full border border-stone-300 rounded-lg pl-8 pr-8 py-1.5 text-sm focus:outline-none focus:border-tennis-500"
+                className="w-full border border-line rounded-lg pl-8 pr-8 py-1.5 text-sm focus:outline-none focus:border-accent"
               />
               {searchQuery && (
                 <button
                   onClick={() => setSearchQuery('')}
-                  className="absolute right-2 top-1/2 -translate-y-1/2 text-stone-300 hover:text-stone-500 text-lg leading-none"
+                  className="absolute right-2 top-1/2 -translate-y-1/2 text-faint hover:text-sub text-lg leading-none"
                 >×</button>
               )}
             </div>
             <div className="flex items-center gap-3 flex-shrink-0">
-              <span className="text-sm text-stone-500">
+              <span className="text-sm text-sub">
                 {searchQuery.trim() ? `${filteredTeams.length} / ${teams.length}팀` : `총 ${teams.length}팀`}
               </span>
-              <button onClick={copyPinList} className="text-xs text-tennis-600 hover:underline">📋 PIN 목록 복사</button>
+              <button onClick={copyPinList} className="text-xs text-accent hover:underline">📋 PIN 목록 복사</button>
             </div>
           </div>
 
           {filteredTeams.length === 0 ? (
-            <div className="bg-white rounded-xl border py-10 text-center text-stone-400">
+            <div className="bg-white rounded-xl border py-10 text-center text-faint">
               <p className="text-2xl mb-2">🔍</p>
               <p className="text-sm">"{searchQuery}"에 해당하는 선수가 없습니다.</p>
-              <button onClick={() => setSearchQuery('')} className="mt-2 text-xs text-tennis-600 hover:underline">
+              <button onClick={() => setSearchQuery('')} className="mt-2 text-xs text-accent hover:underline">
                 검색 초기화
               </button>
             </div>
           ) : (
             <div className="bg-white rounded-xl border overflow-hidden">
               <table className="w-full text-sm">
-                <thead className="bg-stone-50 text-stone-500">
+                <thead className="bg-soft text-sub">
                   <tr>
                     <th className="text-left px-4 py-2 w-20">#</th>
                     <th className="text-left px-4 py-2">선수1</th>
@@ -617,12 +617,12 @@ export default function TeamsPage() {
                     <th className="text-right px-4 py-2 w-24">작업</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-stone-100">
+                <tbody className="divide-y divide-line">
                   {filteredTeams.map(t => {
                     const groupLabel = groups.find(g => g.id === t.group_id)?.label
                     return (
-                      <tr key={t.id} className="hover:bg-stone-50">
-                        <td className="px-4 py-2 text-stone-400 text-xs">{t.team_num}</td>
+                      <tr key={t.id} className="hover:bg-soft">
+                        <td className="px-4 py-2 text-faint text-xs">{t.team_num}</td>
                         <td className="px-4 py-2">
                           {editId === t.id ? (
                             <input type="text" value={editP1} onChange={e => setEditP1(e.target.value)}
@@ -633,9 +633,9 @@ export default function TeamsPage() {
                                 {searchQuery.trim()
                                   ? highlightMatch(t.player1_name, searchQuery)
                                   : t.player1_name}
-                                {t.p1_grade && <span className="text-xs text-blue-500 ml-1">{t.p1_grade}</span>}
+                                {t.p1_grade && <span className="text-xs text-ink ml-1">{t.p1_grade}</span>}
                               </span>
-                              {t.p1_club && <div className="text-xs text-stone-400">{t.p1_club}</div>}
+                              {t.p1_club && <div className="text-xs text-faint">{t.p1_club}</div>}
                             </div>
                           )}
                         </td>
@@ -645,38 +645,38 @@ export default function TeamsPage() {
                               <input type="text" value={editP2} onChange={e => setEditP2(e.target.value)}
                                 onKeyDown={e => e.key === 'Enter' && saveEdit(t.id)}
                                 className="border rounded px-2 py-1 text-sm flex-1" />
-                              <button onClick={() => saveEdit(t.id)} className="text-tennis-600 text-xs">저장</button>
-                              <button onClick={() => setEditId(null)} className="text-stone-400 text-xs">취소</button>
+                              <button onClick={() => saveEdit(t.id)} className="text-accent text-xs">저장</button>
+                              <button onClick={() => setEditId(null)} className="text-faint text-xs">취소</button>
                             </div>
                           ) : (
                             <div>
                               <span className="font-medium">
                                 {!t.player2_name
-                                  ? <span className="text-xs font-normal text-stone-400">단식</span>
+                                  ? <span className="text-xs font-normal text-faint">단식</span>
                                   : searchQuery.trim()
                                   ? highlightMatch(t.player2_name, searchQuery)
                                   : t.player2_name}
-                                {t.p2_grade && <span className="text-xs text-blue-500 ml-1">{t.p2_grade}</span>}
+                                {t.p2_grade && <span className="text-xs text-ink ml-1">{t.p2_grade}</span>}
                               </span>
-                              {t.p2_club && <div className="text-xs text-stone-400">{t.p2_club}</div>}
+                              {t.p2_club && <div className="text-xs text-faint">{t.p2_club}</div>}
                             </div>
                           )}
                         </td>
                         <td className="px-4 py-2">
                           {groupLabel
-                            ? <span className="inline-block bg-[#2d5016]/10 text-[#2d5016] text-xs font-bold px-2 py-0.5 rounded-full">{groupLabel}</span>
-                            : <span className="text-stone-300 text-xs">-</span>
+                            ? <span className="inline-block bg-ink/10 text-ink text-xs font-bold px-2 py-0.5 rounded-full">{groupLabel}</span>
+                            : <span className="text-faint text-xs">-</span>
                           }
                         </td>
-                        <td className="px-4 py-2 font-mono text-xs text-stone-500">{t.pin_plain}</td>
+                        <td className="px-4 py-2 font-mono text-xs text-sub">{t.pin_plain}</td>
                         <td className="px-4 py-2 text-right">
                           <button
                             onClick={() => { setEditModalTeam(t); setEditId(null) }}
-                            className="text-xs text-stone-400 hover:text-[#2d5016] mr-2 transition-colors"
+                            className="text-xs text-faint hover:text-ink mr-2 transition-colors"
                             title="상세 편집 (이름·클럽·PIN·조)"
                           >✏️</button>
                           <button onClick={() => deleteTeam(t.id, t.team_name)}
-                            className="text-xs text-stone-400 hover:text-red-500">🗑️</button>
+                            className="text-xs text-faint hover:text-live">🗑️</button>
                         </td>
                       </tr>
                     )
@@ -699,7 +699,7 @@ function highlightMatch(text: string, query: string): React.ReactNode {
   return (
     <>
       {text.slice(0, idx)}
-      <mark className="bg-yellow-200 text-stone-800 rounded-sm px-0.5">{text.slice(idx, idx + query.trim().length)}</mark>
+      <mark className="bg-waitSoft text-body rounded-sm px-0.5">{text.slice(idx, idx + query.trim().length)}</mark>
       {text.slice(idx + query.trim().length)}
     </>
   )

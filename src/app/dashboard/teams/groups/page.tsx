@@ -139,7 +139,7 @@ export default function GroupsPage() {
     }
   }
 
-  if (loading) return <div className="p-8 text-center text-gray-500">불러오는 중...</div>;
+  if (loading) return <div className="p-8 text-center text-sub">불러오는 중...</div>;
 
   const hasTies = filteredTies.length > 0;
   const hasGroups = filteredGroups.length > 0;
@@ -150,7 +150,7 @@ export default function GroupsPage() {
     <div className="max-w-5xl mx-auto p-6 space-y-6">
       <div className="flex items-center justify-between">
         <h1 className="text-2xl font-bold">🏅 조편성 · 순위</h1>
-        <span className="text-sm text-gray-500">
+        <span className="text-sm text-sub">
           {filteredClubs.length}팀 · {getFormatLabel(fmt)}
         </span>
       </div>
@@ -163,14 +163,14 @@ export default function GroupsPage() {
           {divisions.map(d => (
             <button key={d.id} onClick={() => setSelectedDiv(d.id)}
               className={`px-4 py-1.5 rounded-full text-sm font-medium whitespace-nowrap transition-all ${
-                selectedDiv === d.id ? 'bg-blue-600 text-white' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
+                selectedDiv === d.id ? 'bg-ink text-white' : 'bg-soft2 text-sub hover:bg-soft2'
               }`}>{d.name}{(d as any).team_match_type ? ` (${(d as any).team_match_type === '5_doubles' ? 5 : 3}복식)` : ''}</button>
           ))}
         </div>
       )}
 
       {filteredClubs.length < 2 && (
-        <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-4 text-yellow-800">
+        <div className="bg-waitSoft border border-wait/30 rounded-lg p-4 text-wait">
           최소 2팀 이상 등록해야 조편성이 가능합니다.
         </div>
       )}
@@ -180,14 +180,14 @@ export default function GroupsPage() {
           {fmt === 'full_league' && (
             <div className="bg-white rounded-lg border p-6 space-y-4">
               <h2 className="font-semibold">풀리그 생성</h2>
-              <p className="text-sm text-gray-500">
+              <p className="text-sm text-sub">
                 {filteredClubs.length}팀 전체 리그 → {getFullLeagueTieCount(filteredClubs.length)}경기
               </p>
               <button onClick={handleFullLeague} disabled={generating}
-                className="bg-blue-600 text-white px-6 py-3 rounded-lg hover:bg-blue-700 disabled:opacity-50">
+                className="bg-ink text-white px-6 py-3 rounded-lg hover:bg-ink2 disabled:opacity-50">
                 {generating ? '생성 중...' : hasTies ? '풀리그 재생성' : '풀리그 생성'}
               </button>
-              {hasTies && <p className="text-xs text-red-500">재생성하면 기존 경기가 모두 초기화됩니다.</p>}
+              {hasTies && <p className="text-xs text-live">재생성하면 기존 경기가 모두 초기화됩니다.</p>}
             </div>
           )}
 
@@ -207,7 +207,7 @@ export default function GroupsPage() {
               </h2>
               <div className="flex gap-4 items-end">
                 <div>
-                  <label className="block text-sm text-gray-600 mb-1">조당 팀 수</label>
+                  <label className="block text-sm text-sub mb-1">조당 팀 수</label>
                   <select value={groupSize} onChange={e => setGroupSize(Number(e.target.value))}
                     className="border rounded px-3 py-2">
                     {[2, 3, 4, 5, 6].map(n => <option key={n} value={n}>{n}팀</option>)}
@@ -216,25 +216,25 @@ export default function GroupsPage() {
               </div>
 
               {distribution.length > 0 && (
-                <div className="bg-blue-50 rounded-lg p-4 space-y-2">
-                  <span className="text-sm font-semibold text-blue-800">
+                <div className="bg-soft2 rounded-lg p-4 space-y-2">
+                  <span className="text-sm font-semibold text-ink">
                     자동 편성 결과: {groupCount}개 조
                   </span>
                   <div className="flex flex-wrap gap-2">
                     {distribution.map((size, i) => (
                       <span key={i} className={`px-3 py-1 rounded text-sm ${
-                        size === 1 ? 'bg-red-100 text-red-800 font-bold' :
-                        size < groupSize ? 'bg-yellow-100 text-yellow-800' : 'bg-blue-100 text-blue-800'
+                        size === 1 ? 'bg-liveSoft text-live font-bold' :
+                        size < groupSize ? 'bg-waitSoft text-wait' : 'bg-soft2 text-ink'
                       }`}>
                         {String.fromCharCode(65 + i)}조: {size}팀
                       </span>
                     ))}
                   </div>
-                  <p className="text-xs text-blue-600">
+                  <p className="text-xs text-ink">
                     총 {distribution.reduce((a, b) => a + b, 0)}팀 배정 (등록: {filteredClubs.length}팀)
                   </p>
                   {distribution.includes(1) && (
-                    <p className="text-xs text-red-600 font-medium bg-red-50 border border-red-200 rounded p-2">
+                    <p className="text-xs text-live font-medium bg-liveSoft border border-live/30 rounded p-2">
                       ⚠️ 1팀 조가 발생합니다. 조당 팀 수를 조정해주세요.
                       (현재 팀 수 {filteredClubs.length}팀 ÷ 조당 {groupSize}팀)
                     </p>
@@ -244,10 +244,10 @@ export default function GroupsPage() {
 
               <button onClick={handleCreateGroups}
                 disabled={generating || distribution.length === 0 || distribution.includes(1)}
-                className="bg-blue-600 text-white px-6 py-3 rounded-lg hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed">
+                className="bg-ink text-white px-6 py-3 rounded-lg hover:bg-ink2 disabled:opacity-50 disabled:cursor-not-allowed">
                 {generating ? '생성 중...' : hasGroups ? '조편성 재생성' : '조편성 생성'}
               </button>
-              {hasGroups && <p className="text-xs text-red-500">재생성하면 기존 조가 모두 초기화됩니다.</p>}
+              {hasGroups && <p className="text-xs text-live">재생성하면 기존 조가 모두 초기화됩니다.</p>}
             </div>
           )}
 
@@ -263,22 +263,22 @@ export default function GroupsPage() {
                 {filteredTies.map(tie => (
                   <div key={tie.id} className="flex items-center justify-between py-2">
                     <div className="flex items-center gap-2">
-                      <span className="text-xs text-gray-400">#{tie.tie_order}</span>
+                      <span className="text-xs text-faint">#{tie.tie_order}</span>
                       <span className="font-medium text-sm">{tiePh[tie.id]?.a || tie.club_a?.name || 'TBD'}</span>
-                      <span className="text-gray-400 text-xs">vs</span>
+                      <span className="text-faint text-xs">vs</span>
                       <span className="font-medium text-sm">{tiePh[tie.id]?.b || tie.club_b?.name || 'TBD'}</span>
                       {(tie as any).court_number && (
-                        <span className="text-xs bg-green-100 text-green-700 px-2 py-0.5 rounded ml-2">
+                        <span className="text-xs bg-soft2 text-accent px-2 py-0.5 rounded ml-2">
                           코트 {(tie as any).court_number}
                         </span>
                       )}
                     </div>
                     <div className="flex items-center gap-2">
                       {tie.is_bye && (
-                        <span className="text-xs bg-gray-200 text-gray-500 px-2 py-0.5 rounded">BYE</span>
+                        <span className="text-xs bg-soft2 text-sub px-2 py-0.5 rounded">BYE</span>
                       )}
                       {tie.status === 'completed' && (
-                        <span className="text-xs text-green-600">
+                        <span className="text-xs text-accent">
                           {tie.club_a_rubbers_won}-{tie.club_b_rubbers_won}
                         </span>
                       )}

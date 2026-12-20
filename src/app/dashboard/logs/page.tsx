@@ -106,14 +106,14 @@ export default function LogsPage() {
     return map[tab] || tab
   }
 
-  if (!eventId) return <p className="text-stone-400">대시보드에서 이벤트를 선택하세요.</p>
+  if (!eventId) return <p className="text-faint">대시보드에서 이벤트를 선택하세요.</p>
 
   return (
     <div className="max-w-5xl mx-auto p-6 space-y-6">
       <div className="flex items-center justify-between">
         <h1 className="text-2xl font-bold">👥 접속 로그</h1>
         <button onClick={loadLogs} disabled={loading}
-          className="text-sm text-gray-500 hover:text-gray-700 bg-gray-100 px-3 py-1.5 rounded-lg disabled:opacity-50">
+          className="text-sm text-sub hover:text-body bg-soft2 px-3 py-1.5 rounded-lg disabled:opacity-50">
           {loading ? '불러오는 중...' : '🔄 새로고침'}
         </button>
       </div>
@@ -122,22 +122,22 @@ export default function LogsPage() {
       {stats && (
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
           <div className="bg-white rounded-xl border p-4 text-center">
-            <div className="text-3xl font-black text-blue-600">{stats.total}</div>
-            <div className="text-xs text-gray-500 mt-1">총 접속</div>
+            <div className="text-3xl font-black text-ink">{stats.total}</div>
+            <div className="text-xs text-sub mt-1">총 접속</div>
           </div>
           <div className="bg-white rounded-xl border p-4 text-center">
-            <div className="text-3xl font-black text-green-600">{stats.mobile}</div>
-            <div className="text-xs text-gray-500 mt-1">📱 모바일</div>
+            <div className="text-3xl font-black text-accent">{stats.mobile}</div>
+            <div className="text-xs text-sub mt-1">📱 모바일</div>
           </div>
           <div className="bg-white rounded-xl border p-4 text-center">
-            <div className="text-3xl font-black text-purple-600">{stats.desktop}</div>
-            <div className="text-xs text-gray-500 mt-1">💻 데스크탑</div>
+            <div className="text-3xl font-black text-ink">{stats.desktop}</div>
+            <div className="text-xs text-sub mt-1">💻 데스크탑</div>
           </div>
           <div className="bg-white rounded-xl border p-4 text-center">
-            <div className="text-3xl font-black text-orange-600">
+            <div className="text-3xl font-black text-wait">
               {(stats.mobile / (stats.total || 1) * 100).toFixed(0)}%
             </div>
-            <div className="text-xs text-gray-500 mt-1">모바일 비율</div>
+            <div className="text-xs text-sub mt-1">모바일 비율</div>
           </div>
         </div>
       )}
@@ -154,10 +154,10 @@ export default function LogsPage() {
                   <div key={page} className="flex items-center gap-2">
                     <span className="text-sm flex-1">{getPageLabel(page)}</span>
                     <div className="flex items-center gap-2">
-                      <div className="bg-blue-100 rounded-full h-2 flex-1 min-w-[80px]" style={{ position: 'relative' }}>
-                        <div className="bg-blue-500 rounded-full h-2" style={{ width: `${count / stats.total * 100}%` }} />
+                      <div className="bg-soft2 rounded-full h-2 flex-1 min-w-[80px]" style={{ position: 'relative' }}>
+                        <div className="bg-ink rounded-full h-2" style={{ width: `${count / stats.total * 100}%` }} />
                       </div>
-                      <span className="text-xs font-bold text-gray-500 w-8 text-right">{count}</span>
+                      <span className="text-xs font-bold text-sub w-8 text-right">{count}</span>
                     </div>
                   </div>
                 ))}
@@ -173,11 +173,11 @@ export default function LogsPage() {
                 .map(([tab, count]) => (
                   <div key={tab} className="flex items-center gap-2">
                     <span className="text-sm flex-1">{getTabLabel(tab)}</span>
-                    <span className="text-xs font-bold text-gray-500">{count}회</span>
+                    <span className="text-xs font-bold text-sub">{count}회</span>
                   </div>
                 ))}
               {Object.keys(stats.byTab).length === 0 && (
-                <p className="text-xs text-gray-400">탭 데이터 없음</p>
+                <p className="text-xs text-faint">탭 데이터 없음</p>
               )}
             </div>
           </div>
@@ -198,32 +198,32 @@ export default function LogsPage() {
         </div>
 
         {loading ? (
-          <p className="text-center py-10 text-gray-400">불러오는 중...</p>
+          <p className="text-center py-10 text-faint">불러오는 중...</p>
         ) : filteredLogs.length === 0 ? (
-          <p className="text-center py-10 text-gray-400">접속 로그가 없습니다.</p>
+          <p className="text-center py-10 text-faint">접속 로그가 없습니다.</p>
         ) : (
           <div className="divide-y max-h-[60vh] overflow-y-auto">
             {filteredLogs.slice(0, limit).map(log => (
-              <div key={log.id} className="flex items-center gap-3 px-4 py-2.5 hover:bg-gray-50">
+              <div key={log.id} className="flex items-center gap-3 px-4 py-2.5 hover:bg-soft">
                 <span className="text-lg">{getDeviceIcon(log.device)}</span>
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2">
                     <span className="text-sm font-medium">{getPageLabel(log.page)}</span>
                     {log.tab && (
-                      <span className="text-xs bg-gray-100 text-gray-600 px-2 py-0.5 rounded">
+                      <span className="text-xs bg-soft2 text-sub px-2 py-0.5 rounded">
                         {getTabLabel(log.tab)}
                       </span>
                     )}
                   </div>
-                  <div className="text-xs text-gray-400">{log.device || '알수없음'}</div>
+                  <div className="text-xs text-faint">{log.device || '알수없음'}</div>
                 </div>
-                <span className="text-xs text-gray-400 flex-shrink-0">{formatTime(log.accessed_at)}</span>
+                <span className="text-xs text-faint flex-shrink-0">{formatTime(log.accessed_at)}</span>
               </div>
             ))}
             {filteredLogs.length > limit && (
               <div className="text-center py-3">
                 <button onClick={() => setLimit(l => l + 50)}
-                  className="text-xs text-blue-500 hover:underline">
+                  className="text-xs text-ink hover:underline">
                   더 보기 ({filteredLogs.length - limit}개 더)
                 </button>
               </div>

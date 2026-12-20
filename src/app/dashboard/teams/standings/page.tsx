@@ -11,5 +11,5 @@ export default function StandingsRedirect() {
   useEffect(() => {
     router.replace(`/dashboard/teams/groups${eventId ? `?event_id=${eventId}` : ''}#standings`);
   }, [router, eventId]);
-  return <div className="p-8 text-center text-gray-400">순위는 조편성 화면으로 옮겨졌습니다. 이동 중…</div>;
+  return <div className="p-8 text-center text-faint">순위는 조편성 화면으로 옮겨졌습니다. 이동 중…</div>;
 }

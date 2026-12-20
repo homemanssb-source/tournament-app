@@ -169,17 +169,17 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   }
 
   if (isLoginPage) return <>{children}</>
-  if (checking) return <div className="min-h-screen flex items-center justify-center text-stone-400">인증 확인 중...</div>
+  if (checking) return <div className="min-h-screen flex items-center justify-center text-faint">인증 확인 중...</div>
   // ✅ 운영자인데 배정된 대회가 없으면 안내 (관리자에게 배정 요청)
   if (role !== 'admin' && allowedIds && allowedIds.length === 0) return (
-    <div className="min-h-screen flex items-center justify-center bg-stone-50 p-4">
-      <div className="bg-white rounded-2xl border border-stone-200 p-6 w-full max-w-md text-center">
+    <div className="min-h-screen flex items-center justify-center bg-soft p-4">
+      <div className="bg-white rounded-2xl border border-line p-6 w-full max-w-md text-center">
         <div className="text-3xl mb-2">📭</div>
         <p className="font-bold">배정된 대회가 없습니다</p>
-        <p className="text-xs text-stone-400 mt-1">
+        <p className="text-xs text-faint mt-1">
           {role ? '메인 관리자에게 담당 대회 배정을 요청하세요.' : '이 계정은 운영자로 등록되어 있지 않습니다. 메인 관리자에게 문의하세요.'}
         </p>
-        <button onClick={handleLogout} className="mt-4 text-xs text-stone-400 hover:text-red-500">🚪 로그아웃</button>
+        <button onClick={handleLogout} className="mt-4 text-xs text-faint hover:text-live">🚪 로그아웃</button>
       </div>
     </div>
   )
@@ -201,7 +201,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
     return (
       <Link key={href} href={fullHref} onClick={() => setMenuOpen(false)}
         className={`flex items-center gap-2 ${indent ? 'pl-8' : 'px-3'} pr-3 py-2 rounded-lg text-sm transition-all ${
-          isActive ? 'bg-tennis-50 text-tennis-700 font-bold' : 'text-stone-600 hover:bg-stone-50'
+          isActive ? 'bg-soft2 text-accent font-bold' : 'text-sub hover:bg-soft'
         }`}>
         <span className="text-sm">{emoji}</span> {label}
       </Link>
@@ -211,40 +211,40 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   const currentEventName = events.find(e => e.id === eventId)?.name || ''
 
   return (
-    <div className="min-h-screen flex flex-col md:flex-row">
+    <div className="min-h-screen flex flex-col md:flex-row bg-page text-body">
       {/* Mobile Header */}
       <div className="md:hidden bg-white border-b px-4 py-3 flex items-center justify-between sticky top-0 z-20">
         <button onClick={() => setMenuOpen(!menuOpen)} className="text-xl">☰</button>
         <div className="min-w-0 text-center">
           <div className="font-bold text-sm">⚙️ 운영 대시보드</div>
           {currentEventName && (
-            <div className="text-[11px] text-tennis-700 font-semibold truncate max-w-[60vw]">📌 {currentEventName}</div>
+            <div className="text-[11px] text-accent font-semibold truncate max-w-[60vw]">📌 {currentEventName}</div>
           )}
         </div>
-        <button onClick={handleLogout} className="text-xs text-stone-400">로그아웃</button>
+        <button onClick={handleLogout} className="text-xs text-faint">로그아웃</button>
       </div>
 
       {/* Sidebar */}
-      <aside className={`${menuOpen ? 'block' : 'hidden'} md:block w-full md:w-56 bg-white border-r border-stone-200 md:min-h-screen flex-shrink-0`}>
+      <aside className={`${menuOpen ? 'block' : 'hidden'} md:block w-full md:w-56 bg-white border-r border-line md:min-h-screen flex-shrink-0`}>
         <div className="hidden md:block p-4 border-b">
-          <Link href="/" className="text-xs text-stone-400 hover:text-stone-600">← 홈으로</Link>
+          <Link href="/" className="text-xs text-faint hover:text-sub">← 홈으로</Link>
           <h2 className="font-bold mt-1">⚙️ 운영 대시보드</h2>
-          <p className="text-xs text-stone-400 mt-0.5 truncate">{user?.email}</p>
+          <p className="text-xs text-faint mt-0.5 truncate">{user?.email}</p>
           {currentEventName && (
-            <div className="mt-2 rounded-lg bg-tennis-50 border border-tennis-200 px-2.5 py-1.5">
-              <div className="text-[10px] text-tennis-600">현재 운영 중</div>
-              <div className="text-xs font-bold text-tennis-800 truncate">📌 {currentEventName}</div>
+            <div className="mt-2 rounded-lg bg-soft2 border border-accent/30 px-2.5 py-1.5">
+              <div className="text-[10px] text-accent">현재 운영 중</div>
+              <div className="text-xs font-bold text-accent truncate">📌 {currentEventName}</div>
             </div>
           )}
         </div>
 
         {/* 대회 선택 드롭다운 */}
-        <div className="p-3 border-b bg-stone-50">
-          <label className="text-xs text-stone-400 block mb-1">📅 대회 선택</label>
+        <div className="p-3 border-b bg-soft">
+          <label className="text-xs text-faint block mb-1">📅 대회 선택</label>
           <select
             value={eventId}
             onChange={e => handleEventChange(e.target.value)}
-            className="w-full text-xs border border-stone-200 rounded-lg px-2 py-1.5 bg-white text-stone-700 focus:outline-none focus:border-tennis-400"
+            className="w-full text-xs border border-line rounded-lg px-2 py-1.5 bg-white text-body focus:outline-none focus:border-accent"
           >
             {events.length === 0 && <option value="">대회 없음</option>}
             {events.map(ev => (
@@ -260,10 +260,10 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
           {showIndiv && !isOperator && <>
           <button onClick={() => setOpenIndiv(!openIndiv)}
             className={`w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-sm transition-all ${
-              openIndiv ? 'bg-stone-100 text-stone-800 font-bold' : 'text-stone-600 hover:bg-stone-50'
+              openIndiv ? 'bg-soft2 text-body font-bold' : 'text-sub hover:bg-soft'
             }`}>
             <span>🎾 개인전</span>
-            <span className="text-xs text-stone-400">{openIndiv ? '▲' : '▼'}</span>
+            <span className="text-xs text-faint">{openIndiv ? '▲' : '▼'}</span>
           </button>
           {openIndiv && (
             <div className="space-y-0.5">
@@ -278,10 +278,10 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
           {showTeam && <>
           <button onClick={() => setOpenTeam(!openTeam)}
             className={`w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-sm transition-all ${
-              openTeam ? 'bg-stone-100 text-stone-800 font-bold' : 'text-stone-600 hover:bg-stone-50'
+              openTeam ? 'bg-soft2 text-body font-bold' : 'text-sub hover:bg-soft'
             }`}>
             <span>📋 단체전</span>
-            <span className="text-xs text-stone-400">{openTeam ? '▲' : '▼'}</span>
+            <span className="text-xs text-faint">{openTeam ? '▲' : '▼'}</span>
           </button>
           {openTeam && (
             <div className="space-y-0.5">
@@ -305,7 +305,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
           <hr className="my-2" />
 
           <button onClick={handleLogout}
-            className="hidden md:flex w-full items-center gap-2 px-3 py-2.5 rounded-lg text-sm text-stone-400 hover:text-red-500 hover:bg-red-50">
+            className="hidden md:flex w-full items-center gap-2 px-3 py-2.5 rounded-lg text-sm text-faint hover:text-live hover:bg-liveSoft">
             🚪 로그아웃
           </button>
         </nav>
@@ -315,7 +315,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
       <main className="flex-1 p-4 md:p-6 max-w-5xl">
         {/* 대회 종류와 다른 메뉴 화면(북마크 등)으로 들어오면 안내 */}
         {((onTeamPath && eventType === 'individual') || (onIndivPath && eventType === 'team')) && (
-          <div className="mb-4 bg-amber-50 border border-amber-300 rounded-xl p-3 text-sm text-amber-900">
+          <div className="mb-4 bg-waitSoft border border-wait/30 rounded-xl p-3 text-sm text-wait">
             ⚠️ 지금 선택한 대회는 <b>{eventType === 'team' ? '단체전' : '개인전'}</b> 대회입니다.
             이 화면은 {onTeamPath ? '단체전' : '개인전'}용이라 내용이 비어 있거나 맞지 않을 수 있어요.{' '}
             <Link href={eventType === 'team' ? `/dashboard/teams/clubs?event_id=${eventId}` : '/dashboard/teams'} className="underline font-semibold">
@@ -324,11 +324,11 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
           </div>
         )}
         {isOperator && isAdminOnlyPath(pathname) ? (
-          <div className="bg-white rounded-2xl border border-stone-200 p-6 text-center max-w-md mx-auto mt-6">
+          <div className="bg-white rounded-2xl border border-line p-6 text-center max-w-md mx-auto mt-6">
             <div className="text-3xl mb-2">🔒</div>
             <p className="font-bold">메인 관리자만 쓰는 화면입니다</p>
-            <p className="text-xs text-stone-400 mt-1">조편성·본선·팀 관리·설정은 메인 관리자가 합니다. 코트 배정은 왼쪽 메뉴에서 할 수 있습니다.</p>
-            <Link href="/dashboard/courts" className="inline-block mt-4 text-sm font-bold text-tennis-700 underline">🏟 코트 배정으로</Link>
+            <p className="text-xs text-faint mt-1">조편성·본선·팀 관리·설정은 메인 관리자가 합니다. 코트 배정은 왼쪽 메뉴에서 할 수 있습니다.</p>
+            <Link href="/dashboard/courts" className="inline-block mt-4 text-sm font-bold text-accent underline">🏟 코트 배정으로</Link>
           </div>
         ) : children}
       </main>

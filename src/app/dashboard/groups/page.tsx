@@ -413,7 +413,7 @@ export default function GroupsPage() {
     return new Date(iso).toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' })
   }
 
-  if (!eventId) return <p className="text-stone-400">대시보드 홈에서 대회를 선택해주세요.</p>
+  if (!eventId) return <p className="text-faint">대시보드 홈에서 대회를 선택해주세요.</p>
 
   return (
     <div>
@@ -421,13 +421,13 @@ export default function GroupsPage() {
         <h1 className="text-2xl font-bold">🎯 조편성</h1>
         {totalCount > 0 && (
           <div className="flex items-center gap-2">
-            <div className="bg-green-50 border border-green-200 rounded-xl px-4 py-2 text-center">
-              <span className="text-lg font-black text-green-600">{checkedCount}</span>
-              <span className="text-stone-400 text-sm"> / {totalCount}</span>
-              <span className="text-xs text-stone-400 ml-1">참석</span>
+            <div className="bg-soft2 border border-accent/30 rounded-xl px-4 py-2 text-center">
+              <span className="text-lg font-black text-accent">{checkedCount}</span>
+              <span className="text-faint text-sm"> / {totalCount}</span>
+              <span className="text-xs text-faint ml-1">참석</span>
             </div>
             <button onClick={loadGroups}
-              className="text-xs text-stone-400 hover:text-stone-600 bg-stone-100 px-3 py-2 rounded-lg">↺</button>
+              className="text-xs text-faint hover:text-sub bg-soft2 px-3 py-2 rounded-lg">↺</button>
           </div>
         )}
       </div>
@@ -438,7 +438,7 @@ export default function GroupsPage() {
       <DivisionTabs divisions={divisions} selected={selected} onSelect={setSelected} />
 
       {msg && (
-        <div className={`mb-4 p-3 rounded-xl text-sm ${msg.startsWith('✅') ? 'bg-tennis-50 text-tennis-700' : 'bg-red-50 text-red-600'}`}>
+        <div className={`mb-4 p-3 rounded-xl text-sm ${msg.startsWith('✅') ? 'bg-soft2 text-accent' : 'bg-liveSoft text-live'}`}>
           {msg}
         </div>
       )}
@@ -462,21 +462,21 @@ export default function GroupsPage() {
 
       {/* 풀리그 도구 */}
       {isLeague && (
-        <div className="bg-white rounded-xl border border-tennis-200 p-4 mb-4">
+        <div className="bg-white rounded-xl border border-accent/30 p-4 mb-4">
           <div className="flex flex-wrap gap-3 items-center">
-            <span className="text-sm font-semibold text-tennis-700">🔁 풀리그 부서</span>
+            <span className="text-sm font-semibold text-accent">🔁 풀리그 부서</span>
             <button onClick={generateLeague} disabled={generating || groups.length > 0 || divTeams.length < 2}
-              className="bg-tennis-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-tennis-700 disabled:opacity-50">
+              className="bg-accent text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-ink2 disabled:opacity-50">
               {generating ? '생성 중...' : `🏆 풀리그 생성 (${divTeams.length}팀 · ${fullLeagueMatchCount(divTeams.length)}경기)`}
             </button>
             {groups.length > 0 && (
               <button onClick={deleteAllGroups}
-                className="bg-red-100 text-red-600 px-4 py-2 rounded-lg text-sm font-medium hover:bg-red-200">
+                className="bg-liveSoft text-live px-4 py-2 rounded-lg text-sm font-medium hover:bg-liveSoft">
                 🗑️ 리그 삭제
               </button>
             )}
           </div>
-          <p className="text-xs text-stone-400 mt-2">
+          <p className="text-xs text-faint mt-2">
             * 모두 서로 한 번씩 · 본선 없이 리그 순위로 입상 (1위 우승 · 2위 준우승 · 3·4위 4강{divTeams.length >= 6 ? ' · 5~8위 8강' : ''})
             · 순위: 승수 → 승자승 → 게임득실 → 직접 지정
           </p>
@@ -487,28 +487,28 @@ export default function GroupsPage() {
       {!isLeague && <div className="bg-white rounded-xl border p-4 mb-4">
         <div className="flex flex-wrap gap-3 items-center">
           <div className="flex items-center gap-2">
-            <label className="text-sm text-stone-600">조당 인원:</label>
+            <label className="text-sm text-sub">조당 인원:</label>
             <select value={groupSize} onChange={e => setGroupSize(Number(e.target.value))}
               className="border rounded-lg px-3 py-1.5 text-sm">
               {[2, 3, 4, 5, 6].map(n => <option key={n} value={n}>{n}팀</option>)}
             </select>
           </div>
           <button onClick={generateGroups} disabled={generating}
-            className="bg-tennis-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-tennis-700 disabled:opacity-50">
+            className="bg-accent text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-ink2 disabled:opacity-50">
             {generating ? '생성 중...' : '🎲 자동 조편성'}
           </button>
           <button onClick={generateGroupMatches} disabled={generating || groups.length === 0}
-            className="bg-blue-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-blue-700 disabled:opacity-50">
+            className="bg-ink text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-ink2 disabled:opacity-50">
             📋 조별 경기 생성
           </button>
           {groups.length > 0 && (
             <button onClick={deleteAllGroups}
-              className="bg-red-100 text-red-600 px-4 py-2 rounded-lg text-sm font-medium hover:bg-red-200">
+              className="bg-liveSoft text-live px-4 py-2 rounded-lg text-sm font-medium hover:bg-liveSoft">
               🗑️ 전체 삭제
             </button>
           )}
         </div>
-        <p className="text-xs text-stone-400 mt-2">
+        <p className="text-xs text-faint mt-2">
           * 1팀 조 방지 보정 자동 적용 (2+1→3, 3+1→2+2, 4+1→3+2)
           {divTeams.some(t => t.seed != null) && (divTeams.every(t => t.seed != null)
             ? ' · 전체 랭킹제: 순위대로 지그재그 배치 (추첨 없음)'
@@ -519,20 +519,20 @@ export default function GroupsPage() {
       {/* 범례 */}
       {totalCount > 0 && (
         <div className="flex items-center gap-4 mb-3 px-1">
-          <div className="flex items-center gap-1.5 text-xs text-stone-500">
-            <span className="w-3 h-3 rounded-sm bg-green-100 border border-green-300 inline-block" />참석 확인
+          <div className="flex items-center gap-1.5 text-xs text-sub">
+            <span className="w-3 h-3 rounded-sm bg-soft2 border border-accent/30 inline-block" />참석 확인
           </div>
-          <div className="flex items-center gap-1.5 text-xs text-stone-400">
-            <span className="w-3 h-3 rounded-sm bg-white border border-stone-200 inline-block" />미확인
+          <div className="flex items-center gap-1.5 text-xs text-faint">
+            <span className="w-3 h-3 rounded-sm bg-white border border-line inline-block" />미확인
           </div>
         </div>
       )}
 
       {/* 조 편성 결과 */}
       {loading ? (
-        <p className="text-stone-400 text-center py-10">불러오는 중...</p>
+        <p className="text-faint text-center py-10">불러오는 중...</p>
       ) : groups.length === 0 ? (
-        <p className="text-stone-400 text-center py-10">
+        <p className="text-faint text-center py-10">
           {isLeague ? '아직 풀리그가 없습니다. 풀리그 생성 버튼을 눌러주세요.' : '아직 조편성이 없습니다. 자동 조편성 버튼을 눌러주세요.'}
         </p>
       ) : (
@@ -552,7 +552,7 @@ export default function GroupsPage() {
               <div key={g.id} className="bg-white rounded-xl border overflow-hidden">
                 {/* 조 헤더 */}
                 <div className={`text-white px-4 py-2 font-bold text-sm flex justify-between items-center ${
-                  hasTie ? 'bg-amber-500' : isDone ? 'bg-tennis-600' : 'bg-tennis-600'
+                  hasTie ? 'bg-wait' : isDone ? 'bg-accent' : 'bg-accent'
                 }`}>
                   <div className="flex items-center gap-2">
                     <span>{g.label}</span>
@@ -567,34 +567,34 @@ export default function GroupsPage() {
 
                 {/* 순위표 (경기 완료 시) */}
                 {showTable && (
-                  <div className="border-b border-stone-100 bg-stone-50 px-3 py-2">
-                    <div className="text-xs text-stone-400 mb-1.5 font-medium">
+                  <div className="border-b border-line bg-soft px-3 py-2">
+                    <div className="text-xs text-faint mb-1.5 font-medium">
                       {isLeague ? (isDone ? '최종 순위' : '현재 순위 (진행 중)') : '경기 결과'}
                     </div>
                     {gStandings.map((s, i) => (
                       <div key={s.team_id} className={`flex items-center gap-2 py-1 text-xs ${
-                        s.rank === 1 ? 'text-tennis-700 font-bold' :
-                        s.rank === 2 ? 'text-blue-600 font-medium' :
-                        'text-stone-400'
+                        s.rank === 1 ? 'text-accent font-bold' :
+                        s.rank === 2 ? 'text-ink font-medium' :
+                        'text-faint'
                       }`}>
                         {/* 순위 배지 */}
                         <span className={`w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-bold flex-shrink-0 ${
-                          s.rank === null ? 'bg-amber-100 text-amber-600' :
-                          s.rank === 1 ? 'bg-tennis-600 text-white' :
-                          s.rank === 2 ? 'bg-blue-500 text-white' :
-                          'bg-stone-200 text-stone-500'
+                          s.rank === null ? 'bg-waitSoft text-wait' :
+                          s.rank === 1 ? 'bg-accent text-white' :
+                          s.rank === 2 ? 'bg-ink text-white' :
+                          'bg-soft2 text-sub'
                         }`}>
                           {s.rank === null ? '?' : s.rank}
                         </span>
                         <span className="flex-1 truncate">{s.team_name}</span>
                         {isLeague && isDone && s.rank != null && leaguePlacement(s.rank, gStandings.length).report !== '참가' && (
-                          <span className="text-[10px] px-1.5 py-0.5 rounded bg-amber-100 text-amber-700 font-bold">
+                          <span className="text-[10px] px-1.5 py-0.5 rounded bg-waitSoft text-wait font-bold">
                             {leaguePlacement(s.rank, gStandings.length).report}
                           </span>
                         )}
-                        {isLeague && (s as any).manual && <span className="text-[10px] text-amber-600">지정</span>}
-                        <span className="text-stone-400 font-mono">{s.wins}승 {s.losses}패</span>
-                        <span className={`font-mono ${s.game_diff > 0 ? 'text-tennis-600' : s.game_diff < 0 ? 'text-red-400' : 'text-stone-400'}`}>
+                        {isLeague && (s as any).manual && <span className="text-[10px] text-wait">지정</span>}
+                        <span className="text-faint font-mono">{s.wins}승 {s.losses}패</span>
+                        <span className={`font-mono ${s.game_diff > 0 ? 'text-accent' : s.game_diff < 0 ? 'text-live' : 'text-faint'}`}>
                           {s.game_diff > 0 ? '+' : ''}{s.game_diff}
                         </span>
                       </div>
@@ -605,7 +605,7 @@ export default function GroupsPage() {
                       {(hasTie || leagueTieEditable) && (
                         <button
                           onClick={() => openRankModal(g)}
-                          className={`flex-1 py-1.5 rounded-lg text-xs font-bold ${hasTie ? 'bg-amber-500 text-white hover:bg-amber-600' : 'bg-white border border-amber-300 text-amber-700'}`}
+                          className={`flex-1 py-1.5 rounded-lg text-xs font-bold ${hasTie ? 'bg-wait text-white hover:bg-wait' : 'bg-white border border-wait/30 text-wait'}`}
                         >
                           {hasTie ? '✏️ 순위 직접 지정' : '✏️ 동률 순위 수정'}
                         </button>
@@ -614,7 +614,7 @@ export default function GroupsPage() {
                         <button
                           onClick={() => fillSlots(g.id, g.label)}
                           disabled={fillingGroup === g.id}
-                          className="flex-1 py-1.5 rounded-lg text-xs font-bold bg-tennis-600 text-white hover:bg-tennis-700 disabled:opacity-50"
+                          className="flex-1 py-1.5 rounded-lg text-xs font-bold bg-accent text-white hover:bg-ink2 disabled:opacity-50"
                         >
                           {fillingGroup === g.id ? '처리 중...' : '🏆 본선 슬롯 채우기'}
                         </button>
@@ -627,24 +627,24 @@ export default function GroupsPage() {
                 <div className="p-3">
                   {g.members.map((m, i) => (
                     <div key={m.id} className={`flex items-center gap-2 py-1.5 px-2 rounded-lg mb-1 last:mb-0 ${
-                      m.checked_in ? 'bg-green-50 border border-green-200' : 'border border-transparent'
+                      m.checked_in ? 'bg-soft2 border border-accent/30' : 'border border-transparent'
                     }`}>
                       {m.checked_in ? (
-                        <span className="w-5 h-5 rounded-full bg-green-500 flex items-center justify-center text-[10px] text-white font-bold flex-shrink-0">✓</span>
+                        <span className="w-5 h-5 rounded-full bg-accent flex items-center justify-center text-[10px] text-white font-bold flex-shrink-0">✓</span>
                       ) : (
-                        <span className="w-5 h-5 rounded-full bg-stone-100 flex items-center justify-center text-xs font-bold text-stone-400 flex-shrink-0">{i + 1}</span>
+                        <span className="w-5 h-5 rounded-full bg-soft2 flex items-center justify-center text-xs font-bold text-faint flex-shrink-0">{i + 1}</span>
                       )}
-                      <span className={`text-sm font-medium flex-1 ${m.checked_in ? 'text-green-800' : 'text-stone-700'}`}>
+                      <span className={`text-sm font-medium flex-1 ${m.checked_in ? 'text-accent' : 'text-body'}`}>
                         {m.team_name}
                       </span>
                       <div className="flex items-center gap-1 flex-shrink-0">
                         {m.seed > 0 && (
-                          <span className="text-xs px-1.5 py-0.5 rounded bg-amber-100 text-amber-700">시드 {m.seed}</span>
+                          <span className="text-xs px-1.5 py-0.5 rounded bg-waitSoft text-wait">시드 {m.seed}</span>
                         )}
                         {m.checked_in && m.checked_in_at ? (
-                          <span className="text-xs text-green-500 font-mono">{formatTime(m.checked_in_at)}</span>
+                          <span className="text-xs text-accent font-mono">{formatTime(m.checked_in_at)}</span>
                         ) : !m.checked_in ? (
-                          <span className="text-xs text-stone-300">미확인</span>
+                          <span className="text-xs text-faint">미확인</span>
                         ) : null}
                       </div>
                     </div>
@@ -662,23 +662,23 @@ export default function GroupsPage() {
           onClick={() => setRankModal(null)}>
           <div className="bg-white rounded-2xl w-full max-w-sm p-6" onClick={e => e.stopPropagation()}>
             <h3 className="font-bold text-lg mb-1">✏️ 순위 직접 지정</h3>
-            <p className="text-xs text-stone-400 mb-4">
+            <p className="text-xs text-faint mb-4">
               {rankModal.groupLabel} · {rankModal.positions ? '승수·승자승·게임득실까지 동률' : '승수/게임득실 동률'} — 직접 순위를 지정해주세요
             </p>
 
             <div className="space-y-2 mb-6">
               {rankModal.teams.map(s => (
-                <div key={s.team_id} className="flex items-center gap-3 p-3 bg-stone-50 rounded-xl">
+                <div key={s.team_id} className="flex items-center gap-3 p-3 bg-soft rounded-xl">
                   <div className="flex-1 min-w-0">
-                    <div className="text-sm font-medium text-stone-800 truncate">{s.team_name}</div>
-                    <div className="text-xs text-stone-400 mt-0.5">
+                    <div className="text-sm font-medium text-body truncate">{s.team_name}</div>
+                    <div className="text-xs text-faint mt-0.5">
                       {s.wins}승 {s.losses}패 · 득실 {s.game_diff > 0 ? '+' : ''}{s.game_diff}
                     </div>
                   </div>
                   <select
                     value={manualRanks[s.team_id] || ''}
                     onChange={e => setManualRanks(prev => ({ ...prev, [s.team_id]: Number(e.target.value) }))}
-                    className="border-2 border-amber-300 rounded-lg px-2 py-1.5 text-sm font-bold w-16 text-center focus:border-amber-500 focus:outline-none"
+                    className="border-2 border-wait/30 rounded-lg px-2 py-1.5 text-sm font-bold w-16 text-center focus:border-wait focus:outline-none"
                   >
                     <option value="">-</option>
                     {(rankModal.positions
@@ -698,20 +698,20 @@ export default function GroupsPage() {
               const vals = Object.values(manualRanks).filter(Boolean)
               const hasDup = new Set(vals).size !== vals.length
               return hasDup ? (
-                <p className="text-xs text-red-500 mb-3 text-center">⚠️ 중복된 순위가 있습니다</p>
+                <p className="text-xs text-live mb-3 text-center">⚠️ 중복된 순위가 있습니다</p>
               ) : null
             })()}
 
             <div className="flex gap-2">
               <button onClick={() => setRankModal(null)}
-                className="flex-1 py-2.5 rounded-xl border border-stone-300 text-sm text-stone-600">
+                className="flex-1 py-2.5 rounded-xl border border-line text-sm text-sub">
                 취소
               </button>
               <button
                 onClick={saveManualRanks}
                 disabled={savingRank || Object.values(manualRanks).some(v => !v) ||
                   new Set(Object.values(manualRanks)).size !== rankModal.teams.length}
-                className="flex-1 py-2.5 rounded-xl bg-amber-500 text-white font-bold text-sm hover:bg-amber-600 disabled:opacity-50"
+                className="flex-1 py-2.5 rounded-xl bg-wait text-white font-bold text-sm hover:bg-wait disabled:opacity-50"
               >
                 {savingRank ? '처리 중...' : rankModal.positions ? '순위 확정' : '순위 확정 + 본선 진출'}
               </button>

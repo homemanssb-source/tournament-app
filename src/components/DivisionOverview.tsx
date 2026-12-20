@@ -18,11 +18,11 @@ interface Row {
 }
 
 const STATUS = (r: Row) =>
-  r.done ? { t: '완료', c: 'bg-stone-200 text-stone-600' }
-  : r.started ? { t: '진행 중', c: 'bg-red-100 text-red-700' }
-  : r.matches > 0 ? { t: '경기 생성', c: 'bg-blue-100 text-blue-700' }
-  : r.grouped ? { t: '편성됨', c: 'bg-amber-100 text-amber-700' }
-  : { t: '미편성', c: 'bg-stone-100 text-stone-500' }
+  r.done ? { t: '완료', c: 'bg-soft2 text-sub' }
+  : r.started ? { t: '진행 중', c: 'bg-liveSoft text-live' }
+  : r.matches > 0 ? { t: '경기 생성', c: 'bg-soft2 text-ink' }
+  : r.grouped ? { t: '편성됨', c: 'bg-waitSoft text-wait' }
+  : { t: '미편성', c: 'bg-soft2 text-sub' }
 
 export default function DivisionOverview({ eventId, kind, selected, onSelect, reloadKey, onChanged }: {
   eventId: string
@@ -118,16 +118,16 @@ export default function DivisionOverview({ eventId, kind, selected, onSelect, re
   const groupSize = kind === 'individual' ? 4 : 3
 
   return (
-    <div className="bg-white rounded-xl border border-stone-200 mb-4 overflow-hidden">
+    <div className="bg-white rounded-xl border border-line mb-4 overflow-hidden">
       <button onClick={() => setOpen(o => !o)}
-        className="w-full flex items-center justify-between px-4 py-3 text-left hover:bg-stone-50">
-        <span className="font-semibold text-sm">📋 부서 현황 <span className="text-stone-400 font-normal">· {rows.length}개 부서 · {total.teams}팀 · {total.people}명</span></span>
-        <span className="text-stone-400 text-xs">{open ? '접기 ▲' : '펼치기 ▼'}</span>
+        className="w-full flex items-center justify-between px-4 py-3 text-left hover:bg-soft">
+        <span className="font-semibold text-sm">📋 부서 현황 <span className="text-faint font-normal">· {rows.length}개 부서 · {total.teams}팀 · {total.people}명</span></span>
+        <span className="text-faint text-xs">{open ? '접기 ▲' : '펼치기 ▼'}</span>
       </button>
       {open && (
-        <div className="overflow-x-auto border-t border-stone-100">
+        <div className="overflow-x-auto border-t border-line">
           <table className="w-full text-sm">
-            <thead className="bg-stone-50 text-stone-500 text-xs">
+            <thead className="bg-soft text-sub text-xs">
               <tr>
                 <th className="text-left px-3 py-2">부서</th>
                 <th className="px-2 py-2">팀</th>
@@ -138,7 +138,7 @@ export default function DivisionOverview({ eventId, kind, selected, onSelect, re
                 <th className="px-2 py-2">상태</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-stone-100">
+            <tbody className="divide-y divide-line">
               {rows.map(r => {
                 const rec = recommendedFormat(r.teams)
                 const fl = fullLeagueMatchCount(r.teams)
@@ -147,31 +147,31 @@ export default function DivisionOverview({ eventId, kind, selected, onSelect, re
                 const locked = r.matches > 0 || r.grouped
                 return (
                   <tr key={r.id} onClick={() => onSelect?.(r.id)}
-                    className={`${onSelect ? 'cursor-pointer hover:bg-stone-50' : ''} ${selected === r.id ? 'bg-tennis-50' : ''}`}>
+                    className={`${onSelect ? 'cursor-pointer hover:bg-soft' : ''} ${selected === r.id ? 'bg-soft2' : ''}`}>
                     <td className="px-3 py-2 font-medium whitespace-nowrap">{r.name}</td>
                     <td className="px-2 py-2 text-center font-bold">{r.teams}</td>
                     <td className="px-2 py-2 text-center">{r.people}</td>
-                    {kind === 'individual' && <td className="px-2 py-2 text-center text-stone-500">{r.checked}</td>}
+                    {kind === 'individual' && <td className="px-2 py-2 text-center text-sub">{r.checked}</td>}
                     <td className="px-2 py-2 text-center" onClick={e => e.stopPropagation()}>
                       <select value={r.format} disabled={locked || saving === r.id}
                         onChange={e => changeFormat(r, e.target.value as DivisionFormat)}
                         title={locked ? '조편성·경기가 있으면 바꿀 수 없습니다' : ''}
-                        className="border rounded px-2 py-1 text-xs disabled:bg-stone-50 disabled:text-stone-400">
+                        className="border rounded px-2 py-1 text-xs disabled:bg-soft disabled:text-faint">
                         <option value="full_league">풀리그</option>
                         <option value="group_knockout">조별+본선</option>
                       </select>
                       {r.teams >= 2 && r.format !== rec && !locked && (
-                        <div className="text-[10px] text-amber-600 mt-0.5">{rec === 'full_league' ? '풀리그' : '조별'} 추천</div>
+                        <div className="text-[10px] text-wait mt-0.5">{rec === 'full_league' ? '풀리그' : '조별'} 추천</div>
                       )}
                     </td>
-                    <td className="px-2 py-2 text-xs text-stone-600 whitespace-nowrap">
-                      {r.teams < 2 ? <span className="text-stone-300">–</span> : (
+                    <td className="px-2 py-2 text-xs text-sub whitespace-nowrap">
+                      {r.teams < 2 ? <span className="text-faint">–</span> : (
                         <>
-                          <span className={r.format === 'full_league' ? 'font-bold text-stone-800' : ''}>
+                          <span className={r.format === 'full_league' ? 'font-bold text-body' : ''}>
                             {fl}경기 · 팀당 {r.teams - 1}
                           </span>
-                          <span className="text-stone-300 mx-1">/</span>
-                          <span className={r.format === 'group_knockout' ? 'font-bold text-stone-800' : ''}>
+                          <span className="text-faint mx-1">/</span>
+                          <span className={r.format === 'group_knockout' ? 'font-bold text-body' : ''}>
                             예선 {gk.prelim} + 본선 {gk.finals} · 팀당 {gk.minPerTeam}~
                           </span>
                         </>
@@ -185,7 +185,7 @@ export default function DivisionOverview({ eventId, kind, selected, onSelect, re
               })}
             </tbody>
           </table>
-          <p className="text-[11px] text-stone-400 px-3 py-2">
+          <p className="text-[11px] text-faint px-3 py-2">
             조별+본선 경기 수는 {groupSize}{kind === 'individual' ? '명' : '팀'}조 · 조당 2팀 진출 기준 예상치.
             {' '}{FULL_LEAGUE_RECOMMEND_MAX}팀 이하는 풀리그 추천. 조편성 전에만 진행방식을 바꿀 수 있습니다.
           </p>

@@ -6,10 +6,10 @@ import AdminBracketView from '@/components/AdminBracketView'
 
 export default function BracketViewPage() {
   const eventId = useEventId()
-  if (!eventId) return <div className="text-center py-10 text-stone-400 text-sm">대회를 선택하세요</div>
+  if (!eventId) return <div className="text-center py-10 text-faint text-sm">대회를 선택하세요</div>
   return (
     <div className="space-y-3">
-      <h1 className="text-lg font-bold">🏆 대진표 <span className="text-xs font-normal text-stone-400">보기 전용</span></h1>
+      <h1 className="text-lg font-bold">🏆 대진표 <span className="text-xs font-normal text-faint">보기 전용</span></h1>
       <AdminBracketView key={eventId} eventId={eventId} />
     </div>
   )

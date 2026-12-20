@@ -3,8 +3,8 @@
 @tailwind utilities;
 
 body { font-family: 'Pretendard Variable', system-ui, sans-serif; }
-.pin-input { @apply text-center text-3xl font-bold tracking-[0.5em] border-2 border-stone-300 rounded-xl px-6 py-4 focus:border-tennis-600 focus:ring-2 focus:ring-tennis-200 outline-none transition-all; }
-.score-input { @apply text-center text-2xl font-bold border-2 border-stone-300 rounded-lg px-4 py-3 focus:border-amber-500 focus:ring-2 focus:ring-amber-200 outline-none transition-all; }
+.pin-input { @apply text-center text-3xl font-bold tracking-[0.5em] border-2 border-line rounded-xl px-6 py-4 focus:border-ink2 focus:ring-2 focus:ring-soft2 outline-none transition-all; }
+.score-input { @apply text-center text-2xl font-bold border-2 border-line rounded-lg px-4 py-3 focus:border-ink2 focus:ring-2 focus:ring-soft2 outline-none transition-all; }
 
 /* ── 2027 디자인 공통 ── */
 .press { transition: transform 0.15s ease; }
