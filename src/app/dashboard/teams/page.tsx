@@ -2,6 +2,7 @@
 import React from 'react'
 import { useEffect, useState, useRef } from 'react'
 import { supabase } from '@/lib/supabase'
+import TeamOpsDialog from '@/components/TeamOpsDialog'
 import { withTeamPins } from '@/lib/pins'
 import { useEventId, useDivisions, DivisionTabs } from '@/components/useDashboard'
 
@@ -11,6 +12,7 @@ interface Team {
   p1_grade: string | null; p2_grade: string | null; club_name: string | null
   p1_club: string | null; p2_club: string | null
   group_id: string | null
+  withdrawn_at?: string | null   // 기권 처리 시각 (048)
 }
 
 interface GroupOption {
@@ -272,6 +274,7 @@ export default function TeamsPage() {
 
   // 상세 편집 모달
   const [editModalTeam, setEditModalTeam] = useState<Team | null>(null)
+  const [opsTeam, setOpsTeam] = useState<{ team: Team; mode: 'withdraw' | 'move' } | null>(null)
   const [groups, setGroups] = useState<GroupOption[]>([])
 
   const [searchQuery, setSearchQuery] = useState('')
@@ -394,6 +397,14 @@ export default function TeamsPage() {
     setEditId(null); setMsg('✅ 수정됨'); loadTeams()
   }
 
+  // 기권 취소 — 경기가 없는 팀만 (DB 함수가 확인). 조는 '조 이동'으로 다시 넣는다
+  async function cancelWithdraw(t: Team) {
+    if (!confirm(`"${t.team_name}" 팀의 기권을 취소할까요?\n조에는 자동으로 돌아가지 않습니다. 취소한 뒤 [조 이동]으로 넣어 주세요.`)) return
+    const { error } = await supabase.rpc('rpc_team_withdraw_cancel', { p_team_id: t.id })
+    if (error) { setMsg('❌ ' + error.message); return }
+    setMsg('✅ 기권 취소됨 — [조 이동]으로 조에 넣어 주세요'); loadTeams()
+  }
+
   async function deleteTeam(id: string, name: string) {
     if (!confirm(`"${name}" 팀을 삭제하시겠습니까?`)) return
     const { error } = await supabase.from('teams').delete().eq('id', id)
@@ -486,11 +497,20 @@ export default function TeamsPage() {
 
   return (
     <div>
+      {opsTeam && (
+        <TeamOpsDialog
+          mode={opsTeam.mode}
+          team={opsTeam.team}
+          groups={groups}
+          onClose={() => setOpsTeam(null)}
+          onDone={m => { setOpsTeam(null); setMsg(m); loadTeams(); loadGroups() }}
+        />
+      )}
       {/* 상세 편집 모달 */}
       {editModalTeam && (
         <EditModal
           team={editModalTeam}
-          // 조 이동은 꺼 둠: 옮긴 팀을 새 조 경기에 넣어주지 않아 조 경기가 어긋남 (2026-12 점검)
+          // 조 이동은 이 창이 아니라 목록의 [조 이동] 버튼으로 (경기까지 함께 맞추는 DB 함수 048)
           groups={[]}
           eventId={eventId}
           divisionName={selectedDiv?.name || ''}
@@ -615,14 +635,14 @@ export default function TeamsPage() {
                     <th className="text-left px-4 py-2">선수2</th>
                     <th className="text-left px-4 py-2 w-12">조</th>
                     <th className="text-left px-4 py-2 w-28">PIN</th>
-                    <th className="text-right px-4 py-2 w-24">작업</th>
+                    <th className="text-right px-4 py-2 w-56">작업</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-line">
                   {filteredTeams.map(t => {
                     const groupLabel = groups.find(g => g.id === t.group_id)?.label
                     return (
-                      <tr key={t.id} className="hover:bg-soft">
+                      <tr key={t.id} className={t.withdrawn_at ? 'bg-soft text-faint' : 'hover:bg-soft'}>
                         <td className="px-4 py-2 text-faint text-xs">{t.team_num}</td>
                         <td className="px-4 py-2">
                           {editId === t.id ? (
@@ -664,13 +684,28 @@ export default function TeamsPage() {
                           )}
                         </td>
                         <td className="px-4 py-2">
-                          {groupLabel
+                          {t.withdrawn_at
+                            ? <span className="inline-block whitespace-nowrap bg-liveSoft text-live text-xs font-bold px-2 py-0.5 rounded-full">기권</span>
+                            : groupLabel
                             ? <span className="inline-block whitespace-nowrap bg-ink/10 text-ink text-xs font-bold px-2 py-0.5 rounded-full">{groupLabel}</span>
                             : <span className="text-faint text-xs">-</span>
                           }
                         </td>
                         <td className="px-4 py-2 font-mono text-xs text-sub">{t.pin_plain}</td>
-                        <td className="px-4 py-2 text-right">
+                        <td className="px-4 py-2 text-right whitespace-nowrap">
+                          {t.withdrawn_at ? (
+                            <button onClick={() => cancelWithdraw(t)}
+                              className="text-xs font-semibold text-sub border border-line rounded-md px-2 py-1 mr-2 hover:bg-white">기권 취소</button>
+                          ) : (
+                            <>
+                              {groups.length > 1 && (
+                                <button onClick={() => setOpsTeam({ team: t, mode: 'move' })}
+                                  className="text-xs font-semibold text-accent border border-line rounded-md px-2 py-1 mr-1.5 hover:bg-soft">조 이동</button>
+                              )}
+                              <button onClick={() => setOpsTeam({ team: t, mode: 'withdraw' })}
+                                className="text-xs font-semibold text-live border border-line rounded-md px-2 py-1 mr-2 hover:bg-liveSoft">기권</button>
+                            </>
+                          )}
                           <button
                             onClick={() => { setEditModalTeam(t); setEditId(null) }}
                             className="text-xs text-faint hover:text-ink mr-2 transition-colors"

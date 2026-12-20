@@ -56,8 +56,10 @@ export async function loadPrecheckInput(svc: Client, appA: Client | null, eventI
   }
 
   if (!isTeam) {
+    // withdrawn_at 은 048 에서 생긴 칸 — 아직 없는 DB 에서도 점검이 돌도록 없으면 빼고 다시 읽는다
+    const teamCols = 'id,division_id,team_name,player1_name,player2_name,p1_club,p2_club'
     const [teams, groupMembers, matches] = await Promise.all([
-      ev('teams', 'id,division_id,team_name,player1_name,player2_name,p1_club,p2_club'),
+      ev('teams', teamCols + ',withdrawn_at').catch(() => ev('teams', teamCols)),
       ev('group_members', 'group_id,team_id'),
       ev('matches', 'id,match_num,division_id,stage,round,slot,group_id,team_a_id,team_b_id,score,status,court,court_order,qualifier_label_a,qualifier_label_b'),
     ])

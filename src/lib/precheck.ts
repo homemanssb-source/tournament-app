@@ -30,7 +30,8 @@ export type PrecheckInput = {
     match_date?: string | null; hasPin: boolean }[]
   // 개인전
   teams: { id: string; division_id: string | null; team_name?: string | null; player1_name?: string | null
-    player2_name?: string | null; p1_club?: string | null; p2_club?: string | null; pin?: string | null }[]
+    player2_name?: string | null; p1_club?: string | null; p2_club?: string | null; pin?: string | null
+    withdrawn_at?: string | null }[]
   groups: { id: string; division_id: string | null; group_label?: string | null; group_num?: number | null }[]
   groupMembers: { group_id: string; team_id: string }[]
   matches: { id: string; match_num?: string | number | null; division_id: string | null; stage?: string | null; round?: string | null
@@ -65,7 +66,16 @@ const INDIV_ROUNDS = ['128강', '64강', '32강', '16강', '8강', '4강', '결�
 const TEAM_ROUNDS = ['round_of_32', 'round_of_16', 'quarter', 'semi', 'final']
 const TEAM_ROUND_LABEL: Record<string, string> = { full_league: '풀리그', group: '조별리그', round_of_32: '32강', round_of_16: '16강', quarter: '8강', semi: '4강', final: '결승' }
 
-export function runPrecheck(d: PrecheckInput): CheckItem[] {
+export function runPrecheck(input: PrecheckInput): CheckItem[] {
+  // 기권 처리된 팀(048)은 명단·조·알림 점검에서 뺀다. 앱A 신청에 아직 남아 있어도 차이로 보지 않는다.
+  const withdrawn = input.teams.filter(t => t.withdrawn_at)
+  const d: PrecheckInput = withdrawn.length ? { ...input, teams: input.teams.filter(t => !t.withdrawn_at) } : input
+  if (withdrawn.length && d.appA && d.appA.entries) {
+    const dnm = new Map(input.divisions.map(x => [x.id, x.name]))
+    const k = (div: string, names: (string | null | undefined)[]) => norm(div) + '|' + names.map(norm).filter(Boolean).sort().join('/')
+    const gone = withdrawn.map(t => k((t.division_id && dnm.get(t.division_id)) || '부서 없음', [t.player1_name, t.player2_name]))
+    d.appA = { ...d.appA, entries: d.appA.entries.filter(e => { const i = gone.indexOf(k(e.division, e.names)); if (i < 0) return true; gone.splice(i, 1); return false }) }
+  }
   const out: CheckItem[] = []
   const isTeam = d.event.event_type === 'team'
   const add = (group: string, level: CheckLevel, title: string, extra: Partial<CheckItem> = {}) =>
@@ -132,6 +142,8 @@ export function runPrecheck(d: PrecheckInput): CheckItem[] {
     const players = (t: PrecheckInput['teams'][number]) =>
       [[t.player1_name, t.p1_club], [t.player2_name, t.p2_club]].filter(p => norm(p[0])).map(p => norm(p[0]) + '|' + norm(p[1]))
 
+    if (withdrawn.length) add(G.roster, 'info', `기권 처리된 팀 ${withdrawn.length} (점검에서 제외)`,
+      { list: withdrawn.map(t => `${dn(t.division_id)} ${[t.player1_name, t.player2_name].filter(Boolean).join('/')}`), href: '/dashboard/teams', hrefLabel: '팀 관리로' })
     if (d.teams.length === 0) add(G.roster, 'fail', '등록된 팀이 없습니다', { href: '/dashboard/sync', hrefLabel: '앱A 연동으로' })
     else {
       const dup = pinDup(d.teams, t => t.pin, (a, b) => players(a).some(p => players(b).includes(p)), tLabel)
@@ -213,7 +225,7 @@ export function runPrecheck(d: PrecheckInput): CheckItem[] {
       const twoGroup = d.teams.filter(t => (inGroups.get(t.id) || 0) > 1)
       check(G.group, [...noGroup.map(t => tLabel(t) + ' — 조 없음'), ...twoGroup.map(t => tLabel(t) + ' — 조가 두 개')], 'fail',
         '모든 팀이 한 조에 들어 있음', n => `조에 안 들어갔거나 두 조에 든 팀 ${n}`,
-        { detail: '뒤늦게 추가된 팀은 조에 넣고 그 조의 경기를 다시 만들어야 합니다.', href: '/dashboard/groups', hrefLabel: '조편성으로' })
+        { detail: '팀 관리의 [조 이동]으로 조에 넣으면 경기도 함께 만들어집니다. 안 나오는 팀이면 [기권]으로 처리하세요.', href: '/dashboard/teams', hrefLabel: '팀 관리로' })
       // 조 없이 바로 토너먼트를 하는 부서가 있으므로, 경기가 하나도 없는 부서만
       const noDiv = d.divisions.filter(x => !divWithGroups.has(x.id) && d.teams.some(t => t.division_id === x.id) && !d.matches.some(m => m.division_id === x.id))
       if (noDiv.length) add(G.group, 'warn', `조편성도 대진도 아직 없는 부서 ${noDiv.length}개`, { list: noDiv.map(x => x.name), href: '/dashboard/groups', hrefLabel: '조편성으로' })
