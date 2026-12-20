@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>토너먼트 앱 리뉴얼 시안 — 첫 화면 · 대회 목록 · 대회 상세</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+  /* 앱A(제주시테니스앱) 2027 디자인과 같은 값 */
+  :root {
+    --court: #0e3b2c; --court-2: #17523d; --court-soft: #e6efe9; --ball: #d6e84a;
+    --bg: #f2f5f1; --card: #ffffff; --ink: #11241c; --sub: #55665d; --faint: #8a978f;
+    --line: #dfe6e0; --live: #d23b2a; --wait: #b96a10; --wait-soft: #fdf1df;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    font-family: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;
+    font-size: 16px; line-height: 1.45; color: var(--ink); background: #d5dbd6;
+    -webkit-font-smoothing: antialiased; word-break: keep-all;
+  }
+  button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  a { color: inherit; text-decoration: none; }
+  button:focus-visible, a:focus-visible { outline: 3px solid var(--court-2); outline-offset: 2px; }
+  .tnum { font-variant-numeric: tabular-nums; }
+  svg.i { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
+  .press { transition: transform .15s ease; } .press:active { transform: scale(.975); }
+  [hidden] { display: none !important; }
+
+  /* ── 시안 전환 도구 (앱에는 없음) ── */
+  .stage { min-height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 18px 0 28px; }
+  .demo { display: flex; align-items: center; gap: 10px; font-size: 13px; color: #4a554f; }
+  .demo div { display: flex; background: #c4ccc6; border-radius: 10px; padding: 3px; gap: 2px; }
+  .demo button { padding: 7px 12px; border-radius: 8px; font-size: 13px; font-weight: 600; color: #3b4640; }
+  .demo button[aria-pressed="true"] { background: #fff; color: var(--ink); }
+
+  .phone {
+    width: 390px; height: 844px; background: var(--bg); flex-shrink: 0; margin-top: 6px;
+    border-radius: 44px; overflow: hidden; position: relative; display: flex; flex-direction: column;
+    box-shadow: 0 0 0 10px #101513, 0 30px 60px rgba(16,21,19,.28);
+  }
+  .scroll { flex: 1; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; }
+  .scroll::-webkit-scrollbar { display: none; }
+  @media (max-width: 480px) {
+    body { background: var(--bg); }
+    .stage { padding: 0; justify-content: flex-start; gap: 0; }
+    .demo { padding: 8px 10px 0; flex-wrap: wrap; justify-content: center; }
+    .phone { width: 100%; height: auto; min-height: 100dvh; border-radius: 0; box-shadow: none; margin-top: 8px; }
+  }
+  .phone.big .zoomable { zoom: 1.12; }
+
+  /* ══════════ 첫 화면 ══════════ */
+  .h-head { display: flex; align-items: center; gap: 10px; padding: 18px 14px 12px 20px; }
+  .h-head img { display: block; height: 60px; width: auto; mix-blend-mode: multiply; }
+  .h-head .app { font-size: 13px; font-weight: 800; padding: 5px 11px; border-radius: 999px; background: var(--court-soft); color: var(--court); flex-shrink: 0; }
+  .h-head .t { flex: 1; min-width: 0; }
+  .h-head .t span { display: block; font-size: 13px; font-weight: 600; color: var(--sub); }
+  .h-head .t h1 { font-size: 21px; font-weight: 800; letter-spacing: -.03em; line-height: 1.15; }
+  .hbtn { width: 48px; height: 48px; border-radius: 50%; background: var(--card); border: 1px solid var(--line); font-size: 17px; font-weight: 800; flex-shrink: 0; }
+  .hbtn[aria-pressed="true"] { background: var(--court); border-color: var(--court); color: var(--ball); }
+  .hbtn sup { font-size: 12px; margin-left: 1px; }
+
+  .home { padding: 0 16px 28px; }
+  .sec-h { margin: 26px 0 10px 4px; font-size: 19px; font-weight: 800; letter-spacing: -.03em; }
+
+  .event { position: relative; overflow: hidden; background: var(--court); color: #fff; border-radius: 24px; padding: 18px 18px 16px; }
+  .event .deco { position: absolute; right: -34px; top: -54px; width: 200px; height: 200px; stroke: rgba(255,255,255,.07); stroke-width: 2; fill: none; }
+  .event .top { position: relative; display: flex; align-items: center; gap: 8px; }
+  .badge { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 800; padding: 4px 11px; border-radius: 999px; background: var(--ball); color: var(--court); }
+  .badge.live { background: #fff; color: var(--live); }
+  .badge.live i { width: 8px; height: 8px; border-radius: 50%; background: var(--live); animation: pulse 1.4s ease-in-out infinite; }
+  @keyframes pulse { 50% { opacity: .35; } }
+  @media (prefers-reduced-motion: reduce) { .badge.live i { animation: none; } .press { transition: none; } }
+  .event .dday { margin-left: auto; font-size: 24px; font-weight: 900; letter-spacing: -.03em; color: var(--ball); line-height: 1; }
+  .event h2 { position: relative; margin-top: 12px; font-size: 22px; font-weight: 800; letter-spacing: -.03em; line-height: 1.25; }
+  .event .meta { position: relative; margin-top: 5px; font-size: 15px; color: rgba(255,255,255,.78); }
+  .stats { position: relative; display: grid; grid-template-columns: repeat(3, 1fr); margin-top: 16px; padding-top: 14px; border-top: 1px solid rgba(255,255,255,.16); }
+  .stats div + div { border-left: 1px solid rgba(255,255,255,.16); padding-left: 14px; }
+  .stats span { display: block; font-size: 13px; font-weight: 600; color: rgba(255,255,255,.7); }
+  .stats b { display: block; margin-top: 2px; font-size: 26px; font-weight: 900; letter-spacing: -.03em; line-height: 1.1; }
+  .stats b small { font-size: 15px; font-weight: 700; color: rgba(255,255,255,.6); }
+
+  .big { margin-top: 8px; display: flex; align-items: center; gap: 13px; min-height: 80px; padding: 13px 14px; background: var(--card); border-radius: 20px; }
+  .big .ic { width: 50px; height: 50px; border-radius: 50%; background: var(--court); color: var(--ball); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .big .t { flex: 1; min-width: 0; }
+  .big .t b { display: block; font-size: 19px; font-weight: 800; letter-spacing: -.03em; line-height: 1.25; }
+  .big .t span { display: block; margin-top: 1px; font-size: 14px; color: var(--sub); }
+  .big > svg.i { width: 18px; height: 18px; color: var(--faint); }
+  .big.lime { background: var(--ball); }
+  .big.lime .t span { color: rgba(14,59,44,.75); font-weight: 600; }
+  .big.lime > svg.i { color: var(--court); }
+
+  .quick { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .quick a { position: relative; background: var(--card); border-radius: 20px; min-height: 100px; padding: 14px 2px 12px; display: flex; flex-direction: column; align-items: center; gap: 8px; font-size: 14.5px; font-weight: 700; letter-spacing: -.02em; }
+  .quick .ic { width: 48px; height: 48px; border-radius: 50%; background: var(--court-soft); color: var(--court); display: flex; align-items: center; justify-content: center; }
+  .quick .out { position: absolute; top: 9px; right: 9px; width: 14px; height: 14px; color: var(--faint); }
+  .quick-note { margin: 8px 4px 0; font-size: 13px; color: var(--faint); }
+
+  .foot { margin-top: 30px; display: flex; flex-direction: column; align-items: center; gap: 14px; }
+  .opbtn { width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; gap: 4px; }
+  .opbtn i { width: 3px; height: 3px; border-radius: 50%; background: #c3ccc6; }
+  .foot small { font-size: 11px; font-weight: 700; letter-spacing: .2em; color: var(--faint); }
+
+  /* 운영자 메뉴 시트 */
+  .dim { position: absolute; inset: 0; background: rgba(8,20,15,.5); z-index: 5; display: flex; align-items: flex-end; }
+  .sheet { width: 100%; background: var(--card); border-radius: 26px 26px 0 0; padding: 10px 18px 26px; }
+  .sheet .grab { width: 40px; height: 4px; border-radius: 4px; background: var(--line); margin: 0 auto 14px; }
+  .sheet h3 { font-size: 17px; font-weight: 800; margin: 0 2px 6px; }
+  .sheet a { display: flex; align-items: center; gap: 12px; min-height: 66px; padding: 8px 2px; border-bottom: 1px solid var(--line); }
+  .sheet a .ic { width: 42px; height: 42px; border-radius: 50%; background: var(--court-soft); color: var(--court); display: flex; align-items: center; justify-content: center; }
+  .sheet a b { display: block; font-size: 16px; font-weight: 700; }
+  .sheet a span span { display: block; font-size: 13.5px; color: var(--sub); }
+  .sheet a > svg.i { margin-left: auto; width: 18px; height: 18px; color: var(--faint); }
+  .sheet .close { width: 100%; min-height: 52px; margin-top: 16px; border-radius: 16px; background: var(--bg); font-size: 16px; font-weight: 700; color: var(--sub); }
+
+  /* ══════════ 대회보기 ══════════ */
+  .e-head { background: var(--court); color: #fff; padding: 16px 12px 14px 8px; display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
+  .e-head .back { width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; border-radius: 50%; }
+  .e-head .back svg { transform: rotate(180deg); width: 20px; height: 20px; }
+  .e-head .t { flex: 1; min-width: 0; }
+  .e-head h1 { font-size: 18px; font-weight: 800; letter-spacing: -.03em; line-height: 1.25; }
+  .e-head .t span { display: block; font-size: 14px; color: rgba(255,255,255,.75); }
+  .e-head .badge { flex-shrink: 0; }
+
+  .sticky { position: sticky; top: 0; z-index: 2; background: var(--bg); padding: 12px 16px 10px; }
+  .divs { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; margin: 0 -16px; padding: 0 16px; }
+  .divs::-webkit-scrollbar { display: none; }
+  .divs button { flex-shrink: 0; min-height: 44px; padding: 0 16px; border-radius: 999px; border: 1.5px solid var(--line); background: var(--card); font-size: 15px; font-weight: 700; color: var(--sub); white-space: nowrap; }
+  .divs button[aria-pressed="true"] { background: var(--court); border-color: var(--court); color: #fff; }
+  .tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3px; margin-top: 10px; background: var(--card); border-radius: 16px; padding: 4px; }
+  .tabs button { min-height: 46px; border-radius: 12px; font-size: 15px; font-weight: 700; color: var(--sub); letter-spacing: -.02em; }
+  .tabs button[aria-selected="true"] { background: var(--court); color: #fff; }
+  .search { margin-top: 10px; display: flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 14px; background: var(--card); border: 1.5px solid var(--line); border-radius: 14px; color: var(--faint); }
+  .search svg { width: 19px; height: 19px; }
+  .search input { flex: 1; min-width: 0; border: 0; outline: 0; background: none; font: inherit; font-size: 16px; color: var(--ink); }
+  .search:focus-within { border-color: var(--court-2); }
+
+  .pane { padding: 4px 16px 28px; }
+  .card { background: var(--card); border-radius: 20px; overflow: hidden; }
+  .card + .card { margin-top: 10px; }
+  .card-h { display: flex; align-items: center; justify-content: space-between; padding: 12px 16px 8px; }
+  .card-h b { font-size: 17px; font-weight: 800; letter-spacing: -.03em; }
+  .card-h span { font-size: 13.5px; color: var(--sub); }
+  .sub-h { margin: 18px 4px 8px; font-size: 15px; font-weight: 800; color: var(--sub); }
+  .sub-h:first-child { margin-top: 6px; }
+
+  /* 조편성 */
+  .team { display: flex; align-items: center; gap: 12px; min-height: 58px; padding: 8px 16px; border-top: 1px solid var(--line); }
+  .team .no { width: 26px; height: 26px; border-radius: 50%; background: var(--court-soft); color: var(--court); font-size: 13.5px; font-weight: 800; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .team .who { flex: 1; min-width: 0; font-size: 16px; font-weight: 700; }
+  .team .who small { display: block; font-size: 13.5px; font-weight: 500; color: var(--sub); }
+  .seed { font-size: 12px; font-weight: 800; padding: 3px 8px; border-radius: 999px; background: var(--ball); color: var(--court); flex-shrink: 0; }
+
+  /* 순위표 */
+  table { width: 100%; border-collapse: collapse; font-size: 15.5px; }
+  th { font-size: 13px; font-weight: 700; color: var(--sub); padding: 6px 4px; text-align: center; }
+  th:nth-child(2) { text-align: left; }
+  td { padding: 11px 4px; border-top: 1px solid var(--line); text-align: center; }
+  td:first-child, th:first-child { padding-left: 16px; width: 46px; }
+  td:last-child, th:last-child { padding-right: 16px; }
+  td:nth-child(2) { text-align: left; font-weight: 700; }
+  td:nth-child(2) small { display: block; font-size: 13px; font-weight: 500; color: var(--sub); }
+  .rk { display: inline-flex; width: 26px; height: 26px; border-radius: 50%; align-items: center; justify-content: center; font-size: 13.5px; font-weight: 800; background: var(--bg); color: var(--sub); }
+  .rk.up { background: var(--court); color: var(--ball); }
+  .note { padding: 9px 16px 12px; border-top: 1px solid var(--line); font-size: 13px; color: var(--faint); }
+  .seg { display: grid; grid-template-columns: 1fr 1fr; gap: 3px; background: var(--court-soft); border-radius: 14px; padding: 3px; margin-bottom: 10px; }
+  .seg button { min-height: 42px; border-radius: 11px; font-size: 15px; font-weight: 700; color: var(--sub); }
+  .seg button[aria-pressed="true"] { background: var(--card); color: var(--court); }
+
+  /* 경기 카드 (토너먼트·결과) */
+  .match { background: var(--card); border-radius: 18px; padding: 4px 14px; }
+  .match + .match { margin-top: 8px; }
+  .match .side { display: flex; align-items: center; gap: 10px; min-height: 50px; }
+  .match .side + .side { border-top: 1px solid var(--line); }
+  .match .who { flex: 1; min-width: 0; font-size: 15.5px; font-weight: 600; color: var(--sub); }
+  .match .who small { font-size: 13px; font-weight: 500; }
+  .match .sc { font-size: 20px; font-weight: 800; color: var(--faint); width: 24px; text-align: center; }
+  .match .win .who { color: var(--ink); font-weight: 800; }
+  .match .win .sc { color: var(--court); }
+  .match .tbd .who { color: var(--faint); font-weight: 500; }
+  .match .foot-l { display: flex; align-items: center; gap: 6px; padding: 7px 0 9px; border-top: 1px solid var(--line); font-size: 13.5px; color: var(--sub); }
+  .tag { font-size: 12.5px; font-weight: 800; padding: 3px 9px; border-radius: 999px; }
+  .tag.live { background: #fdeceA; color: var(--live); }
+  .tag.wait { background: var(--wait-soft); color: var(--wait); }
+  .tag.done { background: var(--court-soft); color: var(--court); }
+
+  /* 대회 목록 */
+  .ev { display: flex; align-items: center; gap: 10px; background: var(--card); border-radius: 20px; padding: 14px 12px 14px 16px; }
+  .ev + .ev { margin-top: 8px; }
+  .ev .t { flex: 1; min-width: 0; }
+  .ev .row1 { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .ev h2 { margin-top: 7px; font-size: 17.5px; font-weight: 800; letter-spacing: -.03em; line-height: 1.3; }
+  .ev .meta { margin-top: 2px; font-size: 14.5px; color: var(--sub); }
+  .ev .chips { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 9px; }
+  .ev .chips span { font-size: 13px; font-weight: 600; padding: 3px 10px; border-radius: 999px; background: var(--court-soft); color: var(--court); }
+  .ev > svg.i { width: 18px; height: 18px; color: var(--faint); }
+  .ev.now { background: var(--court); color: #fff; }
+  .ev.now .meta { color: rgba(255,255,255,.78); }
+  .ev.now .chips span { background: rgba(255,255,255,.14); color: #fff; }
+  .ev.now > svg.i { color: var(--ball); }
+  .ev.lock { opacity: .6; }
+  .tag.type { background: var(--bg); color: var(--sub); }
+  .ev.now .tag.type { background: rgba(255,255,255,.16); color: #fff; }
+  .ev.now .tag.live { background: #fff; }
+  .tag.lock { background: var(--bg); color: var(--faint); }
+
+  /* 코트현황 */
+  .livebar { display: flex; align-items: center; gap: 8px; margin: 6px 0 10px; padding: 12px 14px; border-radius: 16px; background: #fdeceA; color: #8f2419; font-size: 15px; font-weight: 700; }
+  .livebar i { width: 9px; height: 9px; border-radius: 50%; background: var(--live); animation: pulse 1.4s ease-in-out infinite; }
+  .court { background: var(--card); border-radius: 20px; padding: 13px 16px 12px; }
+  .court + .court { margin-top: 10px; }
+  .court .ch { display: flex; align-items: center; gap: 8px; }
+  .court .ch b { font-size: 17px; font-weight: 800; letter-spacing: -.03em; margin-right: auto; }
+  .court .now { margin-top: 9px; font-size: 16px; font-weight: 700; line-height: 1.4; }
+  .court .now em { font-style: normal; color: var(--faint); font-weight: 600; margin: 0 6px; }
+  .court .next { margin-top: 9px; padding-top: 9px; border-top: 1px dashed var(--line); font-size: 14.5px; color: var(--sub); }
+  .court .next b { display: inline-block; min-width: 52px; margin-right: 4px; font-weight: 700; color: var(--court); }
+  .court.idle .now { color: var(--faint); font-weight: 600; }
+  .refresh { margin-top: 14px; text-align: center; font-size: 13px; color: var(--faint); }
+</style>
+</head>
+<body>
+<div class="stage">
+
+  <!-- 시안 전환 도구 -->
+  <div class="demo"><span>화면</span>
+    <div id="pick-screen">
+      <button data-v="home" aria-pressed="true">첫 화면</button>
+      <button data-v="list" aria-pressed="false">대회 목록</button>
+      <button data-v="event" aria-pressed="false">대회 상세</button>
+    </div>
+  </div>
+  <div class="demo" id="demo-state"><span>대회 상태</span>
+    <div id="pick-state">
+      <button data-v="live" aria-pressed="true">대회 당일</button>
+      <button data-v="upcoming" aria-pressed="false">대회 전</button>
+      <button data-v="none" aria-pressed="false">대회 없음</button>
+    </div>
+  </div>
+
+  <div class="phone" id="phone">
+
+    <!-- ═══════ 첫 화면 ═══════ -->
+    <div class="scroll" id="scr-home">
+      <header class="h-head">
+        <h1 class="t"><img src="jta-logo.png" alt="제주시테니스협회" width="394" height="269"></h1>
+        <span class="app">대회 진행</span>
+        <button class="hbtn press" id="bigtext" aria-pressed="false" aria-label="글씨 크게 보기">가<sup>+</sup></button>
+      </header>
+
+      <main class="home zoomable">
+        <!-- 대회 카드 -->
+        <div class="event" id="ev-card">
+          <svg class="deco" viewBox="0 0 230 230"><rect x="30" y="30" width="170" height="170"/><path d="M30 115h170M72 30v170M158 30v170M72 115h86"/></svg>
+          <div class="top">
+            <span class="badge live" data-s="live"><i></i>진행 중</span>
+            <span class="badge" data-s="upcoming" hidden>대회 예정</span>
+            <span class="dday tnum" data-s="upcoming" hidden>D-6</span>
+          </div>
+          <h2 data-s="live upcoming">2027 봄맞이 동호인 테니스대회</h2>
+          <p class="meta tnum" data-s="live upcoming">개인전 · 2027.03.14 (일)</p>
+          <h2 data-s="none" hidden>다음 대회를 기다리고 있습니다</h2>
+          <p class="meta" data-s="none" hidden>대회가 등록되면 여기에 표시됩니다.</p>
+          <div class="stats tnum" data-s="live">
+            <div><span>진행 경기</span><b>8</b></div>
+            <div><span>사용 코트</span><b>8<small> / 10</small></b></div>
+            <div><span>참가팀</span><b>96</b></div>
+          </div>
+          <div class="stats tnum" data-s="upcoming" hidden>
+            <div><span>참가팀</span><b>96</b></div>
+            <div><span>코트</span><b>10</b></div>
+            <div><span>부서</span><b>6</b></div>
+          </div>
+        </div>
+
+        <!-- 당일에만: 코트 현황 바로가기 (새로 제안) -->
+        <a class="big lime press" href="#" data-s="live" data-go="courts">
+          <span class="ic"><svg class="i" viewBox="0 0 24 24"><rect x="3.5" y="4" width="17" height="16" rx="1.5"/><path d="M3.5 12h17M8 4v16M16 4v16M8 12h8"/></svg></span>
+          <span class="t"><b>코트 현황</b><span>지금 어느 코트에서 누가 치는지</span></span>
+          <svg class="i" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg>
+        </a>
+
+        <a class="big press" href="#" data-list>
+          <span class="ic"><svg class="i" viewBox="0 0 24 24"><path d="M3 5h5v5H3M3 14h5v5H3M8 7.5h4v9H8M12 12h4"/><rect x="16" y="9.5" width="5" height="5" rx="1"/></svg></span>
+          <span class="t"><b>대회 목록</b><span>조편성 · 토너먼트 · 경기 결과</span></span>
+          <svg class="i" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg>
+        </a>
+        <a class="big press" href="#">
+          <span class="ic"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M5.6 5.7A9 9 0 0 1 8 12a9 9 0 0 1-2.4 6.3M18.4 5.7A9 9 0 0 0 16 12a9 9 0 0 0 2.4 6.3"/></svg></span>
+          <span class="t"><b>내 경기</b><span>점수 입력 · 알림 받기 · 오더 제출</span></span>
+          <svg class="i" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg>
+        </a>
+
+        <h2 class="sec-h">회원 서비스</h2>
+        <div class="quick">
+          <a class="press" href="#"><svg class="i out" viewBox="0 0 24 24"><path d="M7 17 17 7M9 7h8v8"/></svg>
+            <span class="ic"><svg class="i" viewBox="0 0 24 24"><path d="M4 10v4a1 1 0 0 0 1 1h2l8 4V5L7 9H5a1 1 0 0 0-1 1Z"/><path d="M18.5 9a4 4 0 0 1 0 6M8 15v3.5a1.5 1.5 0 0 0 3 0V16.5"/></svg></span>공지사항</a>
+          <a class="press" href="#"><svg class="i out" viewBox="0 0 24 24"><path d="M7 17 17 7M9 7h8v8"/></svg>
+            <span class="ic"><svg class="i" viewBox="0 0 24 24"><rect x="5" y="4.5" width="14" height="16.5" rx="2"/><path d="M9 4.5V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v.5a1 1 0 0 1-1 1h-4a1 1 0 0 1-1-1ZM9 11.5l2 2 4-4M9 17h6"/></svg></span>신청 확인</a>
+          <a class="press" href="#"><svg class="i out" viewBox="0 0 24 24"><path d="M7 17 17 7M9 7h8v8"/></svg>
+            <span class="ic"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg></span>선수 조회</a>
+        </div>
+        <p class="quick-note">제주시테니스앱으로 이동합니다.</p>
+
+        <div class="foot">
+          <button class="opbtn" id="op-open" aria-label="메뉴"><i></i><i></i><i></i></button>
+          <small>JEJUSI TENNIS ASSOCIATION</small>
+        </div>
+      </main>
+    </div>
+
+    <!-- 운영자 메뉴 시트 -->
+    <div class="dim" id="op-sheet" hidden>
+      <div class="sheet" role="dialog" aria-modal="true" aria-label="운영자 메뉴">
+        <div class="grab"></div>
+        <h3>운영자 전용</h3>
+        <a href="#"><span class="ic"><svg class="i" viewBox="0 0 24 24"><rect x="3.5" y="4" width="17" height="16" rx="1.5"/><path d="M3.5 12h17M8 4v16M16 4v16M8 12h8"/></svg></span><span><b>현장 경기관리</b><span>경기장 PIN으로 코트 보기 · 점수 입력</span></span><svg class="i" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></a>
+        <a href="#"><span class="ic"><svg class="i" viewBox="0 0 24 24"><circle cx="8" cy="15" r="4.5"/><path d="m11.3 11.7 8.2-8.2M16 7l3 3M13.5 9.5l2 2"/></svg></span><span><b>관리자 모드</b><span>마스터 PIN으로 점수 조정 · 코트 배정</span></span><svg class="i" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></a>
+        <a href="#"><span class="ic"><svg class="i" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="12.5" rx="2"/><path d="M8.5 20.5h7M12 17v3.5"/></svg></span><span><b>대회 운영 대시보드</b><span>팀 관리 · 조편성 · 전체 관리</span></span><svg class="i" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></a>
+        <button class="close" id="op-close">닫기</button>
+      </div>
+    </div>
+
+    <!-- ═══════ 대회 목록 ═══════ -->
+    <div id="scr-list" hidden style="flex:1;display:flex;flex-direction:column;min-height:0">
+      <header class="e-head">
+        <button class="back" data-back="home" aria-label="뒤로"><svg class="i" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button>
+        <div class="t"><h1>대회 목록</h1></div>
+      </header>
+      <div class="scroll">
+        <div class="pane zoomable" style="padding-top:14px">
+          <h3 class="sub-h">오늘</h3>
+          <a class="ev now press" href="#" data-go="groups">
+            <span class="t">
+              <span class="row1"><span class="tag live">진행 중</span><span class="tag type">개인전</span></span>
+              <h2>2027 봄맞이 동호인 테니스대회</h2>
+              <p class="meta tnum">3월 14일 (일) · 연정테니스장</p>
+              <span class="chips"><span>남자 5점부</span><span>남자 4점부</span><span>남자 3점부</span><span>여자 3점부</span><span>혼합복식</span></span>
+            </span>
+            <svg class="i" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg>
+          </a>
+
+          <h3 class="sub-h">다가오는 대회</h3>
+          <a class="ev press" href="#" data-go="groups">
+            <span class="t">
+              <span class="row1"><span class="tag wait">D-6</span><span class="tag type">단체전</span></span>
+              <h2>2027 클럽대항 단체전</h2>
+              <p class="meta tnum">3월 20일 (토) · 회천테니스장</p>
+              <span class="chips"><span>1부</span><span>2부</span><span>여성부</span></span>
+            </span>
+            <svg class="i" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg>
+          </a>
+          <a class="ev press" href="#" data-go="groups">
+            <span class="t">
+              <span class="row1"><span class="tag wait">D-7</span><span class="tag type">단체전</span></span>
+              <h2>2027 클럽대항 단체전</h2>
+              <p class="meta tnum">3월 21일 (일) · 회천테니스장</p>
+              <span class="chips"><span>3부</span></span>
+            </span>
+            <svg class="i" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg>
+          </a>
+          <div class="ev lock">
+            <span class="t">
+              <span class="row1"><span class="tag lock">준비 중</span><span class="tag type">개인전</span></span>
+              <h2>2027 주니어 테니스대회</h2>
+              <p class="meta tnum">4월 11일 (일) · 연정테니스장</p>
+            </span>
+            <svg class="i" viewBox="0 0 24 24"><rect x="5.5" y="10.5" width="13" height="10" rx="2"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/></svg>
+          </div>
+
+          <h3 class="sub-h">지난 대회</h3>
+          <a class="ev press" href="#" data-go="results">
+            <span class="t">
+              <span class="row1"><span class="tag done">완료</span><span class="tag type">개인전</span></span>
+              <h2>2026 송년 동호인 테니스대회</h2>
+              <p class="meta tnum">2026년 12월 13일 · 연정테니스장</p>
+            </span>
+            <svg class="i" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg>
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════ 대회 상세 ═══════ -->
+    <div id="scr-event" hidden style="flex:1;display:flex;flex-direction:column;min-height:0">
+      <header class="e-head">
+        <button class="back" data-back="list" aria-label="뒤로"><svg class="i" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button>
+        <div class="t"><h1>2027 봄맞이 동호인 테니스대회</h1><span class="tnum">개인전 · 2027.03.14 (일)</span></div>
+        <span class="badge live"><i></i>진행 중</span>
+      </header>
+
+      <div class="scroll">
+        <div class="sticky">
+          <div class="divs" id="divs">
+            <button aria-pressed="true">남자 5점부</button><button aria-pressed="false">남자 4점부</button><button aria-pressed="false">남자 3점부</button><button aria-pressed="false">여자 3점부</button><button aria-pressed="false">혼합복식</button>
+          </div>
+          <div class="tabs" id="tabs" role="tablist">
+            <button role="tab" data-v="groups" aria-selected="true">조편성</button>
+            <button role="tab" data-v="tournament" aria-selected="false">토너먼트</button>
+            <button role="tab" data-v="results" aria-selected="false">경기결과</button>
+            <button role="tab" data-v="courts" aria-selected="false">코트현황</button>
+          </div>
+          <label class="search" id="search"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg><input type="search" placeholder="이름 검색 (선수 또는 클럽)" aria-label="이름 검색"></label>
+        </div>
+
+        <!-- 조편성 -->
+        <div class="pane zoomable" data-pane="groups">
+          <div class="card">
+            <div class="card-h"><b>1조</b><span>3팀</span></div>
+            <div class="team"><span class="no">1</span><span class="who">김도현 / 박지훈<small>한라클럽 · 오름클럽</small></span><span class="seed">시드 1</span></div>
+            <div class="team"><span class="no">2</span><span class="who">이승우 / 정민재<small>바당클럽</small></span></div>
+            <div class="team"><span class="no">3</span><span class="who">최현석 / 강태윤<small>돌담클럽 · 한라클럽</small></span></div>
+          </div>
+          <div class="card">
+            <div class="card-h"><b>2조</b><span>3팀</span></div>
+            <div class="team"><span class="no">1</span><span class="who">윤성호 / 임재영<small>오름클럽</small></span><span class="seed">시드 2</span></div>
+            <div class="team"><span class="no">2</span><span class="who">한지섭 / 오준혁<small>올레클럽</small></span></div>
+            <div class="team"><span class="no">3</span><span class="who">서동민 / 문기태<small>바당클럽 · 돌담클럽</small></span></div>
+          </div>
+          <div class="card">
+            <div class="card-h"><b>3조</b><span>3팀</span></div>
+            <div class="team"><span class="no">1</span><span class="who">장우진 / 신예찬<small>한라클럽</small></span></div>
+            <div class="team"><span class="no">2</span><span class="who">권태호 / 배상윤<small>올레클럽 · 오름클럽</small></span></div>
+            <div class="team"><span class="no">3</span><span class="who">송민규 / 조현우<small>돌담클럽</small></span></div>
+          </div>
+        </div>
+
+        <!-- 토너먼트 -->
+        <div class="pane zoomable" data-pane="tournament" hidden>
+          <h3 class="sub-h">8강</h3>
+          <div class="match">
+            <div class="side win"><span class="who">김도현 / 박지훈 <small>한라·오름</small></span><span class="sc tnum">6</span></div>
+            <div class="side"><span class="who">한지섭 / 오준혁 <small>올레</small></span><span class="sc tnum">3</span></div>
+            <div class="foot-l"><span class="tag done">완료</span>3번 코트</div>
+          </div>
+          <div class="match">
+            <div class="side"><span class="who">장우진 / 신예찬 <small>한라</small></span><span class="sc tnum">4</span></div>
+            <div class="side"><span class="who">윤성호 / 임재영 <small>오름</small></span><span class="sc tnum">4</span></div>
+            <div class="foot-l"><span class="tag live">진행 중</span>5번 코트</div>
+          </div>
+          <div class="match">
+            <div class="side"><span class="who">이승우 / 정민재 <small>바당</small></span><span class="sc"></span></div>
+            <div class="side"><span class="who">권태호 / 배상윤 <small>올레·오름</small></span><span class="sc"></span></div>
+            <div class="foot-l"><span class="tag wait">대기</span>5번 코트 · 다음 순서</div>
+          </div>
+          <h3 class="sub-h">4강</h3>
+          <div class="match">
+            <div class="side"><span class="who">김도현 / 박지훈 <small>한라·오름</small></span><span class="sc"></span></div>
+            <div class="side tbd"><span class="who">8강 2경기 승자</span><span class="sc"></span></div>
+            <div class="foot-l"><span class="tag wait">대기</span>상대 미정</div>
+          </div>
+          <h3 class="sub-h">결승</h3>
+          <div class="match">
+            <div class="side tbd"><span class="who">4강 1경기 승자</span><span class="sc"></span></div>
+            <div class="side tbd"><span class="who">4강 2경기 승자</span><span class="sc"></span></div>
+          </div>
+        </div>
+
+        <!-- 경기결과 -->
+        <div class="pane zoomable" data-pane="results" hidden>
+          <div class="seg" id="seg"><button aria-pressed="true" data-v="st">조별 순위</button><button aria-pressed="false" data-v="mt">경기별 결과</button></div>
+          <div data-seg="st">
+            <div class="card">
+              <div class="card-h"><b>1조</b><span>예선 완료</span></div>
+              <table class="tnum"><thead><tr><th>순위</th><th>팀</th><th>승</th><th>패</th><th>득실</th></tr></thead><tbody>
+                <tr><td><span class="rk up">1</span></td><td>김도현 / 박지훈<small>한라 · 오름</small></td><td>2</td><td>0</td><td>+7</td></tr>
+                <tr><td><span class="rk up">2</span></td><td>이승우 / 정민재<small>바당</small></td><td>1</td><td>1</td><td>+1</td></tr>
+                <tr><td><span class="rk">3</span></td><td>최현석 / 강태윤<small>돌담 · 한라</small></td><td>0</td><td>2</td><td>-8</td></tr>
+              </tbody></table>
+              <p class="note">녹색 순위는 본선 진출 · 순위: 승수 → 승자승 → 게임 득실</p>
+            </div>
+            <div class="card">
+              <div class="card-h"><b>2조</b><span>1경기 남음</span></div>
+              <table class="tnum"><thead><tr><th>순위</th><th>팀</th><th>승</th><th>패</th><th>득실</th></tr></thead><tbody>
+                <tr><td><span class="rk">1</span></td><td>윤성호 / 임재영<small>오름</small></td><td>1</td><td>0</td><td>+4</td></tr>
+                <tr><td><span class="rk">2</span></td><td>한지섭 / 오준혁<small>올레</small></td><td>1</td><td>1</td><td>0</td></tr>
+                <tr><td><span class="rk">3</span></td><td>서동민 / 문기태<small>바당 · 돌담</small></td><td>0</td><td>1</td><td>-4</td></tr>
+              </tbody></table>
+            </div>
+          </div>
+          <div data-seg="mt" hidden>
+            <h3 class="sub-h">예선 1조</h3>
+            <div class="match">
+              <div class="side win"><span class="who">김도현 / 박지훈 <small>한라·오름</small></span><span class="sc tnum">6</span></div>
+              <div class="side"><span class="who">이승우 / 정민재 <small>바당</small></span><span class="sc tnum">3</span></div>
+            </div>
+            <div class="match">
+              <div class="side win"><span class="who">김도현 / 박지훈 <small>한라·오름</small></span><span class="sc tnum">6</span></div>
+              <div class="side"><span class="who">최현석 / 강태윤 <small>돌담·한라</small></span><span class="sc tnum">2</span></div>
+            </div>
+            <div class="match">
+              <div class="side"><span class="who">최현석 / 강태윤 <small>돌담·한라</small></span><span class="sc tnum">2</span></div>
+              <div class="side win"><span class="who">이승우 / 정민재 <small>바당</small></span><span class="sc tnum">6</span></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 코트현황 -->
+        <div class="pane zoomable" data-pane="courts" hidden>
+          <div class="livebar"><i></i>지금 8개 코트에서 경기 중</div>
+          <div class="court">
+            <div class="ch"><b>연정 1번 코트</b><span class="tag live">진행 중</span></div>
+            <p class="now">장우진 / 신예찬<em>vs</em>윤성호 / 임재영</p>
+            <p class="next"><b>다음</b>이승우 / 정민재 vs 권태호 / 배상윤</p>
+            <p class="next" style="border-top:0;margin-top:3px;padding-top:0"><b>그다음</b>남자 4점부 8강 3경기</p>
+          </div>
+          <div class="court">
+            <div class="ch"><b>연정 2번 코트</b><span class="tag live">진행 중</span></div>
+            <p class="now">한지섭 / 오준혁<em>vs</em>서동민 / 문기태</p>
+            <p class="next"><b>다음</b>송민규 / 조현우 vs 권태호 / 배상윤</p>
+          </div>
+          <div class="court idle">
+            <div class="ch"><b>연정 3번 코트</b><span class="tag wait">비어 있음</span></div>
+            <p class="now">배정된 경기가 없습니다</p>
+          </div>
+          <p class="refresh">30초마다 자동으로 새로 고칩니다</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const press = (group, btn, attr = 'aria-pressed') => $$('button', group).forEach(b => b.setAttribute(attr, b === btn));
+
+  function showScreen(v) {
+    $('#scr-home').hidden = v !== 'home';
+    $('#scr-event').hidden = v !== 'event';
+    $('#scr-list').hidden = v !== 'list';
+    $('#demo-state').style.visibility = v === 'home' ? 'visible' : 'hidden';
+    press($('#pick-screen'), $(`#pick-screen [data-v="${v}"]`));
+    $('#op-sheet').hidden = true;
+  }
+  function showState(v) {
+    $$('#scr-home [data-s]').forEach(el => el.hidden = !el.dataset.s.split(' ').includes(v));
+    press($('#pick-state'), $(`#pick-state [data-v="${v}"]`));
+  }
+  function showTab(v) {
+    $$('[data-pane]').forEach(p => p.hidden = p.dataset.pane !== v);
+    press($('#tabs'), $(`#tabs [data-v="${v}"]`), 'aria-selected');
+    $('#search').hidden = v === 'courts';
+  }
+
+  $('#pick-screen').onclick = e => e.target.dataset.v && showScreen(e.target.dataset.v);
+  $('#pick-state').onclick = e => e.target.dataset.v && showState(e.target.dataset.v);
+  $('#tabs').onclick = e => e.target.dataset.v && showTab(e.target.dataset.v);
+  $('#divs').onclick = e => e.target.tagName === 'BUTTON' && press($('#divs'), e.target);
+  $('#seg').onclick = e => {
+    if (!e.target.dataset.v) return;
+    press($('#seg'), e.target);
+    $$('[data-seg]').forEach(p => p.hidden = p.dataset.seg !== e.target.dataset.v);
+  };
+  $$('[data-go]').forEach(a => a.onclick = e => { e.preventDefault(); showScreen('event'); showTab(a.dataset.go); });
+  $$('[data-back]').forEach(b => b.onclick = () => showScreen(b.dataset.back));
+  $$('[data-list]').forEach(a => a.onclick = e => { e.preventDefault(); showScreen('list'); });
+  $('#bigtext').onclick = e => {
+    const on = $('#phone').classList.toggle('big');
+    e.currentTarget.setAttribute('aria-pressed', on);
+  };
+  $('#op-open').onclick = () => $('#op-sheet').hidden = false;
+  $('#op-close').onclick = () => $('#op-sheet').hidden = true;
+  $('#op-sheet').onclick = e => { if (e.target.id === 'op-sheet') $('#op-sheet').hidden = true; };
+  $$('a[href="#"]:not([data-go]):not([data-list])').forEach(a => a.addEventListener('click', e => e.preventDefault()));
+</script>
+</body>
+</html>

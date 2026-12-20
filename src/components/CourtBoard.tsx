@@ -1,4 +1,5 @@
 'use client'
+import Icon from '@/components/Icon'
 import React, { useEffect, useState, useCallback, useRef } from 'react'
 import { supabase } from '@/lib/supabase'
 import { groupPlaceholders } from '@/lib/tournament'
@@ -33,6 +34,11 @@ function roundLabel(round: string): string {
   }
   return map[round] || round
 }
+
+// 날짜·장소 선택 버튼
+const FILTER_CHIP = 'min-h-[38px] px-3.5 rounded-full border-[1.5px] text-[14px] font-bold'
+const FILTER_ON = 'bg-ink border-ink text-white'
+const FILTER_OFF = 'bg-white border-line text-sub'
 
 export default function CourtBoard({ eventId, initialDate }: { eventId: string; initialDate?: string }) {
   const [matches, setMatches]       = useState<CourtMatch[]>([])
@@ -313,17 +319,19 @@ export default function CourtBoard({ eventId, initialDate }: { eventId: string; 
     return { isLive, allDone, urgency, posLabel }
   })() : null
 
-  if (loading) return <p className="text-center py-10 text-stone-400">불러오는 중...</p>
-  if (!courts.length) return <p className="text-center py-10 text-stone-400">아직 코트 배정이 없습니다.</p>
+  if (loading) return <p className="text-center py-10 text-faint">불러오는 중...</p>
+  if (!courts.length) return <p className="text-center py-10 text-faint">아직 코트 배정이 없습니다.</p>
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-3 text-body">
       {/* 헤더 */}
-      <div className="flex items-center justify-between flex-wrap gap-2">
-        <h3 className="font-bold text-lg">코트 현황</h3>
+      <div className="flex items-center justify-between flex-wrap gap-2 px-1">
+        <h3 className="font-extrabold text-[19px] tracking-tight text-ink">코트 현황</h3>
         <div className="flex items-center gap-2">
-          <span className="text-xs text-stone-400">🔄 {lastUpdate.toLocaleTimeString('ko-KR')} 업데이트</span>
-          <button onClick={loadData} className="text-xs px-2 py-1 bg-stone-100 rounded-lg hover:bg-stone-200">새로고침</button>
+          <span className="tnum text-[13px] text-faint">{lastUpdate.toLocaleTimeString('ko-KR')} 업데이트</span>
+          <button onClick={loadData} className="press inline-flex items-center gap-1 min-h-[36px] px-3 bg-white rounded-full text-[13px] font-bold text-sub">
+            <Icon name="refresh" size={14} />새로고침
+          </button>
         </div>
       </div>
 
@@ -332,17 +340,17 @@ export default function CourtBoard({ eventId, initialDate }: { eventId: string; 
         const uniqueDates = [...new Set(Object.values(divMatchDates))].sort()
         if (uniqueDates.length < 2) return null
         return (
-          <div className="bg-white rounded-xl border p-3">
+          <div className="bg-white rounded-[18px] px-3.5 py-3">
             <div className="flex items-center gap-2 flex-wrap">
-              <span className="text-xs text-stone-500 font-medium whitespace-nowrap">📅 날짜:</span>
+              <span className="inline-flex items-center gap-1 text-[13px] text-sub font-bold whitespace-nowrap"><Icon name="calendar" size={15} />날짜</span>
               {uniqueDates.map(date => {
                 const label = new Date(date).toLocaleDateString('ko-KR', { month: 'numeric', day: 'numeric', weekday: 'short' })
                 const divsOnDate = Object.entries(divMatchDates)
                   .filter(([, d]) => d === date).map(([id]) => id)
                 return (
-                  <button key={date} onClick={() => { setDateFilter(date); setVenueFilter('ALL') }}
-                    className={`px-3 py-1.5 rounded-lg text-xs font-medium border transition-all ${dateFilter === date ? 'bg-blue-600 text-white border-blue-600' : 'bg-white text-stone-600 border-stone-300 hover:border-blue-400'}`}>
-                    {label} <span className="opacity-70">({divsOnDate.length}부문)</span>
+                  <button key={date} onClick={() => { setDateFilter(date); setVenueFilter('ALL') }} aria-pressed={dateFilter === date}
+                    className={`${FILTER_CHIP} ${dateFilter === date ? FILTER_ON : FILTER_OFF}`}>
+                    {label} <span className="opacity-70 font-semibold">({divsOnDate.length}부문)</span>
                   </button>
                 )
               })}
@@ -353,16 +361,16 @@ export default function CourtBoard({ eventId, initialDate }: { eventId: string; 
 
       {/* 장소 선택 탭 */}
       {allVenues.length > 1 && (
-        <div className="bg-white rounded-xl border p-3">
+        <div className="bg-white rounded-[18px] px-3.5 py-3">
           <div className="flex items-center gap-2 flex-wrap">
-            <span className="text-xs text-stone-500 font-medium whitespace-nowrap">📍 장소:</span>
-            <button onClick={() => setVenueFilter('ALL')}
-              className={`px-3 py-1.5 rounded-lg text-xs font-medium border transition-all ${venueFilter === 'ALL' ? 'bg-[#2d5016] text-white border-[#2d5016]' : 'bg-white text-stone-600 border-stone-300 hover:border-[#2d5016]'}`}>
+            <span className="inline-flex items-center gap-1 text-[13px] text-sub font-bold whitespace-nowrap"><Icon name="pin" size={15} />장소</span>
+            <button onClick={() => setVenueFilter('ALL')} aria-pressed={venueFilter === 'ALL'}
+              className={`${FILTER_CHIP} ${venueFilter === 'ALL' ? FILTER_ON : FILTER_OFF}`}>
               전체
             </button>
             {allVenues.map(venue => (
-              <button key={venue} onClick={() => setVenueFilter(venue)}
-                className={`px-3 py-1.5 rounded-lg text-xs font-medium border transition-all ${venueFilter === venue ? 'bg-[#2d5016] text-white border-[#2d5016]' : 'bg-white text-stone-600 border-stone-300 hover:border-[#2d5016]'}`}>
+              <button key={venue} onClick={() => setVenueFilter(venue)} aria-pressed={venueFilter === venue}
+                className={`${FILTER_CHIP} ${venueFilter === venue ? FILTER_ON : FILTER_OFF}`}>
                 {venue}
               </button>
             ))}
@@ -371,62 +379,64 @@ export default function CourtBoard({ eventId, initialDate }: { eventId: string; 
       )}
 
       {/* 이름 검색 */}
-      <div className="bg-white rounded-xl border p-4">
-        <div className="text-xs font-bold text-stone-500 mb-2">🔍 팀명으로 내 코트 찾기</div>
+      <div className="bg-white rounded-[18px] p-3.5">
+        <div className="text-[13.5px] font-bold text-sub mb-2 px-0.5">팀명으로 내 코트 찾기</div>
         <div className="relative">
           <div className="flex gap-2">
-            <div className="relative flex-1">
+            <div className="relative flex-1 min-w-0">
               <input ref={inputRef} type="text" value={query}
                 onChange={e => handleQuery(e.target.value)}
                 onKeyDown={e => { if (e.key === 'Enter') doSearch(); if (e.key === 'Escape') setShowSugg(false) }}
                 onFocus={() => suggestions.length > 0 && setShowSugg(true)}
                 placeholder="팀명 입력 (예: 한라산, 탐라)"
-                className="w-full border border-stone-300 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-[#2d5016]" />
+                className="w-full min-h-[46px] border-[1.5px] border-line rounded-[14px] px-3.5 text-base text-body placeholder:text-faint focus:outline-none focus:border-ink2" />
               {showSugg && suggestions.length > 0 && (
-                <div ref={suggRef} className="absolute top-full left-0 right-0 bg-white border border-stone-200 rounded-xl shadow-lg z-20 mt-1 overflow-hidden">
+                <div ref={suggRef} className="absolute top-full left-0 right-0 bg-white border border-line rounded-[14px] shadow-lg z-20 mt-1 overflow-hidden">
                   {suggestions.map(t => (
                     <button key={t} onClick={() => doSearch(t)}
-                      className="w-full px-4 py-2.5 text-left text-sm hover:bg-stone-50 border-b border-stone-50 last:border-0 transition-colors">
-                      🎾 {t}
+                      className="w-full px-4 py-3 text-left text-[15px] hover:bg-soft border-b border-line last:border-0 transition-colors">
+                      {t}
                     </button>
                   ))}
                 </div>
               )}
             </div>
-            <button onClick={() => doSearch()} className="px-4 py-2.5 bg-[#2d5016] text-white rounded-xl text-sm font-bold hover:bg-[#1e3a0f] transition-colors">검색</button>
+            <button onClick={() => doSearch()} className="press shrink-0 px-4 min-h-[46px] bg-ink text-white rounded-[14px] text-[15px] font-bold">검색</button>
             {query && (
-              <button onClick={() => { setQuery(''); setSugg([]); setSearchName(null); setShowSugg(false) }}
-                className="px-3 py-2.5 border border-stone-300 rounded-xl text-sm text-stone-400 hover:text-stone-600">✕</button>
+              <button onClick={() => { setQuery(''); setSugg([]); setSearchName(null); setShowSugg(false) }} aria-label="검색 지우기"
+                className="shrink-0 w-[46px] min-h-[46px] flex items-center justify-center border-[1.5px] border-line rounded-[14px] text-faint">
+                <Icon name="close" size={16} />
+              </button>
             )}
           </div>
         </div>
 
         {/* 검색 결과 요약 */}
         {searchResult && (
-          <div className={`mt-3 px-4 py-3 rounded-xl text-sm font-medium ${searchResult.court ? 'bg-blue-50 border border-blue-200 text-blue-800' : 'bg-red-50 border border-red-200 text-red-700'}`}>
+          <div className={`mt-3 px-3.5 py-3 rounded-[14px] text-[15px] font-medium ${searchResult.court ? 'bg-soft2 text-body' : 'bg-liveSoft text-[#8f2419]'}`}>
             {searchResult.court ? (
               <div className="flex items-center justify-between flex-wrap gap-2">
-                <div>
+                <div className="flex items-center flex-wrap gap-x-1.5">
                   <span className="font-bold">{searchResult.name}</span>
-                  <span className="mx-2 text-blue-400">→</span>
-                  <span className="font-black text-[#2d5016] text-base">📍 {searchResult.court}</span>
+                  <Icon name="chevron" size={14} className="text-faint" />
+                  <span className="inline-flex items-center gap-1 font-black text-ink text-[17px]"><Icon name="pin" size={16} />{searchResult.court}</span>
                   {searchInfo && (
-                    <span className="ml-2 text-blue-600 font-normal text-xs">({searchInfo.posLabel})</span>
+                    <span className="text-sub text-[13px]">({searchInfo.posLabel})</span>
                   )}
                 </div>
                 {searchInfo && (
-                  <span className={`px-3 py-1 rounded-full text-xs font-bold ${
-                    searchInfo.urgency === 2 ? 'bg-red-100 text-red-700' :
-                    searchInfo.urgency === 1 ? 'bg-amber-100 text-amber-700' :
-                                               'bg-green-100 text-green-700'
+                  <span className={`px-3 py-1 rounded-full text-[13px] font-extrabold ${
+                    searchInfo.urgency === 2 ? 'bg-live text-white' :
+                    searchInfo.urgency === 1 ? 'bg-waitSoft text-wait' :
+                                               'bg-white text-ink'
                   }`}>
                     {searchInfo.allDone
-                      ? '✅ 경기 완료'
+                      ? '경기 완료'
                       : searchInfo.isLive
-                      ? '🔴 지금 경기 중!'
+                      ? '지금 경기 중!'
                       : searchInfo.urgency === 2
-                        ? '⚡ 지금 내 차례!'
-                        : `⏳ ${searchInfo.posLabel} 대기 중`}
+                        ? '지금 내 차례!'
+                        : `${searchInfo.posLabel} 대기 중`}
                   </span>
                 )}
               </div>
@@ -438,7 +448,7 @@ export default function CourtBoard({ eventId, initialDate }: { eventId: string; 
       </div>
 
       {/* 코트 그리드 */}
-      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-2.5">
         {courts.map(court => {
           const cm      = (byCourt.get(court) || []).sort((a, b) => (a.court_order || 0) - (b.court_order || 0))
           const ci      = cm.findIndex(m => m.status === 'IN_PROGRESS')
@@ -456,29 +466,33 @@ export default function CourtBoard({ eventId, initialDate }: { eventId: string; 
           const startAt = notStarted ? (firstStart.byVenue[getVenueName(court)] || firstStart.event) : ''
 
           return (
-            <div key={court} className={`bg-white rounded-xl border overflow-hidden transition-all ${isSearchCourt ? 'ring-2 ring-blue-500 shadow-lg' : ''}`}>
-              <div className={`px-4 py-2.5 font-bold text-sm flex items-center justify-between ${allDone ? 'bg-stone-400 text-white' : ci >= 0 ? 'bg-red-700 text-white' : 'bg-[#2d5016] text-white'}`}>
-                <div className="flex items-center gap-2">
-                  <span>{court}</span>
-                  {ci >= 0 && !allDone && <span className="text-xs bg-white/20 px-1.5 py-0.5 rounded-full animate-pulse">LIVE</span>}
-                  {isSearchCourt && <span className="text-xs bg-blue-500 px-1.5 py-0.5 rounded-full font-normal">← 검색</span>}
+            <div key={court} className={`bg-white rounded-[20px] overflow-hidden transition-all ${isSearchCourt ? 'ring-[3px] ring-ball shadow-lg' : ''}`}>
+              <div className={`px-4 py-2.5 font-extrabold text-[16px] flex items-center justify-between ${allDone ? 'bg-faint text-white' : 'bg-ink text-white'}`}>
+                <div className="flex items-center gap-2 min-w-0">
+                  <span className="truncate">{court}</span>
+                  {ci >= 0 && !allDone && (
+                    <span className="inline-flex items-center gap-1 text-[12px] font-extrabold bg-white text-live px-2 py-0.5 rounded-full">
+                      <span className="w-1.5 h-1.5 rounded-full bg-live animate-pulse" />진행 중
+                    </span>
+                  )}
+                  {isSearchCourt && <span className="text-[12px] font-extrabold bg-ball text-ink px-2 py-0.5 rounded-full">검색</span>}
                 </div>
-                <span className="text-white/70 text-xs font-normal">{fc}/{tc} 완료</span>
+                <span className="tnum shrink-0 text-white/75 text-[13px] font-semibold">{fc}/{tc} 완료</span>
               </div>
               <div className="p-3 space-y-2">
                 {allDone ? (
-                  <div className="text-center py-4 text-stone-400"><div className="text-2xl mb-1">✅</div><div className="text-sm">모든 경기 완료</div></div>
+                  <div className="flex flex-col items-center gap-1.5 py-4 text-faint"><Icon name="check" size={24} /><div className="text-[15px] font-semibold">모든 경기 완료</div></div>
                 ) : (<>
                   {cur && (
-                    <CourtSlot label={startAt ? `⏰ 첫 경기 · ${startAt} 시작 예정` : '🔴 현재 경기'} labelColor="bg-red-50 text-red-700 border-red-200" match={deco(cur)}
+                    <CourtSlot label={startAt ? `첫 경기 · ${startAt} 시작 예정` : '현재 경기'} tone={startAt ? 'first' : 'live'} match={deco(cur)}
                       highlight={isSearchCourt && (cur.team_a_name.toLowerCase().includes((searchResult?.name||'').toLowerCase()) || cur.team_b_name.toLowerCase().includes((searchResult?.name||'').toLowerCase()))} />
                   )}
                   {w1 && (
-                    <CourtSlot label="🟡 다음 대기" labelColor="bg-amber-50 text-amber-700 border-amber-200" match={deco(w1)}
+                    <CourtSlot label="다음 대기" tone="next" match={deco(w1)}
                       highlight={isSearchCourt && (w1.team_a_name.toLowerCase().includes((searchResult?.name||'').toLowerCase()) || w1.team_b_name.toLowerCase().includes((searchResult?.name||'').toLowerCase()))} />
                   )}
                   {w2 && (
-                    <CourtSlot label="🟢 대기 2" labelColor="bg-green-50 text-green-700 border-green-200" match={deco(w2)}
+                    <CourtSlot label="대기 2" tone="later" match={deco(w2)}
                       highlight={isSearchCourt && (w2.team_a_name.toLowerCase().includes((searchResult?.name||'').toLowerCase()) || w2.team_b_name.toLowerCase().includes((searchResult?.name||'').toLowerCase()))} />
                   )}
                   {ai >= 0 && ai + 3 < cm.length && (
@@ -497,50 +511,55 @@ export default function CourtBoard({ eventId, initialDate }: { eventId: string; 
   )
 }
 
-function CourtSlot({ label, labelColor, match, highlight }: { label: string; labelColor: string; match: CourtMatch; highlight?: boolean }) {
+// 코트 카드 안의 경기 한 칸 — 현재(빨강) · 다음 대기(주황) · 대기 2(녹색) 구분은 색 점 + 바탕색으로
+const SLOT_TONE = {
+  live:  { box: 'bg-liveSoft', label: 'text-[#8f2419]', dot: 'bg-live animate-pulse' },
+  first: { box: 'bg-liveSoft', label: 'text-[#8f2419]', dot: '' },
+  next:  { box: 'bg-waitSoft', label: 'text-wait',      dot: 'bg-wait' },
+  later: { box: 'bg-soft2',    label: 'text-ink',       dot: 'bg-accent' },
+} as const
+
+const META_TAG = 'text-[12px] font-bold px-1.5 py-0.5 rounded-md'
+
+function TeamLine({ name }: { name: string }) {
+  if (name.includes('/')) {
+    return (
+      <div className="flex items-center gap-1 min-w-0">
+        <span className="font-bold text-[15.5px] truncate flex-1 min-w-0">{name.split('/')[0].trim()}</span>
+        <span className="text-faint text-xs flex-shrink-0">/</span>
+        <span className="font-bold text-[15.5px] truncate flex-1 min-w-0">{name.split('/').slice(1).join('/').trim()}</span>
+      </div>
+    )
+  }
+  return <div className="font-bold text-[15.5px] truncate">{name}</div>
+}
+
+function CourtSlot({ label, tone, match, highlight }: { label: string; tone: keyof typeof SLOT_TONE; match: CourtMatch; highlight?: boolean }) {
   const isTeam = match.is_team_tie
   const rLabel = roundLabel(match.round)
   const roundText = match.group_label ? `${rLabel} ${match.group_label}` : rLabel
+  const t = SLOT_TONE[tone]
   return (
-    <div className={`rounded-lg border p-2.5 ${highlight ? 'ring-2 ring-blue-400 ' : ''}${labelColor}`}>
+    <div className={`rounded-[14px] px-3 py-2.5 text-body ${t.box} ${highlight ? 'ring-[3px] ring-ball' : ''}`}>
       <div className="flex items-center justify-between mb-1.5 gap-1">
-        <span className="text-xs font-bold">{label}</span>
+        <span className={`inline-flex items-center gap-1.5 text-[13px] font-extrabold ${t.label}`}>
+          {tone === 'first' ? <Icon name="clock" size={14} /> : <span className={`w-2 h-2 rounded-full ${t.dot}`} />}
+          {label}
+        </span>
         <div className="flex items-center gap-1 flex-shrink-0">
-          {isTeam && (
-            <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-blue-600 text-white">단체</span>
-          )}
-          <span className={`text-[10px] font-semibold px-1.5 py-0.5 rounded ${isTeam ? 'bg-blue-100 text-blue-700' : 'bg-stone-100 text-stone-600'}`}>
-            {match.division_name}
-          </span>
-          <span className={`text-[10px] font-semibold px-1.5 py-0.5 rounded ${isTeam ? 'bg-blue-50 text-blue-600' : 'bg-amber-50 text-amber-700'}`}>
-            {roundText}
-          </span>
+          {isTeam && <span className={`${META_TAG} bg-ink text-white`}>단체</span>}
+          <span className={`${META_TAG} bg-white/80 text-sub`}>{match.division_name}</span>
+          <span className={`${META_TAG} bg-white/80 text-sub`}>{roundText}</span>
         </div>
       </div>
       <div className="flex items-center gap-2">
         <div className="flex-1 min-w-0">
-          {(match.team_a_name || 'TBD').includes('/') ? (
-            <div className="flex items-center gap-1 min-w-0">
-              <span className="font-bold text-sm truncate flex-1 min-w-0">{(match.team_a_name || 'TBD').split('/')[0].trim()}</span>
-              <span className="text-stone-300 text-xs flex-shrink-0">/</span>
-              <span className="font-bold text-sm truncate flex-1 min-w-0">{(match.team_a_name || 'TBD').split('/').slice(1).join('/').trim()}</span>
-            </div>
-          ) : (
-            <div className="font-bold text-sm truncate">{match.team_a_name || 'TBD'}</div>
-          )}
-          <div className="text-xs opacity-60">vs</div>
-          {(match.team_b_name || 'TBD').includes('/') ? (
-            <div className="flex items-center gap-1 min-w-0">
-              <span className="font-bold text-sm truncate flex-1 min-w-0">{(match.team_b_name || 'TBD').split('/')[0].trim()}</span>
-              <span className="text-stone-300 text-xs flex-shrink-0">/</span>
-              <span className="font-bold text-sm truncate flex-1 min-w-0">{(match.team_b_name || 'TBD').split('/').slice(1).join('/').trim()}</span>
-            </div>
-          ) : (
-            <div className="font-bold text-sm truncate">{match.team_b_name || 'TBD'}</div>
-          )}
+          <TeamLine name={match.team_a_name || 'TBD'} />
+          <div className="text-[13px] text-faint">vs</div>
+          <TeamLine name={match.team_b_name || 'TBD'} />
         </div>
         {match.score && (
-          <div className={`text-right flex-shrink-0 text-base font-bold ${isTeam ? 'text-blue-700' : ''}`}>
+          <div className="tnum text-right flex-shrink-0 text-lg font-black text-ink">
             {match.score}
           </div>
         )}
@@ -554,11 +573,11 @@ function RemainingMatches({ matches, searchName }: { matches: CourtMatch[]; sear
   if (!matches.length) return null
   return (
     <div>
-      <button onClick={() => setOpen(!open)} className="text-xs text-stone-400 hover:text-stone-600 w-full text-left py-1">
-        {open ? '▼' : '▶'} 이후 대기 {matches.length}경기
+      <button onClick={() => setOpen(!open)} aria-expanded={open} className="flex items-center gap-1 min-h-[36px] text-[13.5px] font-bold text-sub w-full text-left">
+        <Icon name={open ? 'chevronDown' : 'chevron'} size={14} />이후 대기 {matches.length}경기
       </button>
       {open && (
-        <div className="space-y-1 ml-3">
+        <div className="space-y-0.5 ml-1">
           {matches.map(m => {
             const isHit = searchName && (
               m.team_a_name.toLowerCase().includes(searchName.toLowerCase()) ||
@@ -567,15 +586,13 @@ function RemainingMatches({ matches, searchName }: { matches: CourtMatch[]; sear
             const rl = roundLabel(m.round)
             const rt = m.group_label ? `${rl} ${m.group_label}` : rl
             return (
-              <div key={m.id} className={`text-xs py-1 border-b border-stone-50 last:border-0 ${isHit ? 'font-bold text-blue-700 bg-blue-50 px-1 rounded' : ''}`}>
-                <span className="text-stone-400">{m.is_team_tie ? m.match_num : m.court_order}</span>{' '}
-                {m.is_team_tie && <span className="text-[10px] px-1 py-0.5 rounded mr-1 bg-blue-600 text-white font-bold">단체</span>}
-                <span className={`text-[10px] px-1 py-0.5 rounded mr-1 ${m.is_team_tie ? 'bg-blue-100 text-blue-700' : 'bg-stone-100 text-stone-600'}`}>
-                  {m.division_name}
-                </span>
-                <span className="text-[10px] px-1 py-0.5 rounded mr-1 bg-amber-50 text-amber-700">{rt}</span>
-                <span>{m.team_a_name}</span><span className="text-stone-300"> vs </span><span>{m.team_b_name}</span>
-                {isHit && <span className="ml-1 text-blue-500">← 검색한 팀</span>}
+              <div key={m.id} className={`text-[13.5px] leading-relaxed py-1.5 border-b border-line last:border-0 ${isHit ? 'font-bold text-ink bg-ball/40 px-1.5 rounded-md' : ''}`}>
+                <span className="tnum text-faint">{m.is_team_tie ? m.match_num : m.court_order}</span>{' '}
+                {m.is_team_tie && <span className={`${META_TAG} mr-1 bg-ink text-white`}>단체</span>}
+                <span className={`${META_TAG} mr-1 bg-page text-sub`}>{m.division_name}</span>
+                <span className={`${META_TAG} mr-1 bg-page text-sub`}>{rt}</span>
+                <span>{m.team_a_name}</span><span className="text-faint"> vs </span><span>{m.team_b_name}</span>
+                {isHit && <span className="ml-1 text-accent">검색한 팀</span>}
               </div>
             )
           })}
@@ -588,26 +605,24 @@ function RemainingMatches({ matches, searchName }: { matches: CourtMatch[]; sear
 function FinishedMatches({ matches }: { matches: CourtMatch[] }) {
   const [open, setOpen] = useState(false)
   return (
-    <div className="border-t border-stone-100 pt-2 mt-2">
-      <button onClick={() => setOpen(!open)} className="text-xs text-stone-400 hover:text-stone-600 w-full text-left">
-        {open ? '▼' : '▶'} 완료 {matches.length}경기
+    <div className="border-t border-line pt-1 mt-2">
+      <button onClick={() => setOpen(!open)} aria-expanded={open} className="flex items-center gap-1 min-h-[36px] text-[13.5px] font-bold text-faint w-full text-left">
+        <Icon name={open ? 'chevronDown' : 'chevron'} size={14} />완료 {matches.length}경기
       </button>
       {open && (
-        <div className="space-y-1 mt-1 ml-3">
+        <div className="space-y-0.5 ml-1">
           {matches.map(m => {
             const rl = roundLabel(m.round)
             const rt = m.group_label ? `${rl} ${m.group_label}` : rl
             return (
-              <div key={m.id} className="text-xs py-1 text-stone-400 border-b border-stone-50 last:border-0">
-                <span>{m.is_team_tie ? m.match_num : m.court_order}</span>{' '}
-                {m.is_team_tie && <span className="text-[10px] px-1 py-0.5 rounded mr-1 bg-blue-500 text-white font-bold">단체</span>}
-                <span className={`text-[10px] px-1 py-0.5 rounded mr-1 ${m.is_team_tie ? 'bg-blue-50 text-blue-600' : 'bg-stone-100 text-stone-500'}`}>
-                  {m.division_name}
-                </span>
-                <span className="text-[10px] px-1 py-0.5 rounded mr-1 bg-stone-50">{rt}</span>
+              <div key={m.id} className="text-[13.5px] leading-relaxed py-1.5 text-sub border-b border-line last:border-0">
+                <span className="tnum text-faint">{m.is_team_tie ? m.match_num : m.court_order}</span>{' '}
+                {m.is_team_tie && <span className={`${META_TAG} mr-1 bg-ink text-white`}>단체</span>}
+                <span className={`${META_TAG} mr-1 bg-page text-sub`}>{m.division_name}</span>
+                <span className={`${META_TAG} mr-1 bg-page text-sub`}>{rt}</span>
                 <span>{m.team_a_name} vs {m.team_b_name}</span>
-                {m.score && <span className={`font-bold ml-1 ${m.is_team_tie ? 'text-blue-600' : 'text-tennis-600'}`}>{m.score}</span>}
-                {m.ended_at && <span className="ml-1.5 text-stone-300">종료 {new Date(m.ended_at).toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Seoul' })}</span>}
+                {m.score && <span className="tnum font-extrabold ml-1 text-ink">{m.score}</span>}
+                {m.ended_at && <span className="tnum ml-1.5 text-faint">종료 {new Date(m.ended_at).toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Seoul' })}</span>}
               </div>
             )
           })}
