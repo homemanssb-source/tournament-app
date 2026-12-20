@@ -11,9 +11,9 @@ import { divisionTeamFormat } from '@/lib/league';
 interface Division { id: string; name: string; sort_order: number; }
 
 function getRankStyle(rank: number | null) {
-  if (rank === 1) return { bg: 'bg-yellow-50', text: 'text-yellow-700', icon: '🥇' };
-  if (rank === 2) return { bg: 'bg-gray-50', text: 'text-gray-600', icon: '🥈' };
-  if (rank === 3) return { bg: 'bg-orange-50', text: 'text-orange-600', icon: '🥉' };
+  if (rank === 1) return { bg: 'bg-waitSoft', text: 'text-wait', icon: '' };
+  if (rank === 2) return { bg: 'bg-soft', text: 'text-sub', icon: '' };
+  if (rank === 3) return { bg: 'bg-waitSoft', text: 'text-wait', icon: '' };
   return { bg: '', text: '', icon: '' };
 }
 
@@ -136,7 +136,7 @@ export default function TeamStandingsPanel({ eventId, selectedDiv, reloadKey = 0
         if (r && r.success === false) throw new Error(r.error || '순위 저장 실패');
         reseat = r?.reseat ?? null;
       }
-      if (reseat?.success === false && reseat.reseat_skipped) alert('⚠️ ' + reseat.error);
+      if (reseat?.success === false && reseat.reseat_skipped) alert('' + reseat.error);
       setManualModal(null); await loadData();
     } catch (err: any) { alert(err.message || '순위 저장 실패'); }
     finally { setSavingManual(false); }
@@ -164,28 +164,28 @@ export default function TeamStandingsPanel({ eventId, selectedDiv, reloadKey = 0
   return (
     <div id="standings" className="space-y-4 scroll-mt-4">
       <div className="flex items-center justify-between">
-        <h2 className="text-lg font-bold">📊 순위</h2>
+        <h2 className="text-lg font-bold">순위</h2>
         {adminToken ? (
           <button onClick={loadData} disabled={loading}
-            className="bg-gray-100 hover:bg-gray-200 px-4 py-2 rounded text-sm disabled:opacity-50">🔄 새로고침</button>
+            className="bg-soft2 hover:bg-soft2 px-4 py-2 rounded text-sm disabled:opacity-50">새로고침</button>
         ) : (
           <button onClick={handleRecalculate} disabled={recalculating || loading}
-            className="bg-gray-100 hover:bg-gray-200 px-4 py-2 rounded text-sm disabled:opacity-50">
-            {recalculating ? '계산중..' : '🔄 순위 재계산'}
+            className="bg-soft2 hover:bg-soft2 px-4 py-2 rounded text-sm disabled:opacity-50">
+            {recalculating ? '계산중..' : '순위 재계산'}
           </button>
         )}
       </div>
 
       {loading ? (
-        <div className="p-6 text-center text-gray-400 text-sm">순위 불러오는 중..</div>
+        <div className="p-6 text-center text-faint text-sm">순위 불러오는 중..</div>
       ) : (
         <>
           {hasTied && (
-            <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-4 flex items-start gap-3">
-              <span className="text-yellow-500 text-xl">⚠️</span>
+            <div className="bg-waitSoft border border-waitSoft rounded-lg p-4 flex items-start gap-3">
+              <span className="text-wait text-xl"></span>
               <div>
-                <p className="font-medium text-yellow-800">동률 팀이 있습니다</p>
-                <p className="text-sm text-yellow-700 mt-1">노란색 줄(동률 팀)을 눌러 순위를 직접 정해주세요.</p>
+                <p className="font-medium text-wait">동률 팀이 있습니다</p>
+                <p className="text-sm text-wait mt-1">노란색 줄(동률 팀)을 눌러 순위를 직접 정해주세요.</p>
               </div>
             </div>
           )}
@@ -201,10 +201,10 @@ export default function TeamStandingsPanel({ eventId, selectedDiv, reloadKey = 0
 
             return (
               <div key={key} className="bg-white rounded-lg border overflow-hidden">
-                <div className="bg-gray-50 px-4 py-3 font-semibold">{groupName}</div>
+                <div className="bg-soft px-4 py-3 font-semibold">{groupName}</div>
                 <div className="overflow-x-auto">
                   <table className="w-full text-sm">
-                    <thead className="bg-gray-50 border-t">
+                    <thead className="bg-soft border-t">
                       <tr>
                         <th className={`${cell} text-left w-16 whitespace-nowrap`}>순위</th>
                         <th className={`${cell} text-left`}>팀명</th>
@@ -219,14 +219,14 @@ export default function TeamStandingsPanel({ eventId, selectedDiv, reloadKey = 0
                     </thead>
                     <tbody className="divide-y">
                       {standings.length === 0 && (
-                        <tr><td colSpan={compact ? 6 : 9} className="px-4 py-6 text-center text-gray-400">데이터 없음</td></tr>
+                        <tr><td colSpan={compact ? 6 : 9} className="px-4 py-6 text-center text-faint">데이터 없음</td></tr>
                       )}
                       {standings.map(s => {
                         const isTied = s.is_tied;
                         const rs = getRankStyle(s.rank);
                         return (
                           <tr key={s.id}
-                            className={`${isTied ? 'bg-yellow-50 cursor-pointer hover:bg-yellow-100' : rs.bg ? rs.bg + ' ' : ''}`}
+                            className={`${isTied ? 'bg-waitSoft cursor-pointer hover:bg-waitSoft' : rs.bg ? rs.bg + ' ' : ''}`}
                             onClick={isTied ? () => openManualRank(s, standings) : undefined}>
                             <td className={cell}>
                               {s.rank !== null ? (
@@ -234,37 +234,37 @@ export default function TeamStandingsPanel({ eventId, selectedDiv, reloadKey = 0
                                   {rs.icon && <span className="text-base">{rs.icon}</span>}
                                   <span className={`font-bold text-lg ${rs.text}`}>{s.rank}</span>
                                 </span>
-                              ) : <span className="text-yellow-600 font-medium">-</span>}
+                              ) : <span className="text-wait font-medium">-</span>}
                             </td>
                             <td className={cell}>
                               <span className={`font-medium ${rs.text} ${compact ? 'whitespace-nowrap' : ''}`}>{s.club?.name || '-'}</span>
                               {/* 시드는 운영 대시보드(메인 관리자)에서만 — PIN 화면(adminToken)에는 숨김 */}
                               {!adminToken && s.club?.seed_number && (
-                                <span className="ml-2 text-xs bg-yellow-100 text-yellow-700 px-1.5 py-0.5 rounded">{s.club.seed_number}시드</span>
+                                <span className="ml-2 text-[13px] bg-waitSoft text-wait px-1.5 py-0.5 rounded">{s.club.seed_number}시드</span>
                               )}
                             </td>
                             {!compact && <td className="px-4 py-3 text-center">{s.played}</td>}
                             <td className={`${cell} text-center font-bold`}>
-                              <span className={s.won > 0 ? 'text-blue-600' : ''}>{s.won}</span>
+                              <span className={s.won > 0 ? 'text-ink' : ''}>{s.won}</span>
                             </td>
                             <td className={`${cell} text-center`}>
-                              <span className={s.lost > 0 ? 'text-red-500' : ''}>{s.lost}</span>
+                              <span className={s.lost > 0 ? 'text-live' : ''}>{s.lost}</span>
                             </td>
                             {!compact && <td className="px-4 py-3 text-center">{s.rubbers_for}</td>}
                             {!compact && <td className="px-4 py-3 text-center">{s.rubbers_against}</td>}
                             <td className={`${cell} text-center font-bold`}>
-                              <span className={s.rubber_diff > 0 ? 'text-green-600' : s.rubber_diff < 0 ? 'text-red-600' : ''}>
+                              <span className={s.rubber_diff > 0 ? 'text-accent' : s.rubber_diff < 0 ? 'text-live' : ''}>
                                 {s.rubber_diff > 0 ? '+' : ''}{s.rubber_diff}
                               </span>
                             </td>
                             <td className={`${cell} text-center whitespace-nowrap`}>
                               {s.rank_locked
-                                ? <span className="text-xs bg-green-100 text-green-700 px-2 py-1 rounded">확정 ✓</span>
+                                ? <span className="text-[13px] bg-soft2 text-accent px-2 py-1 rounded">확정 ✓</span>
                                 : isTied
-                                ? <span className="text-xs bg-yellow-100 text-yellow-700 px-2 py-1 rounded">동률 ⚠️</span>
+                                ? <span className="text-[13px] bg-waitSoft text-wait px-2 py-1 rounded">동률 </span>
                                 : s.played > 0
-                                ? <span className="text-xs bg-blue-100 text-blue-700 px-2 py-1 rounded">자동</span>
-                                : <span className="text-xs text-gray-400">대기</span>}
+                                ? <span className="text-[13px] bg-soft2 text-ink px-2 py-1 rounded">자동</span>
+                                : <span className="text-[13px] text-faint">대기</span>}
                             </td>
                           </tr>
                         );
@@ -277,7 +277,7 @@ export default function TeamStandingsPanel({ eventId, selectedDiv, reloadKey = 0
           })}
 
           {visible.length === 0 && (
-            <div className="text-center text-gray-400 py-6 text-sm">순위 데이터가 없습니다. 조편성(또는 풀리그)을 먼저 만들어주세요.</div>
+            <div className="text-center text-faint py-6 text-sm">순위 데이터가 없습니다. 조편성(또는 풀리그)을 먼저 만들어주세요.</div>
           )}
         </>
       )}
@@ -285,10 +285,10 @@ export default function TeamStandingsPanel({ eventId, selectedDiv, reloadKey = 0
       {/* 동률 수동 순위 모달 */}
       {manualModal && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50" onClick={() => setManualModal(null)}>
-          <div className="bg-white rounded-xl p-6 w-full max-w-md space-y-4" onClick={e => e.stopPropagation()}>
+          <div className="bg-white rounded-2xl p-6 w-full max-w-md space-y-4" onClick={e => e.stopPropagation()}>
             <h3 className="text-lg font-bold">동률 순위 결정</h3>
-            <div className="bg-yellow-50 rounded p-3 text-sm">
-              <p className="text-yellow-800">승수: {manualModal.club.won}승 · 득실차: {manualModal.club.rubber_diff > 0 ? '+' : ''}{manualModal.club.rubber_diff}</p>
+            <div className="bg-waitSoft rounded p-3 text-sm">
+              <p className="text-wait">승수: {manualModal.club.won}승 · 득실차: {manualModal.club.rubber_diff > 0 ? '+' : ''}{manualModal.club.rubber_diff}</p>
             </div>
             <div className="space-y-3">
               {[manualModal.club, ...manualModal.tiedWith].map(s => (
@@ -298,23 +298,23 @@ export default function TeamStandingsPanel({ eventId, selectedDiv, reloadKey = 0
                     <input type="number" min={1} value={manualRanks[s.club_id] || ''}
                       onChange={e => setManualRanks(prev => ({ ...prev, [s.club_id]: e.target.value }))}
                       placeholder="순위" className="border rounded px-3 py-2 w-20 text-center" />
-                    <span className="text-sm text-gray-400">위</span>
+                    <span className="text-sm text-faint">위</span>
                   </div>
                 </div>
               ))}
             </div>
             {!adminToken && <div>
-              <label className="block text-sm text-gray-600 mb-1">사유 (선택)</label>
+              <label className="block text-sm text-sub mb-1">사유 (선택)</label>
               <input value={manualNotes} onChange={e => setManualNotes(e.target.value)}
                 placeholder="수동 결정 이유" className="w-full border rounded px-3 py-2 text-sm" />
             </div>}
             <div className="flex gap-3 pt-2">
               <button onClick={handleSaveManualRanks} disabled={savingManual}
-                className="flex-1 bg-blue-600 text-white py-3 rounded-lg font-medium hover:bg-blue-700 disabled:opacity-50">
+                className="flex-1 bg-ink text-white py-3 rounded-lg font-medium hover:bg-ink2 disabled:opacity-50">
                 {savingManual ? '저장중...' : '순위 확정'}
               </button>
               <button onClick={() => setManualModal(null)}
-                className="flex-1 bg-gray-100 py-3 rounded-lg font-medium hover:bg-gray-200">취소</button>
+                className="flex-1 bg-soft2 py-3 rounded-lg font-medium hover:bg-soft2">취소</button>
             </div>
           </div>
         </div>

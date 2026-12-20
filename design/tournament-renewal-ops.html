@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>토너먼트 앱 리뉴얼 시안 — 2단계 현장 운영 (경기장 · 관리자 도구)</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+  :root {
+    --court: #0e3b2c; --court-2: #17523d; --accent: #17633f; --court-soft: #e6efe9; --ball: #d6e84a;
+    --bg: #f2f5f1; --card: #ffffff; --ink: #11241c; --sub: #55665d; --faint: #8a978f; --line: #dfe6e0;
+    --live: #d23b2a; --live-soft: #fdecea; --live-ink: #8f2419; --wait: #b96a10; --wait-soft: #fdf1df; --wait-ink: #7a4508;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    font-family: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;
+    font-size: 16px; line-height: 1.45; color: var(--ink); background: #d5dbd6;
+    -webkit-font-smoothing: antialiased; word-break: keep-all;
+  }
+  button, input, select { font: inherit; color: inherit; }
+  button { background: none; border: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  a { color: inherit; text-decoration: none; }
+  button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid var(--court-2); outline-offset: 2px; }
+  .tnum { font-variant-numeric: tabular-nums; }
+  svg.i { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
+  .press { transition: transform .15s ease; } .press:active { transform: scale(.975); }
+  @media (prefers-reduced-motion: reduce) { .press { transition: none; } .pulse { animation: none !important; } }
+  [hidden] { display: none !important; }
+  @keyframes pulse { 50% { opacity: .35; } }
+  .pulse { animation: pulse 1.4s ease-in-out infinite; }
+
+  /* ── 시안 전환 도구 (앱에는 없음) ── */
+  .stage { min-height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 18px 0 28px; }
+  .demo { display: flex; align-items: center; gap: 10px; font-size: 13px; color: #4a554f; flex-wrap: wrap; justify-content: center; padding: 0 10px; }
+  .demo div { display: flex; background: #c4ccc6; border-radius: 10px; padding: 3px; gap: 2px; flex-wrap: wrap; justify-content: center; }
+  .demo button { padding: 7px 11px; border-radius: 8px; font-size: 13px; font-weight: 600; color: #3b4640; }
+  .demo button[aria-pressed="true"] { background: #fff; color: var(--ink); }
+  .phone {
+    width: 390px; height: 844px; background: var(--bg); flex-shrink: 0; margin-top: 6px;
+    border-radius: 44px; overflow: hidden; position: relative; display: flex; flex-direction: column;
+    box-shadow: 0 0 0 10px #101513, 0 30px 60px rgba(16,21,19,.28);
+  }
+  .screen { flex: 1; min-height: 0; display: flex; flex-direction: column; position: relative; }
+  .scroll { flex: 1; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; }
+  .scroll::-webkit-scrollbar { display: none; }
+  @media (max-width: 480px) {
+    body { background: var(--bg); }
+    .stage { padding: 8px 0 0; justify-content: flex-start; gap: 6px; }
+    .phone { width: 100%; height: auto; min-height: 100dvh; border-radius: 0; box-shadow: none; margin-top: 8px; }
+  }
+
+  /* ── 공통 ── */
+  .tag { display: inline-flex; align-items: center; gap: 4px; font-size: 12.5px; font-weight: 800; padding: 3px 9px; border-radius: 999px; white-space: nowrap; }
+  .tag.live { background: var(--live-soft); color: var(--live); }
+  .tag.wait { background: var(--wait-soft); color: var(--wait); }
+  .tag.done { background: var(--court-soft); color: var(--court); }
+  .tag.plain { background: var(--bg); color: var(--sub); }
+  .tag.dark { background: var(--court); color: #fff; }
+  .tag.lime { background: var(--ball); color: var(--court); }
+  .btn { width: 100%; min-height: 54px; border-radius: 16px; font-size: 17px; font-weight: 800; letter-spacing: -.02em; display: flex; align-items: center; justify-content: center; gap: 8px; }
+  .btn.primary { background: var(--court); color: #fff; }
+  .btn.ghost { background: var(--bg); color: var(--sub); font-size: 15.5px; font-weight: 700; }
+  .pane { padding: 12px 14px 28px; }
+  .sec-h { margin: 18px 4px 8px; font-size: 15px; font-weight: 800; color: var(--sub); display: flex; align-items: center; gap: 6px; }
+  .sec-h:first-child { margin-top: 0; }
+
+  /* ── 로그인 (경기장 / 관리자) ── */
+  .login { padding: 8px 20px 28px; display: flex; flex-direction: column; align-items: center; }
+  .login .home { align-self: flex-start; display: inline-flex; align-items: center; gap: 4px; min-height: 44px; font-size: 15px; font-weight: 700; color: var(--sub); }
+  .login .home svg { width: 16px; height: 16px; }
+  .login .ic { margin-top: 18px; width: 72px; height: 72px; border-radius: 50%; background: var(--court); color: var(--ball); display: flex; align-items: center; justify-content: center; }
+  .login .ic svg { width: 34px; height: 34px; }
+  .login h1 { margin-top: 14px; font-size: 25px; font-weight: 800; letter-spacing: -.03em; }
+  .login .sub { margin-top: 3px; font-size: 15px; color: var(--sub); text-align: center; }
+  .evpill { margin-top: 16px; width: 100%; display: flex; align-items: center; gap: 10px; background: var(--card); border-radius: 16px; padding: 11px 12px 11px 14px; }
+  .evpill .t { flex: 1; min-width: 0; }
+  .evpill .t span { display: block; font-size: 13px; color: var(--sub); }
+  .evpill .t b { display: block; font-size: 15.5px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .evpill button { flex-shrink: 0; min-height: 36px; padding: 0 12px; border-radius: 999px; background: var(--court-soft); color: var(--court); font-size: 13.5px; font-weight: 700; }
+  .pinbox { margin-top: 16px; width: 100%; display: grid; gap: 10px; }
+  .pinbox input { width: 100%; height: 68px; border: 2px solid var(--line); border-radius: 18px; background: var(--card); text-align: center; font-size: 30px; font-weight: 800; letter-spacing: .45em; padding-left: .45em; outline: 0; }
+  .pinbox input::placeholder { color: #c3ccc6; letter-spacing: .3em; }
+  .roles { margin-top: 14px; display: flex; gap: 6px; }
+
+  /* ── 운영 화면 머리 ── */
+  .head { background: var(--court); color: #fff; flex-shrink: 0; }
+  .head .top { padding: 12px 12px 10px 16px; display: flex; align-items: center; gap: 8px; }
+  .head .t { flex: 1; min-width: 0; }
+  .head h1 { font-size: 18px; font-weight: 800; letter-spacing: -.03em; line-height: 1.25; display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+  .head .t > span { display: block; font-size: 13.5px; color: rgba(255,255,255,.75); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .role { font-size: 12px; font-weight: 800; padding: 2px 8px; border-radius: 999px; }
+  .role.venue { background: #f2a24a; color: #3a2204; }
+  .role.admin { background: #ff8a7a; color: #4a0e07; }
+  .head .ic-btn { width: 40px; height: 40px; border-radius: 50%; background: rgba(255,255,255,.14); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .head .out { font-size: 13.5px; font-weight: 700; color: rgba(255,255,255,.75); min-height: 40px; padding: 0 4px; flex-shrink: 0; }
+  .seg { margin: 0 14px 10px; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 4px; background: rgba(255,255,255,.12); border-radius: 14px; padding: 4px; }
+  .seg button { min-height: 40px; border-radius: 11px; font-size: 15px; font-weight: 700; color: rgba(255,255,255,.8); }
+  .seg button[aria-pressed="true"] { background: #fff; color: var(--court); font-weight: 800; }
+  .chips { display: flex; gap: 6px; overflow-x: auto; padding: 0 14px 10px; scrollbar-width: none; }
+  .chips::-webkit-scrollbar { display: none; }
+  .chips button { flex-shrink: 0; min-height: 34px; padding: 0 13px; border-radius: 999px; font-size: 13.5px; font-weight: 700; background: rgba(255,255,255,.14); color: #fff; white-space: nowrap; }
+  .chips button[aria-pressed="true"] { background: var(--ball); color: var(--court); }
+
+  /* 검색 */
+  .search { display: flex; align-items: center; gap: 8px; background: var(--card); border-radius: 16px; padding: 0 14px; height: 50px; color: var(--faint); }
+  .search input { flex: 1; min-width: 0; border: 0; outline: 0; background: none; font-size: 15.5px; color: var(--ink); }
+  .search input::placeholder { color: var(--faint); }
+
+  /* 배정 대기 (마스터 PIN) */
+  .unassigned { margin-top: 10px; background: var(--wait-soft); border-radius: 20px; padding: 14px; }
+  .unassigned .uh { display: flex; align-items: center; gap: 8px; }
+  .unassigned .uh b { flex: 1; font-size: 16px; font-weight: 800; color: var(--wait-ink); }
+  .unassigned .uh button { min-height: 40px; padding: 0 13px; border-radius: 999px; background: var(--court); color: #fff; font-size: 13.5px; font-weight: 800; }
+  .urow { margin-top: 8px; background: #fff; border-radius: 14px; padding: 11px 12px; }
+  .urow .m { display: flex; gap: 5px; flex-wrap: wrap; align-items: center; font-size: 13px; color: var(--sub); }
+  .urow .n { margin-top: 5px; font-size: 15px; font-weight: 700; }
+  .urow .n i { font-style: normal; font-weight: 500; color: var(--faint); margin: 0 5px; font-size: 13px; }
+  .urow .a { margin-top: 8px; display: flex; gap: 6px; }
+  .urow select { flex: 1; min-width: 0; height: 44px; border: 1.5px solid var(--line); border-radius: 12px; background: #fff; padding: 0 10px; font-size: 16px; }
+  .urow .a button { height: 44px; padding: 0 16px; border-radius: 12px; background: var(--court); color: #fff; font-size: 14.5px; font-weight: 800; }
+
+  /* 코트 카드 */
+  .court { margin-top: 12px; background: var(--card); border-radius: 22px; overflow: hidden; }
+  .court.live { box-shadow: 0 0 0 2.5px var(--live); }
+  .court .ch { display: flex; align-items: center; gap: 8px; padding: 12px 14px 12px 16px; background: var(--court); color: #fff; }
+  .court.live .ch { background: var(--live); }
+  .court .ch b { font-size: 18px; font-weight: 800; letter-spacing: -.02em; }
+  .court .ch .lv { font-size: 12px; font-weight: 800; padding: 2px 8px; border-radius: 999px; background: rgba(255,255,255,.25); }
+  .court .ch .pr { margin-left: auto; display: flex; align-items: center; gap: 8px; font-size: 13.5px; color: rgba(255,255,255,.85); }
+  .court .ch .bar { width: 52px; height: 6px; border-radius: 3px; background: rgba(255,255,255,.25); overflow: hidden; }
+  .court .ch .bar i { display: block; height: 100%; background: #fff; border-radius: 3px; }
+  .court .list { padding: 8px; display: grid; gap: 6px; }
+  .m { border-radius: 16px; padding: 11px 12px; background: var(--bg); }
+  .m.now { background: var(--live-soft); }
+  .m.first { background: var(--wait-soft); }
+  .m .r1 { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; font-size: 13px; color: var(--sub); }
+  .m .r1 .no { font-weight: 700; color: var(--faint); }
+  .m .r1 .st { font-weight: 800; }
+  .m.now .r1 .st { color: var(--live); } .m.first .r1 .st { color: var(--wait); }
+  .m .r1 .chip { font-size: 12.5px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: #fff; color: var(--sub); }
+  .m .teams { margin-top: 7px; display: grid; gap: 1px; }
+  .m .teams b { font-size: 15.5px; font-weight: 700; line-height: 1.3; }
+  .m .teams small { font-size: 12.5px; color: var(--faint); }
+  .m .acts { margin-top: 9px; display: flex; gap: 6px; align-items: center; }
+  .m .acts .go { min-height: 42px; padding: 0 14px; border-radius: 12px; font-size: 14.5px; font-weight: 800; display: inline-flex; align-items: center; gap: 6px; }
+  .m .acts .go.start { background: var(--live); color: #fff; }
+  .m .acts .go.score { background: var(--court); color: #fff; }
+  .m .acts .sp { flex: 1; }
+  .m .acts .ib { width: 42px; height: 42px; border-radius: 12px; background: #fff; color: var(--sub); display: flex; align-items: center; justify-content: center; }
+  .m .acts .ib svg { width: 18px; height: 18px; }
+  .lu { margin-left: 6px; font-size: 12px; font-weight: 800; padding: 1px 7px; border-radius: 999px; vertical-align: 1px; }
+  .lu.ok { background: var(--court-soft); color: var(--court); } .lu.no { background: var(--live-soft); color: var(--live); }
+  .fin { min-height: 40px; width: 100%; display: flex; align-items: center; gap: 4px; padding: 0 6px; font-size: 13.5px; font-weight: 700; color: var(--sub); }
+  .fin svg { width: 14px; height: 14px; }
+
+  /* 점수 입력 시트 */
+  .dim { position: absolute; inset: 0; background: rgba(16,21,19,.5); display: flex; align-items: flex-end; z-index: 5; }
+  .sheet { width: 100%; background: #fff; border-radius: 26px 26px 0 0; padding: 10px 18px 22px; }
+  .sheet .grab { width: 40px; height: 4px; border-radius: 2px; background: var(--line); margin: 0 auto 12px; }
+  .sheet .info { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 13.5px; color: var(--sub); }
+  .sheet .info b { font-size: 17px; font-weight: 800; color: var(--ink); }
+  .sheet .vs { margin: 16px 0; display: grid; grid-template-columns: 1fr auto 1fr; gap: 8px; align-items: center; text-align: center; font-size: 16.5px; font-weight: 800; }
+  .sheet .vs i { font-style: normal; font-size: 14px; color: var(--faint); }
+  .sheet label { display: block; font-size: 13.5px; font-weight: 700; color: var(--sub); margin-bottom: 6px; }
+  .sheet .score { width: 100%; height: 62px; border: 2px solid var(--line); border-radius: 16px; text-align: center; font-size: 28px; font-weight: 800; outline: 0; }
+  .sheet .score:focus { border-color: var(--court-2); }
+  .pick { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .pick button { min-height: 52px; padding: 4px 8px; border-radius: 14px; border: 1.5px solid var(--line); background: #fff; font-size: 15px; font-weight: 700; color: var(--sub); line-height: 1.25; }
+  .pick button[aria-pressed="true"] { background: var(--court); border-color: var(--court); color: #fff; }
+  .two { margin-top: 16px; display: grid; grid-template-columns: 1fr 1.8fr; gap: 8px; }
+
+  /* 관리자 도구 */
+  .tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  .tabs button { min-height: 62px; border-radius: 16px; background: var(--card); color: var(--sub); font-size: 13.5px; font-weight: 700; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; position: relative; }
+  .tabs button svg { width: 20px; height: 20px; }
+  .tabs button[aria-pressed="true"] { background: var(--court); color: #fff; }
+  .tabs button[aria-pressed="true"] svg { color: var(--ball); }
+  .tabs .cnt { position: absolute; top: 5px; right: 7px; min-width: 19px; height: 19px; padding: 0 5px; border-radius: 999px; background: var(--live); color: #fff; font-size: 12px; font-weight: 800; line-height: 19px; }
+  .row { display: block; width: 100%; text-align: left; background: var(--card); border-radius: 16px; padding: 12px 14px; }
+  .row + .row { margin-top: 6px; }
+  .row .r1 { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--sub); }
+  .row .r1 .tag:last-child { margin-left: auto; }
+  .row .n { margin-top: 5px; font-size: 15.5px; font-weight: 700; }
+  .row .n i { font-style: normal; font-weight: 500; color: var(--faint); margin: 0 5px; font-size: 13px; }
+  .note { margin-top: 8px; font-size: 13px; color: var(--faint); text-align: center; }
+  .box { background: var(--card); border-radius: 20px; padding: 14px 16px; }
+  .box + .box { margin-top: 8px; }
+  .box h3 { font-size: 15.5px; font-weight: 800; display: flex; align-items: center; gap: 7px; }
+  .box h3 svg { width: 18px; height: 18px; color: var(--accent); }
+  .box p { margin-top: 3px; font-size: 13.5px; color: var(--sub); }
+  .box.warn { background: var(--live-soft); } .box.warn h3, .box.warn h3 svg { color: var(--live-ink); } .box.warn p { color: var(--live-ink); opacity: .85; }
+  .box .pick { margin-top: 10px; }
+  .box.warn .pick button { border-color: transparent; color: var(--live); font-weight: 800; }
+  .box input.score, .box input.txt { margin-top: 10px; width: 100%; height: 54px; border: 1.5px solid var(--line); border-radius: 14px; text-align: center; font-size: 22px; font-weight: 800; outline: 0; }
+  .quick { margin-top: 6px; display: flex; gap: 6px; }
+  .quick button { min-height: 40px; padding: 0 12px; border-radius: 999px; background: var(--bg); font-size: 13.5px; font-weight: 700; color: var(--sub); }
+  .pinrow { display: flex; align-items: center; gap: 10px; background: var(--card); border-radius: 16px; padding: 10px 10px 10px 14px; }
+  .pinrow + .pinrow { margin-top: 6px; }
+  .pinrow .t { flex: 1; min-width: 0; }
+  .pinrow .t b { display: block; font-size: 15.5px; font-weight: 700; }
+  .pinrow .t span { display: block; font-size: 13px; color: var(--sub); }
+  .pinrow button { min-height: 44px; padding: 0 14px; border-radius: 12px; background: var(--court-soft); color: var(--court); font-size: 16px; font-weight: 800; display: inline-flex; align-items: center; gap: 6px; letter-spacing: .08em; }
+  .pinrow button svg { width: 17px; height: 17px; }
+</style>
+</head>
+<body>
+<div class="stage">
+
+  <div class="demo"><span>화면</span>
+    <div id="pick">
+      <button data-v="login" aria-pressed="true">① 로그인</button>
+      <button data-v="venue" aria-pressed="false">② 경기장 코트</button>
+      <button data-v="score" aria-pressed="false">③ 점수 입력</button>
+      <button data-v="admin" aria-pressed="false">④ 관리자 도구</button>
+      <button data-v="edit" aria-pressed="false">⑤ 경기 수정</button>
+      <button data-v="pins" aria-pressed="false">⑥ PIN 확인</button>
+    </div>
+  </div>
+  <div class="demo" id="role-demo" hidden><span>② 로그인 종류</span>
+    <div id="role-pick">
+      <button data-r="venue" aria-pressed="true">경기장 PIN</button>
+      <button data-r="admin" aria-pressed="false">마스터 PIN (배정·이동 가능)</button>
+    </div>
+  </div>
+
+  <div class="phone">
+
+    <!-- ═══════ ① 로그인 (/venue · /admin-pin) ═══════ -->
+    <div class="screen" data-screen="login">
+      <div class="scroll"><div class="login">
+        <a class="home" href="#"><svg class="i" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg>홈으로</a>
+        <span class="ic"><svg class="i" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="14" rx="1.5"/><path d="M12 5v14M3.5 12h17"/></svg></span>
+        <h1>부설 경기장 관리</h1>
+        <p class="sub">배정받은 경기장 PIN 6자리를 입력하세요</p>
+        <div class="evpill">
+          <span class="t"><span>대회 · 3-13 · 3-14</span><b>2027 봄맞이 동호인 테니스대회</b></span>
+          <button>대회 변경</button>
+        </div>
+        <div class="pinbox">
+          <input class="tnum" type="tel" inputmode="numeric" maxlength="6" placeholder="••••••" autocomplete="off" aria-label="경기장 PIN 6자리">
+          <button class="btn primary press" data-go="venue">경기장 로그인</button>
+        </div>
+        <p class="note" style="margin-top:22px">관리자 도구 로그인(마스터 PIN)도 같은 모양입니다.<br>제목만 "관리자 도구", 버튼은 "관리자 로그인"으로 나옵니다.</p>
+      </div></div>
+    </div>
+
+    <!-- ═══════ ② 경기장 코트 관리 (/venue/manage) ═══════ -->
+    <div class="screen" data-screen="venue" hidden>
+      <header class="head">
+        <div class="top">
+          <div class="t">
+            <h1>연정 테니스장 <span class="role venue" id="role-badge">경기장</span></h1>
+            <span>연정-1 · 연정-2 · 연정-3 · 연정-4</span>
+          </div>
+          <button class="ic-btn" aria-label="새로고침"><svg class="i" viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14.3-4.3L4 8.5M4 4v4.5h4.5M4 13a8 8 0 0 0 14.3 4.3L20 15.5M20 20v-4.5h-4.5"/></svg></button>
+          <button class="out" id="out-label">로그아웃</button>
+        </div>
+        <div class="seg"><button aria-pressed="true">코트</button><button aria-pressed="false">대진표</button></div>
+        <div class="chips"><button aria-pressed="true">전체</button><button aria-pressed="false">남자 5점부</button><button aria-pressed="false">남자 4점부</button><button aria-pressed="false">여자부</button></div>
+      </header>
+      <div class="scroll"><div class="pane">
+        <div class="search"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg>
+          <input type="search" placeholder="이름·클럽 검색 (어느 코트, 몇 번째인지)"></div>
+
+        <!-- 마스터 PIN 에서만 -->
+        <div class="unassigned" id="unassigned" hidden>
+          <div class="uh"><b>배정 대기 2경기</b><button>자동 배정 미리보기</button></div>
+          <div class="urow">
+            <div class="m" style="background:none;padding:0"><span class="tnum">#M-0031</span><span class="tag plain">남자 5점부</span><span class="tag wait">8강</span></div>
+            <div class="n">윤성호 / 임재영<i>vs</i>한지섭 / 오준혁</div>
+            <div class="a"><select><option>코트 선택...</option><option>연정-1</option><option>연정-2</option></select><button>배정</button></div>
+          </div>
+        </div>
+
+        <!-- 진행 중 코트 -->
+        <div class="court live">
+          <div class="ch"><b>연정-1</b><span class="lv pulse">LIVE</span>
+            <span class="pr tnum">3/8<span class="bar"><i style="width:37%"></i></span></span></div>
+          <div class="list">
+            <div class="m now">
+              <div class="r1"><span class="no tnum">#4</span><span class="st">진행 중</span><span class="chip">남자 5점부</span><span class="chip">예선 1조</span></div>
+              <div class="teams"><b>김도현 / 박지훈</b><small>vs</small><b>이승우 / 정민재</b></div>
+              <div class="acts"><button class="go score press" data-go="score">점수 입력</button><span class="sp"></span>
+                <button class="ib admin-only" hidden aria-label="코트·순서 지정"><svg class="i" viewBox="0 0 24 24"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11Z"/><circle cx="12" cy="10" r="2.3"/></svg></button></div>
+            </div>
+            <div class="m first">
+              <div class="r1"><span class="no tnum">#5</span><span class="st">다음</span><span class="chip">남자 5점부</span><span class="chip">예선 1조</span></div>
+              <div class="teams"><b>최현석 / 강태윤</b><small>vs</small><b>장우진 / 신예찬</b></div>
+              <div class="acts admin-only" hidden><span class="sp"></span>
+                <button class="ib" aria-label="위로"><svg class="i" viewBox="0 0 24 24"><path d="m5 15 7-7 7 7"/></svg></button>
+                <button class="ib" aria-label="아래로"><svg class="i" viewBox="0 0 24 24"><path d="m5 9 7 7 7-7"/></svg></button>
+                <button class="ib" aria-label="코트·순서 지정"><svg class="i" viewBox="0 0 24 24"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11Z"/><circle cx="12" cy="10" r="2.3"/></svg></button></div>
+            </div>
+            <button class="fin"><svg class="i" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg>완료 3경기</button>
+          </div>
+        </div>
+
+        <!-- 시작 전 코트 -->
+        <div class="court">
+          <div class="ch"><b>연정-2</b><span class="pr tnum">2/7<span class="bar"><i style="width:28%"></i></span></span></div>
+          <div class="list">
+            <div class="m first">
+              <div class="r1"><span class="no tnum">#3</span><span class="st">현재 대기</span><span class="chip">남자 4점부</span><span class="chip">예선 3조</span></div>
+              <div class="teams"><b>권태호 / 배상윤</b><small>vs</small><b>서민규 / 문지환</b></div>
+              <div class="acts"><button class="go start press"><svg class="i" viewBox="0 0 24 24" style="width:16px;height:16px"><path d="M8 5.5v13l10-6.5-10-6.5Z" fill="currentColor"/></svg>시작</button>
+                <button class="go press" style="background:#fff;color:var(--court)" data-go="score">점수 입력</button><span class="sp"></span></div>
+            </div>
+            <div class="m">
+              <div class="r1"><span class="no tnum">#4</span><span class="st">다음</span><span class="tag dark">단체</span><span class="chip">2부</span><span class="chip">예선 A조</span><span class="tag wait">오더 1/2</span></div>
+              <div class="teams"><b>한라클럽<span class="lu ok">오더 제출</span></b><small>vs</small><b>오름클럽<span class="lu no">오더 미제출</span></b></div>
+            </div>
+          </div>
+        </div>
+      </div></div>
+    </div>
+
+    <!-- ═══════ ③ 점수 입력 시트 ═══════ -->
+    <div class="screen" data-screen="score" hidden>
+      <header class="head"><div class="top"><div class="t"><h1>연정 테니스장 <span class="role venue">경기장</span></h1><span>연정-1 · 연정-2 · 연정-3 · 연정-4</span></div></div></header>
+      <div class="scroll"><div class="pane" style="opacity:.5">
+        <div class="court live"><div class="ch"><b>연정-1</b><span class="lv">LIVE</span></div>
+          <div class="list"><div class="m now"><div class="teams"><b>김도현 / 박지훈</b><small>vs</small><b>이승우 / 정민재</b></div></div></div></div>
+      </div></div>
+      <div class="dim"><div class="sheet">
+        <div class="grab"></div>
+        <div class="info"><b>연정-1</b><span class="tnum">#4</span><span class="tag live">진행 중</span><span>남자 5점부 · 예선 1조</span></div>
+        <div class="vs"><span>김도현 / 박지훈</span><i>VS</i><span>이승우 / 정민재</span></div>
+        <label for="sc">점수 (왼쪽 팀 : 오른쪽 팀)</label>
+        <input id="sc" class="score tnum" type="text" value="6:4" placeholder="예: 6:4">
+        <label style="margin-top:14px">승자</label>
+        <div class="pick" id="pick-win"><button aria-pressed="true">김도현 / 박지훈</button><button aria-pressed="false">이승우 / 정민재</button></div>
+        <div class="two"><button class="btn ghost" data-go="venue">취소</button><button class="btn primary press" data-go="venue">결과 저장</button></div>
+      </div></div>
+    </div>
+
+    <!-- ═══════ ④ 관리자 도구 (/admin-pin/manage) ═══════ -->
+    <div class="screen" data-screen="admin" hidden>
+      <header class="head"><div class="top">
+        <div class="t"><h1>관리자 도구 <span class="role admin">마스터</span></h1><span>2027 봄맞이 동호인 테니스대회 · 12시간 로그인</span></div>
+        <button class="out">로그아웃</button>
+      </div></header>
+      <div class="scroll"><div class="pane">
+        <div class="tabs">
+          <button aria-pressed="true"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.8"/><path d="M4.5 20.5a7.5 7.5 0 0 1 15 0"/></svg>개인전</button>
+          <button aria-pressed="false"><svg class="i" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.8a3.5 3.5 0 0 1 0 6.4M18 14.5a6.5 6.5 0 0 1 3.5 5.5"/></svg>단체전</button>
+          <button aria-pressed="false"><svg class="i" viewBox="0 0 24 24"><path d="M5 20V10M12 20V4M19 20v-7"/></svg>순위</button>
+          <button aria-pressed="false"><svg class="i" viewBox="0 0 24 24"><path d="M4 5h5v6h5M4 19h5v-6M14 11h6"/></svg>대진표</button>
+          <button aria-pressed="false"><svg class="i" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="14" rx="1.5"/><path d="M12 5v14M3.5 12h17"/></svg>코트</button>
+          <button aria-pressed="false" data-go="pins"><svg class="i" viewBox="0 0 24 24"><circle cx="8" cy="14" r="4"/><path d="m11 11 8.5-8.5M16 6l2.5 2.5"/></svg>PIN 확인</button>
+          <button aria-pressed="false"><svg class="i" viewBox="0 0 24 24"><rect x="5.5" y="10.5" width="13" height="10" rx="2"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/></svg>PIN 잠금<span class="cnt">2</span></button>
+        </div>
+
+        <div class="search" style="margin-top:10px"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg>
+          <input type="search" placeholder="팀명, 경기번호, 부서명 검색..."></div>
+        <p class="note">팀명·경기번호로 검색하거나 아래 경기를 누르세요 · 30초마다 새로고침</p>
+
+        <h2 class="sec-h"><span class="pulse" style="width:9px;height:9px;border-radius:50%;background:var(--live)"></span>진행 중 (2)</h2>
+        <button class="row press" data-go="edit"><div class="r1"><span class="tag dark">연정-1</span><span>남자 5점부 · 예선</span><span class="tag live">진행중</span></div>
+          <div class="n">김도현 / 박지훈<i>vs</i>이승우 / 정민재</div></button>
+        <button class="row press" data-go="edit"><div class="r1"><span class="tag dark">회천-2</span><span>여자부 · 예선</span><span class="tag live">진행중</span></div>
+          <div class="n">고은서 / 양지민<i>vs</i>부서연 / 현유나</div></button>
+
+        <h2 class="sec-h">코트별 다음 경기 (2)</h2>
+        <button class="row press" data-go="edit"><div class="r1"><span class="tag dark">연정-2</span><span>남자 4점부 · 예선</span><span class="tag wait">다음</span></div>
+          <div class="n">권태호 / 배상윤<i>vs</i>서민규 / 문지환</div></button>
+        <button class="row press" data-go="edit"><div class="r1"><span class="tag dark">연정-3</span><span>남자 5점부 · 예선</span><span class="tag wait">다음</span></div>
+          <div class="n">최현석 / 강태윤<i>vs</i>장우진 / 신예찬</div></button>
+      </div></div>
+    </div>
+
+    <!-- ═══════ ⑤ 경기 수정 (관리자) ═══════ -->
+    <div class="screen" data-screen="edit" hidden>
+      <header class="head"><div class="top">
+        <div class="t"><h1>관리자 도구 <span class="role admin">마스터</span></h1><span>개인전 · 경기 수정</span></div>
+        <button class="out" data-go="admin">목록으로</button>
+      </div></header>
+      <div class="scroll"><div class="pane">
+        <div class="box">
+          <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-size:13px;color:var(--sub)"><span class="tnum">M-0012</span><span class="tag plain">남자 5점부</span><span>예선</span><span class="tag wait"><svg class="i" viewBox="0 0 24 24" style="width:13px;height:13px"><rect x="5.5" y="10.5" width="13" height="10" rx="2"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/></svg>참가자 잠금</span></div>
+          <div class="sheet" style="padding:0;border-radius:0"><div class="vs" style="margin:12px 0 4px"><span>김도현 / 박지훈<small style="display:block;font-size:12.5px;color:var(--faint);font-weight:600">팀 A</small></span><i>VS</i><span>이승우 / 정민재<small style="display:block;font-size:12.5px;color:var(--faint);font-weight:600">팀 B</small></span></div></div>
+          <p style="text-align:center">현재: <b style="color:var(--ink)">6:4</b> → 승: 김도현 / 박지훈</p>
+        </div>
+
+        <div class="box">
+          <h3><svg class="i" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16v4ZM13.5 6.5l4 4"/></svg>결과 수정</h3>
+          <input class="score tnum" type="text" value="6:4" aria-label="점수">
+          <div class="quick"><button>w.o (불참)</button><button>도중 기권 (+ w.o)</button></div>
+          <p>불참: w.o · 도중 기권: 그때까지 점수 뒤에 w.o (예: 3:2 w.o)</p>
+          <div class="pick"><button aria-pressed="true">김도현 / 박지훈</button><button aria-pressed="false">이승우 / 정민재</button></div>
+          <button class="btn primary press" style="margin-top:10px;min-height:50px;font-size:16px">결과 저장</button>
+        </div>
+
+        <div class="box">
+          <h3><svg class="i" viewBox="0 0 24 24"><rect x="5.5" y="10.5" width="13" height="10" rx="2"/><path d="M8.5 10.5V7.5a3.5 3.5 0 0 1 6.8-1.2"/></svg>잠금 해제</h3>
+          <p>참가자가 넣은 결과를 지우고 다시 입력할 수 있게 합니다.</p>
+          <input class="txt" type="text" placeholder="해제 사유 (선택)" style="font-size:15.5px;font-weight:500;height:48px">
+          <button class="btn ghost press" style="margin-top:8px;min-height:48px">잠금 해제 + 결과 초기화</button>
+        </div>
+
+        <div class="box warn">
+          <h3><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="m6 6 12 12"/></svg>대회 중도 기권</h3>
+          <p>그 팀의 남은 경기를 모두 w.o (상대 승)로 처리합니다.</p>
+          <div class="pick"><button>김도현 / 박지훈 기권</button><button>이승우 / 정민재 기권</button></div>
+        </div>
+      </div></div>
+    </div>
+
+    <!-- ═══════ ⑥ PIN 확인 (관리자) ═══════ -->
+    <div class="screen" data-screen="pins" hidden>
+      <header class="head"><div class="top">
+        <div class="t"><h1>관리자 도구 <span class="role admin">마스터</span></h1><span>PIN 확인 (현장 안내용)</span></div>
+        <button class="out" data-go="admin">목록으로</button>
+      </div></header>
+      <div class="scroll"><div class="pane">
+        <div class="search"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg>
+          <input type="search" value="한라" placeholder="팀명, 클럽명, 대전번호..."></div>
+        <p class="note">검색한 뒤 오른쪽 버튼을 누르면 PIN이 보입니다</p>
+
+        <h2 class="sec-h">개인전 팀 (2)</h2>
+        <div class="pinrow"><span class="t"><b>김도현 / 박지훈</b><span>T-014 · 남자 5점부 · 한라</span></span>
+          <button class="tnum" data-pin="482915"><span>••••••</span><svg class="i" viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="2.8"/></svg></button></div>
+        <div class="pinrow"><span class="t"><b>최현석 / 강태윤</b><span>T-021 · 남자 5점부 · 돌담 · 한라</span></span>
+          <button class="tnum" data-pin="730264"><span>••••••</span><svg class="i" viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="2.8"/></svg></button></div>
+
+        <h2 class="sec-h">단체전 클럽 주장 (1)</h2>
+        <div class="pinrow"><span class="t"><b>한라클럽</b><span>2부 · 주장: 김도현</span></span>
+          <button class="tnum" data-pin="159037"><span>••••••</span><svg class="i" viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="2.8"/></svg></button></div>
+      </div></div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var all = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+
+  function show(v) {
+    all('[data-screen]').forEach(function (el) { el.hidden = el.dataset.screen !== v; });
+    all('#pick button').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.v === v); });
+    $('#role-demo').hidden = v !== 'venue';
+  }
+  $('#pick').onclick = function (e) { if (e.target.dataset.v) show(e.target.dataset.v); };
+  all('[data-go]').forEach(function (b) { b.addEventListener('click', function () { show(b.dataset.go); }); });
+  all('a[href="#"]').forEach(function (a) { a.addEventListener('click', function (e) { e.preventDefault(); }); });
+
+  // ② 경기장 PIN ↔ 마스터 PIN
+  $('#role-pick').onclick = function (e) {
+    var r = e.target.dataset.r; if (!r) return;
+    all('#role-pick button').forEach(function (b) { b.setAttribute('aria-pressed', b === e.target); });
+    var admin = r === 'admin';
+    $('#role-badge').textContent = admin ? '마스터 · 코트 관리' : '경기장';
+    $('#role-badge').className = 'role ' + (admin ? 'admin' : 'venue');
+    $('#out-label').textContent = admin ? '관리자 도구' : '로그아웃';
+    $('#unassigned').hidden = !admin;
+    all('.admin-only').forEach(function (el) { el.hidden = !admin; });
+  };
+
+  // 누르면 고르기
+  all('.pick, .seg, .chips, .tabs').forEach(function (g) {
+    g.addEventListener('click', function (e) {
+      var b = e.target.closest('button'); if (!b || !g.contains(b) || !b.hasAttribute('aria-pressed')) return;
+      all('button', g).forEach(function (x) { if (x.hasAttribute('aria-pressed')) x.setAttribute('aria-pressed', x === b); });
+    });
+  });
+
+  // ⑥ PIN 보기/가리기
+  all('[data-pin]').forEach(function (b) {
+    b.onclick = function () { var s = $('span', b); s.textContent = s.textContent === b.dataset.pin ? '••••••' : b.dataset.pin; };
+  });
+</script>
+</body>
+</html>

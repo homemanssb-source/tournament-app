@@ -37,10 +37,10 @@ export default function PlaceMatchSheet({
   const beforeOk = before === 'END' || queue.some(q => q.id === before)
   const slotBtn = (key: string, text: string) => (
     <button key={'slot-' + key} type="button" onClick={() => setBefore(key)}
-      className={`w-full text-left text-xs px-3 py-2 rounded-lg border-2 border-dashed transition-all ${
-        before === key ? 'border-green-600 bg-green-50 text-green-800 font-bold' : 'border-stone-200 text-stone-400 hover:border-stone-400'
+      className={`w-full text-left text-[13px] px-3 py-2 rounded-lg border-2 border-dashed transition-all ${
+        before === key ? 'border-accent bg-soft2 text-accent font-bold' : 'border-line text-faint hover:border-faint'
       }`}>
-      {before === key ? '✅ ' : '＋ '}{text}
+      {before === key ? '✓ ' : '＋ '}{text}
     </button>
   )
 
@@ -49,28 +49,28 @@ export default function PlaceMatchSheet({
       <div className="bg-white w-full sm:max-w-md rounded-t-2xl sm:rounded-2xl p-4 max-h-[88vh] overflow-y-auto" onClick={e => e.stopPropagation()}>
         <div className="flex items-start justify-between gap-2 mb-3">
           <div className="min-w-0">
-            <div className="text-xs text-stone-400">📍 코트 · 순서 지정</div>
-            <div className="text-sm font-bold text-stone-800 leading-snug break-keep">{title}</div>
-            <div className="text-[11px] text-stone-500 mt-0.5">
-              지금: {currentCourt || '미배정'}{isLive ? ' · 🔴 진행 중' : ''}
+            <div className="text-[13px] text-faint">코트 · 순서 지정</div>
+            <div className="text-sm font-bold text-body leading-snug break-keep">{title}</div>
+            <div className="text-[13px] text-sub mt-0.5">
+              지금: {currentCourt || '미배정'}{isLive ? ' · 진행 중' : ''}
             </div>
           </div>
-          <button onClick={onClose} className="text-stone-400 text-xl leading-none px-1">✕</button>
+          <button onClick={onClose} className="text-faint text-xl leading-none px-1">✕</button>
         </div>
 
         {isLive && onSetPending && (
           <button type="button" disabled={busy} onClick={onSetPending}
-            className="w-full mb-3 text-sm py-2 rounded-lg border border-orange-300 bg-orange-50 text-orange-700 font-semibold disabled:opacity-40">
-            ⏸ 자리는 그대로, 대기 상태로 되돌리기
+            className="w-full mb-3 text-sm py-2 rounded-lg border border-waitSoft bg-waitSoft text-wait font-semibold disabled:opacity-40">
+            자리는 그대로, 대기 상태로 되돌리기
           </button>
         )}
 
-        <label className="block text-xs font-semibold text-stone-600 mb-1">① 코트</label>
+        <label className="block text-[13px] font-semibold text-sub mb-1">① 코트</label>
         <div className="grid grid-cols-3 gap-1.5 mb-3">
           {courts.map(c => (
             <button key={c} type="button" onClick={() => { setCourt(c); setBefore('END') }}
-              className={`text-xs py-2 px-1 rounded-lg border transition-all truncate ${
-                court === c ? 'bg-[#2d5016] text-white border-[#2d5016] font-bold' : 'bg-white text-stone-700 border-stone-200 hover:border-stone-400'
+              className={`text-[13px] py-2 px-1 rounded-lg border transition-all truncate ${
+                court === c ? 'bg-ink text-white border-ink font-bold' : 'bg-white text-body border-line hover:border-faint'
               }`}>
               {c}{c === currentCourt ? ' •' : ''}
             </button>
@@ -79,15 +79,15 @@ export default function PlaceMatchSheet({
 
         {court && (
           <>
-            <label className="block text-xs font-semibold text-stone-600 mb-1">② 넣을 자리 ({court})</label>
+            <label className="block text-[13px] font-semibold text-sub mb-1">② 넣을 자리 ({court})</label>
             <div className="space-y-1 mb-3">
-              {queue.length === 0 && <div className="text-xs text-stone-400 px-1">남은 경기가 없는 코트입니다 — 첫 번째로 들어갑니다.</div>}
+              {queue.length === 0 && <div className="text-[13px] text-faint px-1">남은 경기가 없는 코트입니다 — 첫 번째로 들어갑니다.</div>}
               {queue.map((q, i) => (
                 <div key={q.id} className="space-y-1">
                   {q.status !== 'IN_PROGRESS' && slotBtn(q.id, `${i + 1}번째로 넣기`)}
-                  <div className={`text-xs px-3 py-1.5 rounded-lg border ${q.status === 'IN_PROGRESS' ? 'bg-red-50 border-red-200 text-red-700' : 'bg-stone-50 border-stone-200 text-stone-600'}`}>
-                    <span className="font-mono text-stone-400 mr-1">{i + 1}.</span>
-                    {q.status === 'IN_PROGRESS' && <span className="font-bold mr-1">🔴 진행 중</span>}
+                  <div className={`text-[13px] px-3 py-1.5 rounded-lg border ${q.status === 'IN_PROGRESS' ? 'bg-liveSoft border-liveSoft text-live' : 'bg-soft border-line text-sub'}`}>
+                    <span className="font-mono text-faint mr-1">{i + 1}.</span>
+                    {q.status === 'IN_PROGRESS' && <span className="font-bold mr-1">진행 중</span>}
                     {q.label}
                   </div>
                 </div>
@@ -96,7 +96,7 @@ export default function PlaceMatchSheet({
             </div>
 
             {isLive && (
-              <div className="mb-3 text-xs rounded-lg bg-orange-50 border border-orange-200 p-2.5 text-orange-800 space-y-1.5">
+              <div className="mb-3 text-[13px] rounded-lg bg-waitSoft border border-waitSoft p-2.5 text-wait space-y-1.5">
                 {targetLive ? (
                   <div>이 경기는 지금 '진행 중'이고 {court}에도 진행 중인 경기가 있습니다. <b>대기 상태로 바꿔서</b> 옮깁니다.</div>
                 ) : (
@@ -110,18 +110,18 @@ export default function PlaceMatchSheet({
           </>
         )}
 
-        {error && <div className="mb-3 text-xs text-red-600 whitespace-pre-line">❌ {error}</div>}
+        {error && <div className="mb-3 text-[13px] text-live whitespace-pre-line">{error}</div>}
 
         <div className="flex gap-2">
           {onUnassign && currentCourt && (
             <button type="button" disabled={busy} onClick={onUnassign}
-              className="text-xs px-3 py-2.5 rounded-lg border border-stone-300 text-stone-600 disabled:opacity-40">
+              className="text-[13px] px-3 py-2.5 rounded-lg border border-line text-sub disabled:opacity-40">
               배정 해제
             </button>
           )}
           <button type="button" disabled={busy || !court || !beforeOk}
             onClick={() => onPlace(court, before === 'END' ? null : before, setPending)}
-            className="flex-1 bg-[#2d5016] text-white text-sm font-bold py-2.5 rounded-lg disabled:opacity-40">
+            className="flex-1 bg-ink text-white text-sm font-bold py-2.5 rounded-lg disabled:opacity-40">
             {busy ? '저장 중…' : '이 자리에 넣기'}
           </button>
         </div>

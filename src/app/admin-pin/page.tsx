@@ -2,6 +2,7 @@
 import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
+import Icon from '@/components/Icon'
 import { supabase } from '@/lib/supabase'
 import { useEventSelect, EventChooser, EventBar } from '@/components/useEventSelect'
 
@@ -40,30 +41,31 @@ export default function AdminPinPage() {
     {...(needChoose ? {} : { title: '대회를 선택하세요', subtitle: '참가하는 대회를 눌러주세요.' })} />
 
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center p-4">
-      <Link href="/" className="text-stone-400 hover:text-stone-600 mb-8">← 홈으로</Link>
-
-      <div className="text-5xl mb-4">🛡️</div>
-      <h1 className="text-2xl font-bold mb-2">관리자 도구</h1>
-      <p className="text-stone-500 text-sm mb-8">마스터 PIN을 입력하세요 (12시간 유지)</p>
+    <div className="min-h-screen bg-page text-body flex flex-col items-center px-5 pt-2 pb-8">
+      <Link href="/" className="self-start inline-flex items-center gap-1 min-h-[44px] text-[15px] font-bold text-sub">
+        <Icon name="chevronLeft" size={16} />홈으로
+      </Link>
+      <span className="mt-[18px] w-[72px] h-[72px] rounded-full bg-red-700 text-white flex items-center justify-center">
+        <Icon name="shield" size={34} />
+      </span>
+      <h1 className="mt-3.5 text-[25px] font-extrabold tracking-tight">관리자 도구</h1>
+      <p className="mt-[3px] mb-4 text-[15px] text-sub text-center">마스터 PIN을 입력하세요 (12시간 유지)</p>
 
       <EventBar event={currentEvent} onChange={openChooser} canChange={canChange} />
-      <div className="w-full max-w-sm space-y-4">
+      <div className="w-full max-w-sm space-y-3">
         <input type="tel" value={pin}
           onChange={e => setPin(e.target.value.replace(/\D/g, ''))}
           onKeyDown={e => e.key === 'Enter' && handleSubmit()}
-          placeholder="마스터 PIN"
-          className="pin-input w-full" autoFocus />
+          placeholder="마스터 PIN" aria-label="마스터 PIN"
+          className="tnum w-full h-[68px] text-center text-[30px] font-extrabold bg-white border-2 border-line rounded-[18px] outline-none placeholder:text-[#c3ccc6] tracking-[0.3em] placeholder:tracking-normal placeholder:text-xl focus:border-red-700" autoFocus />
 
-        {error && <p className="text-red-500 text-sm text-center">{error}</p>}
+        {error && <p className="text-live text-sm font-semibold text-center">{error}</p>}
 
         <button onClick={handleSubmit} disabled={loading || !pin}
-          className="w-full bg-red-600 text-white font-bold py-3.5 rounded-xl hover:bg-red-700 disabled:opacity-50 transition-all">
+          className="press w-full min-h-[54px] rounded-2xl text-[17px] font-extrabold tracking-tight text-white disabled:opacity-40 bg-red-700">
           {loading ? '확인 중...' : '관리자 로그인'}
         </button>
       </div>
     </div>
   )
 }
-
-

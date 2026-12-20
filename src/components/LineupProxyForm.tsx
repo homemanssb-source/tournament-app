@@ -100,33 +100,33 @@ export default function LineupProxyForm({ tie, side, existing, submit, onClose, 
 
   return (
     <div className="fixed inset-0 z-50 bg-black/40 flex items-end sm:items-center justify-center" onClick={onClose}>
-      <div className="bg-gray-50 w-full sm:max-w-lg max-h-[90vh] overflow-y-auto rounded-t-2xl sm:rounded-2xl p-4 space-y-3"
+      <div className="bg-soft w-full sm:max-w-lg max-h-[90vh] overflow-y-auto rounded-t-2xl sm:rounded-2xl p-4 space-y-3"
         onClick={e => e.stopPropagation()}>
         <div className="flex items-start justify-between">
           <div>
-            <h2 className="font-bold">📝 오더 대리입력 — {club?.name}</h2>
-            <p className="text-xs text-gray-500 mt-0.5">
+            <h2 className="font-bold">오더 대리입력 — {club?.name}</h2>
+            <p className="text-[13px] text-sub mt-0.5">
               #{tie.tie_order} 상대 {opponent?.name} · {tie.rubber_count}복식
-              {alreadySubmitted && <span className="text-orange-600"> · 이미 제출됨 (덮어씀)</span>}
+              {alreadySubmitted && <span className="text-wait"> · 이미 제출됨 (덮어씀)</span>}
             </p>
           </div>
-          <button onClick={onClose} className="text-gray-400 hover:text-gray-600 px-2">✕</button>
+          <button onClick={onClose} className="text-faint hover:text-sub px-2">✕</button>
         </div>
 
         <button onClick={loadPrev} disabled={loading}
-          className="w-full text-sm bg-white border border-blue-200 text-blue-700 py-2 rounded-lg hover:bg-blue-50 disabled:opacity-50">
-          ↺ 직전 오더 불러오기
+          className="w-full text-sm bg-white border border-line text-ink py-2 rounded-lg hover:bg-soft2 disabled:opacity-50">
+          직전 오더 불러오기
         </button>
-        {info && <p className="text-xs text-blue-600 text-center">{info}</p>}
+        {info && <p className="text-[13px] text-ink text-center">{info}</p>}
 
         {loading ? (
-          <p className="text-center text-gray-400 text-sm py-6">선수 불러오는 중...</p>
+          <p className="text-center text-faint text-sm py-6">선수 불러오는 중...</p>
         ) : rows.map((row, idx) => (
-          <div key={idx} className="bg-white rounded-xl border p-3">
+          <div key={idx} className="bg-white rounded-2xl border p-3">
             <div className="flex items-center justify-between mb-2">
-              <div className="font-medium text-sm text-gray-600">복식 {idx + 1}</div>
+              <div className="font-medium text-sm text-sub">복식 {idx + 1}</div>
               {allowEmptyOrder && (
-                <label className={`text-xs flex items-center gap-1 ${!row.empty && rows.some(l => l.empty) ? 'text-gray-300' : 'text-orange-600'}`}>
+                <label className={`text-[13px] flex items-center gap-1 ${!row.empty && rows.some(l => l.empty) ? 'text-faint' : 'text-wait'}`}>
                   <input type="checkbox" checked={!!row.empty}
                     disabled={!row.empty && rows.some(l => l.empty)}
                     onChange={e => { const u = [...rows]; u[idx] = { player1_id: '', player2_id: '', empty: e.target.checked }; setRows(u); }} />
@@ -135,7 +135,7 @@ export default function LineupProxyForm({ tie, side, existing, submit, onClose, 
               )}
             </div>
             {row.empty ? (
-              <p className="text-sm text-orange-600 bg-orange-50 rounded-lg px-3 py-2">이 복식은 공오더로 제출됩니다.</p>
+              <p className="text-sm text-wait bg-waitSoft rounded-lg px-3 py-2">이 복식은 공오더로 제출됩니다.</p>
             ) : (
               <div className="grid grid-cols-2 gap-2">
                 {[0, 1].map(pIdx => {
@@ -161,11 +161,11 @@ export default function LineupProxyForm({ tie, side, existing, submit, onClose, 
           </div>
         ))}
 
-        {error && <p className="text-red-500 text-sm text-center">{error}</p>}
+        {error && <p className="text-live text-sm text-center">{error}</p>}
         <div className="flex gap-2">
-          <button onClick={onClose} className="flex-1 bg-gray-200 py-3 rounded-xl text-sm">취소</button>
+          <button onClick={onClose} className="flex-1 bg-soft2 py-3 rounded-2xl text-sm">취소</button>
           <button onClick={handleSubmit} disabled={submitting || loading}
-            className="flex-[2] bg-blue-600 text-white py-3 rounded-xl font-bold hover:bg-blue-700 disabled:opacity-50">
+            className="flex-[2] bg-ink text-white py-3 rounded-2xl font-bold hover:bg-ink2 disabled:opacity-50">
             {submitting ? '제출중...' : '운영자 대리입력 제출'}
           </button>
         </div>
