@@ -13,6 +13,7 @@ import { useState, useEffect, useRef } from 'react';
 import { useParams } from 'next/navigation';
 import { supabase } from '@/lib/supabase';
 import { notifyIfTieFinished } from '@/lib/tie-finished-notify';
+import Icon from '@/components/Icon';
 import { fetchClubMembers, fetchAllLineupsForTie, submitLineup, fetchRubbers } from '@/lib/team-api';
 import { getGenderLabel, formatSetScore, getMatchTypeShort } from '@/lib/team-utils';
 import type { Tie, Club, ClubMember, TeamLineup, LineupEntry, TieRubber } from '@/types/team';
@@ -338,107 +339,126 @@ export default function LineupPage() {
     finally { setScoreSaving(false); }
   }
 
-  if (loading) return <div className="min-h-screen flex items-center justify-center text-gray-500">로딩중...</div>;
-  if (error && step === 'pin' && !tie) return <div className="min-h-screen flex items-center justify-center text-red-500">{error}</div>;
+  if (loading) return <div className="min-h-screen bg-page flex items-center justify-center text-faint">로딩중...</div>;
+  if (error && step === 'pin' && !tie) return <div className="min-h-screen bg-page flex items-center justify-center px-6 text-center font-bold text-live">{error}</div>;
   const majority = tie ? Math.floor(tie.rubber_count / 2) + 1 : 0;
   const tieCompleted = tie?.status === 'completed';
 
+  const ROUND_KR: Record<string, string> = {
+    group: '예선', full_league: '풀리그',
+    round_of_32: '32강', round_of_16: '16강',
+    quarter: '8강', semi: '4강', final: '결승',
+  };
+  const showScore = step === 'revealed' && !!tie;
+  const aWon = !!tie && tie.club_a_rubbers_won > tie.club_b_rubbers_won;
+  const bWon = !!tie && tie.club_b_rubbers_won > tie.club_a_rubbers_won;
+
   return (
-    <div className="min-h-screen bg-gray-50">
-      <div className="max-w-lg mx-auto p-6 space-y-6">
-        {/* 내 대전 목록 — /pin 이 저장된 주장 PIN 으로 바로 목록을 보여 줌 (PIN 다시 안 넣음) */}
-        <Link href="/pin?team=1" className="inline-block text-sm text-gray-500 hover:text-gray-700">← 내 대전 목록</Link>
-        <div className="text-center">
-          <h1 className="text-xl font-bold">단체전</h1>
-          {/* ★ 라운드 배지를 크게 표시 — 같은 팀이 여러 라운드에 있을 때 혼동 방지 */}
-          {tie?.round && (() => {
-            const roundMap: Record<string, string> = {
-              group: '예선', full_league: '풀리그',
-              round_of_32: '32강', round_of_16: '16강',
-              quarter: '8강', semi: '4강', final: '결승',
-            }
-            const tournament = ['round_of_32','round_of_16','quarter','semi','final']
-            const isT = tournament.includes(tie.round)
-            return (
-              <div className="mt-2">
-                <span className={`inline-block text-sm font-bold px-3 py-1 rounded-full ${
-                  isT ? 'bg-purple-100 text-purple-700 border border-purple-300' : 'bg-blue-100 text-blue-700 border border-blue-300'
-                }`}>
-                  {roundMap[tie.round] || tie.round}
-                </span>
-              </div>
-            )
-          })()}
+    <div className="min-h-screen bg-page text-body">
+      {/* 내 대전 목록 — /pin 이 저장된 주장 PIN 으로 바로 목록을 보여 줌 (PIN 다시 안 넣음) */}
+      <header className="bg-ink text-white sticky top-0 z-10">
+        <div className="max-w-lg mx-auto pl-2 pr-3.5 py-2.5 flex items-center gap-1">
+          <Link href="/pin?team=1" aria-label="내 대전 목록" className="shrink-0 w-11 h-11 rounded-full flex items-center justify-center">
+            <Icon name="chevronLeft" size={20} />
+          </Link>
+          <Link href="/pin?team=1" className="flex-1 min-w-0">
+            <h1 className="text-lg font-extrabold tracking-tight leading-tight">
+              {step === 'revealed' ? (tieCompleted ? '대전 결과' : '대전 진행') : '오더 제출'}
+            </h1>
+            <span className="block text-sm text-white/75">내 대전 목록</span>
+          </Link>
+          {step === 'revealed' && !tieCompleted && (
+            <span className={`${TAG} bg-white text-live`}><span className="w-2 h-2 rounded-full bg-live animate-pulse" />진행 중</span>
+          )}
+        </div>
+      </header>
+
+      <div className="max-w-lg mx-auto px-4 pt-3.5 pb-8 space-y-2.5">
+        {/* ★ 라운드를 대전 카드 맨 위에 크게 — 같은 팀이 여러 라운드에 있을 때 혼동 방지 */}
+        <div className="bg-ink text-white rounded-[22px] px-[18px] py-4 text-center">
+          <div className="flex items-center justify-center gap-1.5 flex-wrap">
+            <span className="text-[13.5px] font-bold text-white/75">단체전</span>
+            {tie?.round && <span className={`${TAG} bg-ball text-ink`}>{ROUND_KR[tie.round] || tie.round}</span>}
+            {teamMatchType && <span className={`${TAG} bg-white/15 text-white`}>{getMatchTypeShort(teamMatchType)}</span>}
+          </div>
           {clubA && clubB && (
-            <p className="text-gray-600 mt-2">
-              {clubA.name} vs {clubB.name} · {tie?.rubber_count}복식
-              {teamMatchType && (
-                <span className="ml-1 text-xs bg-blue-100 text-blue-700 px-1.5 py-0.5 rounded">
-                  {getMatchTypeShort(teamMatchType)}
-                </span>
-              )}
-            </p>
+            <div className="mt-2 text-xl font-extrabold tracking-tight leading-snug">
+              <span className={showScore && tieCompleted && aWon ? 'text-ball' : ''}>{clubA.name}</span>
+              <span className="mx-2 text-sm font-bold text-ball">vs</span>
+              <span className={showScore && tieCompleted && bWon ? 'text-ball' : ''}>{clubB.name}</span>
+            </div>
+          )}
+          {showScore ? (
+            <>
+              <div className="tnum mt-2 text-[34px] font-black leading-none text-ball">{tie!.club_a_rubbers_won} - {tie!.club_b_rubbers_won}</div>
+              <div className="mt-1.5 text-sm text-white/75">{majority}승 선승제 ({tie!.rubber_count}복식)</div>
+            </>
+          ) : (
+            tie && <div className="mt-1 text-sm text-white/75">{tie.rubber_count}복식</div>
           )}
         </div>
 
         {step === 'pin' && sideChoice && clubA && clubB && (
-          <div className="bg-white rounded-xl border p-6 space-y-3">
-            <h2 className="font-semibold text-center">어느 팀 오더를 입력할까요?</h2>
-            <p className="text-sm text-gray-500 text-center">같은 클럽 팀끼리 붙은 대전이라 PIN 이 두 팀 다 맞습니다.</p>
+          <div className="bg-white rounded-[20px] p-5 space-y-2.5">
+            <h2 className="text-[17px] font-extrabold tracking-tight text-center">어느 팀 오더를 입력할까요?</h2>
+            <p className="text-sm text-sub text-center">같은 클럽 팀끼리 붙은 대전이라 PIN 이 두 팀 다 맞습니다.</p>
             {([['a', clubA], ['b', clubB]] as const).map(([s, c]) => (
               <button key={s} onClick={() => pickSide(s)}
-                className="w-full border-2 border-blue-200 rounded-xl py-3 font-bold text-blue-700 hover:border-blue-500">{c.name}</button>
+                className="press w-full min-h-[54px] rounded-2xl bg-soft2 text-ink text-[17px] font-extrabold">{c.name}</button>
             ))}
-            <p className="text-xs text-gray-400 text-center">한 팀 제출 뒤 화면 아래에서 다른 팀으로 바꿀 수 있습니다.</p>
+            <p className="text-[13px] text-faint text-center">한 팀 제출 뒤 화면 아래에서 다른 팀으로 바꿀 수 있습니다.</p>
           </div>
         )}
 
         {step === 'pin' && !sideChoice && (
-          <div className="bg-white rounded-xl border p-6 space-y-4">
-            <h2 className="font-semibold text-center">주장 인증</h2>
-            <p className="text-sm text-gray-500 text-center">주장 PIN 6자리를 입력하세요.</p>
-            <input type="tel" maxLength={6} value={pinInput} onChange={e => setPinInput(e.target.value.replace(/\D/g, ''))} placeholder="000000"
-              className="w-full text-center text-3xl tracking-[0.5em] border-2 rounded-xl py-4 focus:border-blue-500 outline-none" autoFocus onKeyDown={e => e.key === 'Enter' && handlePinSubmit()} />
-            {error && <p className="text-red-500 text-sm text-center">{error}</p>}
-            <button onClick={handlePinSubmit} className="w-full bg-blue-600 text-white py-3 rounded-xl font-medium hover:bg-blue-700">확인</button>
+          <div className="bg-white rounded-[20px] p-5 space-y-3">
+            <h2 className="text-[17px] font-extrabold tracking-tight text-center">주장 인증</h2>
+            <p className="text-sm text-sub text-center">주장 PIN 6자리를 입력하세요.</p>
+            <input type="tel" maxLength={6} value={pinInput} onChange={e => setPinInput(e.target.value.replace(/\D/g, ''))} placeholder="000000" aria-label="주장 PIN 6자리"
+              className="tnum w-full h-[68px] text-center text-[30px] font-extrabold tracking-[0.45em] pl-[0.45em] bg-white border-2 border-line rounded-[18px] outline-none focus:border-ink2 placeholder:text-[#c3ccc6]" autoFocus onKeyDown={e => e.key === 'Enter' && handlePinSubmit()} />
+            {error && <p className="text-live text-sm font-semibold text-center">{error}</p>}
+            <button onClick={handlePinSubmit} className={`${BTN} bg-ink text-white`}>확인</button>
           </div>
         )}
 
         {step === 'edit' && myClub && tie && (
-         <div className="space-y-4">
+         <div className="space-y-2.5">
 
-          {/* 🔔 알림 구독 버튼 — 단체전 팀장 모드 + 현재 대회 스코프 */}
+          {/* 알림 구독 버튼 — 단체전 팀장 모드 + 현재 대회 스코프 */}
            <PinSubscribeButton pin={pinInput} mode="team" eventId={tie.event_id} />
 
-          <div className="bg-blue-50 border border-blue-200 rounded-xl p-4 text-center">
-              <p className="font-medium text-blue-800">📋 {myClub.name} 라인업 작성</p>
-              <p className="text-sm text-blue-600 mt-1">
+            <div className={INFO}>
+              <Icon name="clipboard" size={19} className="shrink-0 mt-px" />
+              <span>
+                <b className="block text-[15.5px]">{myClub.name} 라인업 작성</b>
                 상대: {opponentClub?.name} · {tie.rubber_count}복식 · 제출 후 봉인됩니다.
-              </p>
+              </span>
             </div>
-            {lineups.map((lineup, idx) => (
-              <div key={idx} className="bg-white rounded-xl border p-4">
-                <div className="flex items-center justify-between mb-3">
-                  <div className="font-medium text-sm text-gray-600">복식 {idx+1}</div>
+            {lineups.map((lineup, idx) => {
+              const emptyLocked = !lineup.empty && lineups.some(l => l.empty);
+              return (
+              <div key={idx} className="bg-white rounded-[20px] px-4 py-3.5">
+                <div className="flex items-center gap-2">
+                  <b className="flex-1 text-[17px] font-extrabold tracking-tight">복식 {idx+1}</b>
                   {allowEmptyOrder && (
-                    <label className={`text-xs flex items-center gap-1 ${!lineup.empty && lineups.some(l => l.empty) ? 'text-gray-300' : 'text-orange-600'}`}>
-                      <input type="checkbox" checked={!!lineup.empty}
-                        disabled={!lineup.empty && lineups.some(l => l.empty)}
+                    <label className={`inline-flex items-center gap-[7px] min-h-[40px] text-sm font-semibold ${emptyLocked ? 'text-faint' : 'text-sub'}`}>
+                      <input type="checkbox" checked={!!lineup.empty} className="w-[22px] h-[22px] accent-ink"
+                        disabled={emptyLocked}
                         onChange={e => { const u = [...lineups]; u[idx] = { player1_id: '', player2_id: '', empty: e.target.checked }; setLineups(u); }} />
-                      공오더 (비움 → 상대 6:0 승)
+                      공오더
                     </label>
                   )}
                 </div>
                 {lineup.empty ? (
-                  <p className="text-sm text-orange-600 bg-orange-50 rounded-lg px-3 py-2">이 복식은 공오더로 제출됩니다.</p>
+                  <p className="mt-2 px-[13px] py-[11px] rounded-[14px] bg-waitSoft text-wait text-[14.5px] font-bold">이 복식은 공오더로 제출됩니다. (비움 → 상대 6:0 승)</p>
                 ) : (
-                <div className="space-y-2">
+                <div className="mt-2 space-y-2">
                   {[0,1].map(pIdx => (
-                    <div key={pIdx}>
-                      <label className="text-xs text-gray-400">선수 {pIdx+1}</label>
+                    <label key={pIdx} className="block text-[13.5px] font-semibold text-sub">
+                      선수 {pIdx+1}
                       <select value={pIdx===0?lineup.player1_id:lineup.player2_id}
                         onChange={e => { const u=[...lineups]; if(pIdx===0)u[idx].player1_id=e.target.value;else u[idx].player2_id=e.target.value; setLineups(u); }}
-                        className="w-full border rounded-lg px-3 py-2.5 mt-1">
+                        className="mt-1 w-full h-[52px] border-[1.5px] border-line rounded-[14px] bg-white px-3 text-base font-semibold text-body">
                         <option value="">선수 선택</option>
                         {members.map(m => {
                           // 이미 다른 자리(다른 복식 포함)에 넣은 선수는 선택 불가 — 선수 중복 금지
@@ -447,62 +467,64 @@ export default function LineupPage() {
                           return <option key={m.id} value={m.id} disabled={taken}>{m.name} ({getGenderLabel(m.gender)}) {m.grade?'- '+m.grade:''}{taken ? ' · 배정됨' : ''}</option>;
                         })}
                       </select>
-                    </div>
+                    </label>
                   ))}
                 </div>
                 )}
               </div>
-            ))}
-            {error && <p className="text-red-500 text-sm text-center">{error}</p>}
-            <button onClick={handleSubmit} disabled={submitting} className="w-full bg-blue-600 text-white py-4 rounded-xl font-bold text-lg hover:bg-blue-700 disabled:opacity-50">
-              {submitting ? '제출중...' : '🔒 라인업 봉인 제출'}</button>
+              );
+            })}
+            {/* 복식이 많아도 스크롤 없이 누를 수 있게 화면 아래에 붙임 */}
+            <div className="sticky bottom-0 -mx-4 px-4 pt-3 pb-4 bg-page border-t border-line">
+              {error && <p className="mb-2 text-live text-sm font-semibold text-center">{error}</p>}
+              <button onClick={handleSubmit} disabled={submitting} className={`${BTN} bg-ink text-white disabled:opacity-50`}>
+                <Icon name="lock" size={20} />{submitting ? '제출중...' : '라인업 봉인 제출'}</button>
+            </div>
           </div>
         )}
 
         {bothSides && (step === 'edit' || step === 'submitted') && myClub && opponentClub && clubA && (
           <button onClick={() => pickSide(opponentClub.id === clubA.id ? 'a' : 'b')}
-            className="w-full border-2 border-dashed border-amber-300 bg-amber-50 text-amber-800 rounded-xl py-3 text-sm font-medium">
-            ↔ {opponentClub.name} 오더 입력하기 (같은 PIN)
+            className="press w-full min-h-[50px] px-3 flex items-center justify-center gap-2 rounded-2xl bg-waitSoft text-[#7a4508] text-[15px] font-bold">
+            <Icon name="swap" size={18} />{opponentClub.name} 오더 입력하기 (같은 PIN)
           </button>
         )}
 
         {step === 'submitted' && myClub && (
-          <div className="space-y-4">
-            <div className="bg-green-50 border border-green-200 rounded-xl p-6 text-center">
-              <div className="text-3xl mb-2">✅</div>
-              <p className="font-bold text-green-800">라인업 제출 완료!</p>
-              <p className="text-sm text-green-600 mt-2">상대팀이 제출하면 양쪽 라인업이 동시에 공개됩니다.</p>
-              <p className="text-xs text-gray-400 mt-2">⏳ 자동 확인중... (5초마다)</p>
+          <div className="space-y-2.5">
+            <div className="bg-white rounded-[20px] px-5 py-6 text-center">
+              <span className="mx-auto w-14 h-14 rounded-full bg-ball text-ink flex items-center justify-center"><Icon name="check" size={30} /></span>
+              <p className="mt-3 text-[19px] font-extrabold tracking-tight">라인업 제출 완료!</p>
+              <p className="text-[14.5px] text-sub mt-1.5">상대팀이 제출하면 양쪽 라인업이 동시에 공개됩니다.</p>
+              <p className="text-[13px] text-faint mt-2">자동 확인중... (5초마다)</p>
             </div>
-            <div className="bg-white rounded-xl border p-4">
-              <h3 className="font-semibold mb-3">내 라인업</h3>
+            <div className="bg-white rounded-[20px] px-4 py-3.5">
+              <h3 className="text-[15px] font-extrabold text-sub mb-1">내 라인업</h3>
               {lineups.map((l, idx) => (
-                <div key={idx} className="flex items-center gap-2 py-2 border-b last:border-0">
-                  <span className="text-sm text-gray-400 w-16">복식 {idx+1}</span>
-                  <span className="text-sm">{l.empty ? <span className="text-orange-600">공오더</span> : <>{members.find(m=>m.id===l.player1_id)?.name||'-'} / {members.find(m=>m.id===l.player2_id)?.name||'-'}</>}</span>
+                <div key={idx} className={`flex items-center gap-2 min-h-[46px] ${idx > 0 ? 'border-t border-line' : ''}`}>
+                  <span className="text-sm text-sub w-14 shrink-0">복식 {idx+1}</span>
+                  <span className="text-base font-bold">{l.empty ? <span className="text-wait">공오더</span> : <>{members.find(m=>m.id===l.player1_id)?.name||'-'} / {members.find(m=>m.id===l.player2_id)?.name||'-'}</>}</span>
                 </div>
               ))}
             </div>
-            <div className="bg-gray-50 rounded-xl border p-4 text-center">
-              <p className="text-gray-600">상대팀 ({opponentClub?.name}): ⏳ 대기중...</p>
+            <div className="flex items-center justify-center gap-2 rounded-2xl bg-waitSoft px-4 py-3.5 text-[15px] font-bold text-[#7a4508]">
+              <Icon name="clock" size={18} />상대팀 ({opponentClub?.name}): 대기중...
             </div>
-            <button onClick={() => setStep('edit')} className="w-full bg-gray-100 py-3 rounded-xl font-medium hover:bg-gray-200">라인업 수정</button>
+            <button onClick={() => setStep('edit')} className={`${BTN} bg-white text-sub !text-base`}>라인업 수정</button>
           </div>
         )}
 
         {step === 'revealed' && (
-          <div className="space-y-4">
+          <div className="space-y-2.5">
             {tie && (
-              <div className={`rounded-xl p-4 text-center ${tieCompleted ? 'bg-purple-50 border border-purple-200' : 'bg-blue-50 border border-blue-200'}`}>
+              <div className={INFO}>
+                <Icon name={tieCompleted ? 'trophy' : 'unlock'} size={19} className="shrink-0 mt-px" />
                 {tieCompleted ? (
-                  <><div className="text-3xl mb-2">🏆</div><p className="font-bold text-purple-800">대전 완료!</p>
-                  <div className="text-2xl font-bold mt-2"><span className={tie.club_a_rubbers_won>tie.club_b_rubbers_won?'text-blue-600':''}>{clubA?.name}</span>
-                  <span className="text-gray-400 mx-2">{tie.club_a_rubbers_won} - {tie.club_b_rubbers_won}</span>
-                  <span className={tie.club_b_rubbers_won>tie.club_a_rubbers_won?'text-blue-600':''}>{clubB?.name}</span></div></>
+                  <span><b className="block text-[15.5px]">대전 완료!</b>
+                    {aWon || bWon ? `${aWon ? clubA?.name : clubB?.name} 승리` : '결과가 확정되었습니다.'}</span>
                 ) : (
-                  <><p className="font-bold text-blue-800">🔓 라인업 확정 · 경기 진행중</p>
-                  <div className="text-2xl font-bold mt-2">{clubA?.name} <span className="text-gray-400">{tie.club_a_rubbers_won} - {tie.club_b_rubbers_won}</span> {clubB?.name}</div>
-                  <p className="text-xs text-blue-600 mt-1">{majority}승 선승제 ({tie.rubber_count}복식)</p></>
+                  <span><b className="block text-[15.5px]">라인업 확정 · 경기 진행중</b>
+                    양쪽 오더가 공개되었습니다. 끝난 복식의 점수를 입력하세요.</span>
                 )}
               </div>
             )}
@@ -514,47 +536,53 @@ export default function LineupPage() {
               const isScoring = scoringRubber===rubber?.id;
               const hasScore = rubber?.set1_a!==null && rubber?.set1_a!==undefined;
               const isCompleted = rubber?.status==='completed';
+              const winA = !!rubber?.winning_club_id && rubber.winning_club_id === clubA?.id;
+              const winB = !!rubber?.winning_club_id && rubber.winning_club_id === clubB?.id;
+              const pair = (l: typeof la, won: boolean) => (
+                <div className="min-w-0">
+                  {l && !l.player1_id && !l.player2_id
+                    ? <div className="text-base font-bold text-wait">공오더</div>
+                    : <div className={`text-[15.5px] leading-snug ${won ? 'font-extrabold text-accent' : 'font-bold'}`}>
+                        <div>{getMemberName(l?.player1_id||'')}</div>
+                        <div>{getMemberName(l?.player2_id||'')}</div>
+                      </div>}
+                </div>
+              );
               return (
-                <div key={num} className={`bg-white rounded-xl border p-4 ${isCompleted?'border-green-200':''}`}>
-                  <div className="text-sm font-medium text-gray-500 mb-3 text-center flex items-center justify-center gap-2">
-                    복식 {num} {isCompleted && <span className="text-xs bg-green-100 text-green-700 px-2 py-0.5 rounded">완료</span>}
+                <div key={num} className={`bg-white rounded-[20px] px-4 py-3.5 ${isScoring ? 'ring-[2.5px] ring-ink' : ''}`}>
+                  <div className="flex items-center gap-2">
+                    <b className="flex-1 text-[17px] font-extrabold tracking-tight">복식 {num}</b>
+                    {isCompleted ? <span className={`${TAG} bg-soft2 text-ink`}>완료</span>
+                      : isScoring ? <span className={`${TAG} bg-waitSoft text-wait`}>점수 입력 중</span>
+                      : !hasScore ? <span className={`${TAG} bg-page text-sub`}>대기</span> : null}
                   </div>
-                  <div className="grid grid-cols-5 items-center gap-2 mb-3">
-                    <div className="col-span-2 text-right text-sm">
-                      {la && !la.player1_id && !la.player2_id
-                        ? <div className="font-medium text-orange-600">공오더</div>
-                        : <><div className="font-medium">{getMemberName(la?.player1_id||'')}</div>
-                            <div className="font-medium">{getMemberName(la?.player2_id||'')}</div></>}
-                      <div className="text-xs text-gray-400 mt-1">{clubA?.name}</div>
-                    </div>
-                    <div className="text-center font-bold text-gray-400">vs</div>
-                    <div className="col-span-2 text-left text-sm">
-                      {lb && !lb.player1_id && !lb.player2_id
-                        ? <div className="font-medium text-orange-600">공오더</div>
-                        : <><div className="font-medium">{getMemberName(lb?.player1_id||'')}</div>
-                            <div className="font-medium">{getMemberName(lb?.player2_id||'')}</div></>}
-                      <div className="text-xs text-gray-400 mt-1">{clubB?.name}</div>
-                    </div>
+                  <div className="mt-2.5 grid grid-cols-[1fr_auto_1fr] items-center gap-2 text-center">
+                    <div className="text-[13px] font-bold text-sub truncate">{clubA?.name}</div>
+                    <span />
+                    <div className="text-[13px] font-bold text-sub truncate">{clubB?.name}</div>
+                    {pair(la, winA)}
+                    <span className="text-sm font-extrabold text-faint">VS</span>
+                    {pair(lb, winB)}
                   </div>
                   {hasScore && !isScoring && (
-                    <div className="text-center py-2 bg-gray-50 rounded-lg">
-                      <div className="text-xl font-bold">{rubber!.is_walkover ? <span className="text-orange-600">w.o</span> : <>{formatSetScore(rubber!.set1_a,rubber!.set1_b)}
+                    <div className="mt-3 text-center px-3 py-2.5 bg-page rounded-[14px]">
+                      <div className="tnum text-[21px] font-black">{rubber!.is_walkover ? <span className="text-wait">w.o</span> : <>{formatSetScore(rubber!.set1_a,rubber!.set1_b)}
                         {rubber!.set2_a!==null&&' / '+formatSetScore(rubber!.set2_a,rubber!.set2_b)}
                         {rubber!.set3_a!==null&&' / '+formatSetScore(rubber!.set3_a,rubber!.set3_b)}</>}</div>
-                      {rubber!.winning_club_id && <div className="text-xs text-blue-600 mt-1">승: {rubber!.winning_club_id===clubA?.id?clubA?.name:clubB?.name}</div>}
-                      {rubber!.is_walkover && <div className="text-xs text-orange-600 mt-1">{rubber!.winning_club_id ? 'w.o — 부전승' : '양 팀 w.o — 승자 없음'}</div>}
+                      {rubber!.winning_club_id && <div className="text-[13.5px] font-bold text-accent mt-0.5">승: {rubber!.winning_club_id===clubA?.id?clubA?.name:clubB?.name}</div>}
+                      {rubber!.is_walkover && <div className="text-[13.5px] font-semibold text-wait mt-0.5">{rubber!.winning_club_id ? 'w.o — 부전승' : '양 팀 w.o — 승자 없음'}</div>}
                     </div>
                   )}
                   {!hasScore && !isScoring && !tieCompleted && rubber && myClub && (
-                    <button onClick={() => startScoring(rubber)} className="w-full bg-blue-50 text-blue-700 py-2.5 rounded-lg text-sm font-medium hover:bg-blue-100">점수 입력</button>
+                    <button onClick={() => startScoring(rubber)} className="press mt-3 w-full min-h-[50px] rounded-2xl bg-soft2 text-ink text-base font-extrabold">점수 입력</button>
                   )}
                   {isScoring && rubber && (
-                    <div className="space-y-3 mt-2 border-t pt-3">
+                    <div className="mt-3 space-y-2.5">
                       <div>
-                        <p className="text-sm font-medium text-gray-600 mb-2">이긴 팀을 선택하세요</p>
-                        <div className="grid grid-cols-2 gap-2">
-                          <button onClick={() => setSelectedWinner('a')} className={`py-3 rounded-lg text-sm font-bold transition ${selectedWinner==='a'?'bg-blue-600 text-white':'bg-gray-100 text-gray-700 hover:bg-gray-200'}`}>{clubA?.name}</button>
-                          <button onClick={() => setSelectedWinner('b')} className={`py-3 rounded-lg text-sm font-bold transition ${selectedWinner==='b'?'bg-blue-600 text-white':'bg-gray-100 text-gray-700 hover:bg-gray-200'}`}>{clubB?.name}</button>
+                        <p className="text-[14.5px] font-bold text-sub mb-2">이긴 팀을 선택하세요</p>
+                        <div className="grid grid-cols-2 gap-1.5">
+                          <button onClick={() => setSelectedWinner('a')} aria-pressed={selectedWinner==='a'} className={`${PICK} ${selectedWinner==='a'?'bg-ink border-ink text-white':'bg-white border-line text-sub'}`}>{clubA?.name}</button>
+                          <button onClick={() => setSelectedWinner('b')} aria-pressed={selectedWinner==='b'} className={`${PICK} ${selectedWinner==='b'?'bg-ink border-ink text-white':'bg-white border-line text-sub'}`}>{clubB?.name}</button>
                         </div>
                       </div>
                       {selectedWinner && (<>
@@ -563,11 +591,11 @@ export default function LineupPage() {
                           <ScoreRow label="2세트" aVal={set2a} bVal={set2b} setA={setSet2a} setB={setSet2b} clubA={clubA?.name} clubB={clubB?.name} />
                           <ScoreRow label="3세트" aVal={set3a} bVal={set3b} setA={setSet3a} setB={setSet3b} clubA={clubA?.name} clubB={clubB?.name} />
                         </>)}
-                        {scoreError && <p className="text-red-500 text-xs text-center">{scoreError}</p>}
-                        <div className="flex gap-2">
-                          <button onClick={() => {setScoringRubber(null);setScoreError('');}} className="flex-1 bg-gray-100 py-2.5 rounded-lg text-sm">취소</button>
-                          <button onClick={handleScoreSave} disabled={scoreSaving} className="flex-1 bg-green-600 text-white py-2.5 rounded-lg text-sm font-bold hover:bg-green-700 disabled:opacity-50">
-                            {scoreSaving?'저장중...':'✓ 점수 확정'}</button>
+                        {scoreError && <p className="text-live text-[13.5px] font-semibold text-center">{scoreError}</p>}
+                        <div className="grid grid-cols-[1fr_1.6fr] gap-2 pt-1">
+                          <button onClick={() => {setScoringRubber(null);setScoreError('');}} className="min-h-[52px] rounded-2xl bg-page text-sub text-[15.5px] font-bold">취소</button>
+                          <button onClick={handleScoreSave} disabled={scoreSaving} className="press min-h-[52px] rounded-2xl bg-ink text-white text-[17px] font-extrabold disabled:opacity-50">
+                            {scoreSaving?'저장중...':'점수 확정'}</button>
                         </div>
                       </>)}
                     </div>
@@ -576,17 +604,17 @@ export default function LineupPage() {
               );
             })}
             {!tieCompleted && !myClub && (
-              <div className="bg-white rounded-xl border p-4 space-y-2">
-                <p className="text-sm text-gray-600 text-center">점수 입력은 이 대전 주장 PIN 확인 후 가능합니다.</p>
+              <div className="bg-white rounded-[20px] p-4 space-y-2.5">
+                <p className="text-[14.5px] text-sub text-center">점수 입력은 이 대전 주장 PIN 확인 후 가능합니다.</p>
                 <div className="flex gap-2">
                   <input type="tel" maxLength={6} value={pinInput} onChange={e => setPinInput(e.target.value.replace(/\D/g, ''))} placeholder="주장 PIN 6자리"
-                    className="flex-1 text-center tracking-widest border-2 rounded-lg py-2 focus:border-blue-500 outline-none" onKeyDown={e => e.key === 'Enter' && handleScorePin()} />
-                  <button onClick={handleScorePin} className="bg-blue-600 text-white px-4 rounded-lg text-sm font-medium">확인</button>
+                    className="tnum flex-1 min-w-0 h-[52px] text-center text-lg font-bold tracking-widest border-2 border-line rounded-2xl outline-none focus:border-ink2 placeholder:text-[#c3ccc6] placeholder:tracking-normal placeholder:font-semibold placeholder:text-base" onKeyDown={e => e.key === 'Enter' && handleScorePin()} />
+                  <button onClick={handleScorePin} className="press shrink-0 h-[52px] px-5 rounded-2xl bg-ink text-white text-base font-extrabold">확인</button>
                 </div>
-                {scoreError && !scoringRubber && <p className="text-red-500 text-xs text-center">{scoreError}</p>}
+                {scoreError && !scoringRubber && <p className="text-live text-[13.5px] font-semibold text-center">{scoreError}</p>}
               </div>
             )}
-            {tieCompleted && <div className="bg-gray-100 rounded-xl p-3 text-center text-sm text-gray-500">🔒 대전 완료 — 점수 수정은 운영본부에서만 가능합니다.</div>}
+            {tieCompleted && <div className="flex items-center justify-center gap-2 bg-soft2 rounded-2xl px-3 py-3 text-center text-sm font-semibold text-sub"><Icon name="lock" size={16} className="shrink-0" />대전 완료 — 점수 수정은 운영본부에서만 가능합니다.</div>}
           </div>
         )}
       </div>
@@ -594,24 +622,28 @@ export default function LineupPage() {
   );
 }
 
+const TAG = 'inline-flex items-center gap-[5px] text-[12.5px] font-extrabold px-[9px] py-[3px] rounded-full whitespace-nowrap';
+const BTN = 'press w-full min-h-[54px] rounded-2xl text-[17px] font-extrabold tracking-tight flex items-center justify-center gap-2';
+const INFO = 'flex gap-2.5 bg-soft2 rounded-2xl px-3.5 py-3 text-[14.5px] text-ink';
+const PICK = 'min-h-[50px] px-2 rounded-[14px] border-[1.5px] text-[15.5px] font-bold transition';
+
 function ScoreRow({ label, aVal, bVal, setA, setB, clubA, clubB }: {
   label: string; aVal: string; bVal: string; setA: (v: string) => void; setB: (v: string) => void; clubA?: string; clubB?: string;
 }) {
+  const input = 'tnum w-full h-[52px] border-[1.5px] border-line rounded-[14px] bg-white text-center text-[22px] font-extrabold outline-none focus:border-ink2';
   return (
-    <div className="flex items-center gap-2">
-      <span className="text-xs text-gray-500 w-12">{label}</span>
-      <div className="flex items-center gap-1 flex-1">
-        <div className="flex-1 text-center">
-          <div className="text-[10px] text-gray-400 mb-0.5">{clubA?.slice(0,5)}</div>
-          <input type="number" min="0" max="7" value={aVal} onChange={e => setA(e.target.value)}
-            className="w-full border-2 rounded-lg px-2 py-2 text-center text-lg focus:border-blue-500 outline-none" />
-        </div>
-        <span className="text-gray-400 font-bold">:</span>
-        <div className="flex-1 text-center">
-          <div className="text-[10px] text-gray-400 mb-0.5">{clubB?.slice(0,5)}</div>
-          <input type="number" min="0" max="7" value={bVal} onChange={e => setB(e.target.value)}
-            className="w-full border-2 rounded-lg px-2 py-2 text-center text-lg focus:border-blue-500 outline-none" />
-        </div>
+    <div className="grid grid-cols-[48px_1fr_12px_1fr] items-end gap-1.5">
+      <span className="pb-3.5 text-[14.5px] font-bold text-sub">{label}</span>
+      <div className="text-center min-w-0">
+        <div className="text-[13px] font-semibold text-sub mb-0.5 truncate">{clubA}</div>
+        <input type="number" inputMode="numeric" min="0" max="7" value={aVal} onChange={e => setA(e.target.value)} aria-label={`${clubA} ${label}`}
+          className={input} />
+      </div>
+      <span className="pb-3.5 text-center font-extrabold text-faint">:</span>
+      <div className="text-center min-w-0">
+        <div className="text-[13px] font-semibold text-sub mb-0.5 truncate">{clubB}</div>
+        <input type="number" inputMode="numeric" min="0" max="7" value={bVal} onChange={e => setB(e.target.value)} aria-label={`${clubB} ${label}`}
+          className={input} />
       </div>
     </div>
   );

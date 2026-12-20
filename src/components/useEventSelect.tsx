@@ -157,25 +157,25 @@ export function EventChooser({ events, onPick, onCancel, title = '오늘 진행 
   currentId?: string
 }) {
   return (
-    <div className="min-h-screen flex items-center justify-center bg-stone-50 p-4">
-      <div className="bg-white rounded-2xl shadow-sm border border-stone-200 p-6 w-full max-w-md">
-        <h2 className="font-bold text-lg">📅 {title}</h2>
-        <p className="text-xs text-stone-400 mt-1 mb-4">
+    <div className="min-h-screen flex items-center justify-center bg-page text-body p-4">
+      <div className="bg-white rounded-3xl p-5 w-full max-w-md">
+        <h2 className="font-extrabold text-[19px] tracking-tight">{title}</h2>
+        <p className="text-[13.5px] text-sub mt-1 mb-4">
           {subtitle ?? `같은 날 대회가 ${events.length}개 있습니다. 참가하는 대회를 눌러주세요.`}
         </p>
         <div className="space-y-2">
           {events.map(e => (
             <button key={e.id} onClick={() => onPick(e.id)}
-              className={`w-full text-left border rounded-xl px-4 py-3 hover:border-blue-400 hover:bg-blue-50 transition-all ${e.id === currentId ? 'border-blue-400 bg-blue-50' : 'border-stone-200'}`}>
-              <div className="font-semibold text-sm text-stone-800">{e.name}</div>
-              <div className="text-xs text-stone-400 mt-0.5">
+              className={`w-full text-left border-[1.5px] rounded-2xl px-4 py-3 transition-all ${e.id === currentId ? 'border-ink bg-soft2' : 'border-line'}`}>
+              <div className="font-bold text-base text-body">{e.name}</div>
+              <div className="text-[13.5px] text-sub mt-0.5">
                 {eventDaysLabel(e)}{e.event_type === 'team' ? ' · 단체전' : e.event_type === 'individual' ? ' · 개인전' : ''}{e.id === currentId ? ' · 지금 선택됨' : ''}
               </div>
             </button>
           ))}
         </div>
         {onCancel && (
-          <button onClick={onCancel} className="w-full mt-4 text-stone-400 text-sm py-2 hover:text-stone-600">← 취소</button>
+          <button onClick={onCancel} className="w-full mt-3 min-h-[44px] text-sub text-[15px] font-bold">취소</button>
         )}
       </div>
     </div>
@@ -186,14 +186,14 @@ export function EventChooser({ events, onPick, onCancel, title = '오늘 진행 
 export function EventBar({ event, onChange, canChange = true }: { event: EventLite | null; onChange: () => void; canChange?: boolean }) {
   if (!event) return null
   return (
-    <div className="w-full max-w-sm mb-6 flex items-center gap-2 bg-white border border-stone-200 rounded-xl px-3 py-2">
+    <div className="w-full max-w-sm mb-3.5 flex items-center gap-2.5 bg-white rounded-2xl pl-3.5 pr-3 py-[11px]">
       <div className="flex-1 min-w-0">
-        <div className="text-[11px] text-stone-400">대회 · {eventDaysLabel(event)}</div>
-        <div className="text-sm font-semibold text-stone-700 truncate">{event.name}</div>
+        <div className="text-[13px] text-sub">대회 · {eventDaysLabel(event)}</div>
+        <div className="text-[15.5px] font-bold text-body truncate">{event.name}</div>
       </div>
       {canChange && (
         <button onClick={onChange}
-          className="flex-shrink-0 text-xs font-medium text-blue-600 border border-blue-200 rounded-lg px-2.5 py-1.5 hover:bg-blue-50">
+          className="flex-shrink-0 min-h-[36px] px-3 rounded-full bg-soft2 text-ink text-[13.5px] font-bold">
           대회 변경
         </button>
       )}

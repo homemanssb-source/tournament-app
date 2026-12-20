@@ -43,41 +43,41 @@ function openInExternalBrowser() {
 // env 가 'ok' 이거나 아직 모르면 아무것도 그리지 않음
 export default function PushHelp({ env, compact = false }: { env: PushEnv | null; compact?: boolean }) {
   if (!env || env === 'ok') return null
-  const box = `rounded-xl border border-amber-200 bg-amber-50 text-left text-amber-900 ${compact ? 'p-3 text-xs' : 'p-4 text-sm'} space-y-2`
+  const box = `rounded-2xl bg-waitSoft text-left text-[#7a4508] ${compact ? 'p-3 text-[13.5px]' : 'p-4 text-[14.5px]'} space-y-2`
 
   if (env === 'inapp_kakao') return (
     <div className={box}>
-      <p className="font-bold">📵 카카오톡 안에서는 알림을 받을 수 없어요</p>
+      <p className="font-extrabold">카카오톡 안에서는 알림을 받을 수 없어요</p>
       <p>아래 버튼으로 <b>크롬·사파리</b>에서 다시 열고 PIN을 입력해 주세요.</p>
       <button onClick={openInExternalBrowser}
-        className="w-full bg-amber-500 text-white font-bold py-2.5 rounded-lg hover:bg-amber-600">
-        🌐 다른 브라우저로 열기
+        className="w-full min-h-[46px] bg-ink text-white font-bold rounded-xl">
+        다른 브라우저로 열기
       </button>
     </div>
   )
 
   if (env === 'inapp_other') return (
     <div className={box}>
-      <p className="font-bold">📵 앱 안의 브라우저에서는 알림을 받을 수 없어요</p>
+      <p className="font-extrabold">앱 안의 브라우저에서는 알림을 받을 수 없어요</p>
       <p>오른쪽 위 <b>⋮ 또는 공유 메뉴 → &apos;다른 브라우저로 열기&apos;</b>로 크롬·사파리에서 열고 PIN을 다시 입력해 주세요.</p>
     </div>
   )
 
   if (env === 'ios_need_home') return (
     <div className={box}>
-      <p className="font-bold">🍎 아이폰은 &apos;홈 화면에 추가&apos;해야 알림이 와요</p>
+      <p className="font-extrabold">아이폰은 &apos;홈 화면에 추가&apos;해야 알림이 와요</p>
       <ol className="list-decimal pl-5 space-y-0.5">
         <li>사파리 아래쪽 <b>공유 버튼(□↑)</b> 누르기</li>
         <li><b>&apos;홈 화면에 추가&apos;</b> 누르기</li>
         <li>홈 화면의 <b>&apos;테니스대회&apos;</b> 아이콘으로 열고 PIN 다시 입력 → 알림 켜기</li>
       </ol>
-      <p className="text-amber-700/80">iOS 16.4 이상에서 됩니다. 크롬 앱이라면 사파리로 열어 주세요.</p>
+      <p className="opacity-80">iOS 16.4 이상에서 됩니다. 크롬 앱이라면 사파리로 열어 주세요.</p>
     </div>
   )
 
   if (env === 'denied') return (
     <div className={box}>
-      <p className="font-bold">🔕 이 폰에서 알림이 차단돼 있어요</p>
+      <p className="font-extrabold">이 폰에서 알림이 차단돼 있어요</p>
       <p><b>안드로이드 크롬</b>: 주소창 왼쪽 아이콘 → 권한(사이트 설정) → 알림 <b>허용</b> → 새로고침</p>
       <p><b>아이폰</b>: 설정 앱 → 알림 → <b>테니스대회</b> → 알림 허용</p>
     </div>
@@ -85,7 +85,7 @@ export default function PushHelp({ env, compact = false }: { env: PushEnv | null
 
   return (
     <div className={box}>
-      <p className="font-bold">📵 이 브라우저는 알림을 지원하지 않아요</p>
+      <p className="font-extrabold">이 브라우저는 알림을 지원하지 않아요</p>
       <p>안드로이드는 <b>크롬</b>, 아이폰은 <b>사파리 → 홈 화면에 추가</b>로 열어 주세요.</p>
     </div>
   )
