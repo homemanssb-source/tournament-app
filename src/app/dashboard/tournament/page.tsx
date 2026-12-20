@@ -42,7 +42,7 @@ export default function TournamentPage() {
     // 그룹 목록
     const { data: groups } = await supabase
       .from('groups')
-      .select('id, name')
+      .select('id, group_label')
       .eq('event_id', eventId)
       .eq('division_id', selected)
       .order('group_num')
@@ -77,7 +77,7 @@ export default function TournamentPage() {
       const gm = all.filter(m => m.group_id === g.id)
       return {
         id: g.id,
-        name: g.name,
+        name: g.group_label,
         total: gm.length,
         finished: gm.filter(m => m.status === 'FINISHED').length,
       }

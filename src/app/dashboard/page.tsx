@@ -153,9 +153,9 @@ export default function DashboardPage() {
         supabase.from('teams').select('id', { count: 'exact' }).eq('event_id', eventId),
         supabase.from('clubs').select('id', { count: 'exact' }).eq('event_id', eventId),
         // ✅ groups: count + is_finalized 한 번에
-        supabase.from('groups').select('id,is_finalized,group_label,division_id,division_name').eq('event_id', eventId),
+        supabase.from('groups').select('id,group_label,division_id,division_name').eq('event_id', eventId),
         supabase.from('v_matches_with_teams').select('team_a_name,team_b_name,score,division_name,updated_at').eq('event_id', eventId).eq('status', 'FINISHED').order('updated_at', { ascending: false }).limit(5),
-        supabase.from('ties').select('*, updated_at, club_a:clubs!ties_club_a_id_fkey(name), club_b:clubs!ties_club_b_id_fkey(name)').eq('event_id', eventId).eq('status', 'completed').order('updated_at', { ascending: false }).limit(5),
+        supabase.from('ties').select('*, club_a:clubs!ties_club_a_id_fkey(name), club_b:clubs!ties_club_b_id_fkey(name)').eq('event_id', eventId).eq('status', 'completed').order('ended_at', { ascending: false, nullsFirst: false }).limit(5),
         supabase.from('v_matches_with_teams')
           .select('id,match_num,division_name,division_id,group_label,stage,round,team_a_name,team_b_name,team_a_id,team_b_id,winner_team_id,score,court,status,updated_at')
           .eq('event_id', eventId).eq('status', 'FINISHED').neq('score', 'BYE')
@@ -216,7 +216,7 @@ export default function DashboardPage() {
         type: 'tie',
         desc: `${t.club_a?.name || 'TBD'} vs ${t.club_b?.name || 'TBD'}`,
         detail: `단체전 · ${t.club_a_rubbers_won}-${t.club_b_rubbers_won}`,
-        time: t.updated_at,
+        time: t.ended_at || t.started_at || t.created_at,   // ties 에는 updated_at 이 없음
       }))
       const combined = [...recentMatches, ...recentTies]
         .sort((a, b) => new Date(b.time).getTime() - new Date(a.time).getTime())
@@ -404,7 +404,8 @@ export default function DashboardPage() {
       </div>
 
       {/* ── 예상 경기 수 자동 계산 (조편성 기반, 시뮬레이터 통합) ── */}
-      {stats.expectedMatches && stats.expectedMatches.total > 0 && (
+      {/* 개인전 조편성(팀) 기준 계산이라 단체전에서는 맞지 않음 → 개인전만 */}
+      {!isTeamEvent && stats.expectedMatches && stats.expectedMatches.total > 0 && (
         <div className="bg-gradient-to-r from-soft to-soft border border-line rounded-xl p-5">
           <div className="flex items-baseline justify-between mb-3 flex-wrap gap-2">
             <div>
@@ -426,8 +427,9 @@ export default function DashboardPage() {
               )}
             </span>
             <span className="text-sub">
-              · 실제 진행: <b className="text-body tabular-nums">{finishedAll}/{stats.expectedMatches.total}</b>
-              <span className="text-faint ml-1">({Math.round(finishedAll / stats.expectedMatches.total * 100)}%)</span>
+              {/* 완료 수는 BYE 를 빼고 세므로, 분모도 BYE 를 뺀 실제 치를 경기 수 */}
+              · 실제 진행: <b className="text-body tabular-nums">{finishedAll}/{Math.max(1, stats.expectedMatches.total - stats.expectedMatches.byes)}</b>
+              <span className="text-faint ml-1">({Math.round(finishedAll / Math.max(1, stats.expectedMatches.total - stats.expectedMatches.byes) * 100)}%)</span>
             </span>
           </div>
           {/* 부서별 상세 */}
