@@ -105,7 +105,18 @@ export default function GroupsPage() {
     }
   }
 
+  // 불참 처리된 클럽(049)이 있으면 조를 새로 만들 때 다시 들어가므로 막는다 (칸이 아직 없는 DB 면 그냥 통과)
+  async function blockedByWithdrawn(): Promise<boolean> {
+    let q = supabase.from('clubs').select('name').eq('event_id', eventId).not('withdrawn_at', 'is', null);
+    if (selectedDiv) q = q.eq('division_id', selectedDiv);
+    const { data, error } = await q;
+    if (error || !data || data.length === 0) return false;
+    alert(`불참 처리된 클럽이 ${data.length}개 있습니다 (${data.map((c: any) => c.name).join(', ')}).\n조를 새로 만들면 이 클럽들도 다시 들어갑니다.\n클럽 관리에서 삭제하거나 불참을 취소한 뒤 만들어 주세요.`);
+    return true;
+  }
+
   async function handleFullLeague() {
+    if (await blockedByWithdrawn()) return;
     if (!confirm(`${filteredClubs.length}팀 풀리그를 생성합니다. (${getFullLeagueTieCount(filteredClubs.length)}경기)`)) return;
     setGenerating(true);
     try {
@@ -122,6 +133,7 @@ export default function GroupsPage() {
 
   async function handleCreateGroups() {
     if (distribution.length === 0) { alert('조편성할 팀이 없습니다.'); return; }
+    if (await blockedByWithdrawn()) return;
     const desc = distribution.map((size, i) => `${String.fromCharCode(65 + i)}조: ${size}팀`).join(', ');
     const seedCount = filteredClubs.filter(c => c.seed_number != null).length;
     if (seedCount > groupCount) { alert(`시드(${seedCount}팀)가 조 수(${groupCount}개)보다 많습니다. 시드 수를 줄이거나 조당 팀 수를 줄여주세요.`); return; }
