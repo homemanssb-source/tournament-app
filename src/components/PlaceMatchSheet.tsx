@@ -67,14 +67,18 @@ export default function PlaceMatchSheet({
 
         <label className="block text-[13px] font-semibold text-sub mb-1">① 코트</label>
         <div className="grid grid-cols-3 gap-1.5 mb-3">
-          {courts.map(c => (
-            <button key={c} type="button" onClick={() => { setCourt(c); setBefore('END') }}
-              className={`text-[13px] py-2 px-1 rounded-lg border transition-all truncate ${
-                court === c ? 'bg-ink text-white border-ink font-bold' : 'bg-white text-body border-line hover:border-faint'
-              }`}>
-              {c}{c === currentCourt ? ' •' : ''}
-            </button>
-          ))}
+          {courts.map(c => {
+            const left = queueOf(c).length   // 그 코트에 남은 경기 수 (적은 코트를 고르기 쉽게)
+            return (
+              <button key={c} type="button" onClick={() => { setCourt(c); setBefore('END') }}
+                className={`text-[13px] py-2 px-1 rounded-lg border transition-all truncate ${
+                  court === c ? 'bg-ink text-white border-ink font-bold' : 'bg-white text-body border-line hover:border-faint'
+                }`}>
+                {c}{c === currentCourt ? ' •' : ''}
+                <span className={`block text-[11px] font-normal ${court === c ? 'text-white/70' : left === 0 ? 'text-accent' : 'text-faint'}`}>남은 {left}</span>
+              </button>
+            )
+          })}
         </div>
 
         {court && (

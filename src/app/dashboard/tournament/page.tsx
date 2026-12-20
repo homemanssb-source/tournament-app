@@ -4,6 +4,7 @@ import { supabase } from '@/lib/supabase'
 import { requestSlotCheck } from '@/lib/slot-check'
 import { useEventId, useDivisions, DivisionTabs } from '@/components/useDashboard'
 import TournamentBracket from '@/components/TournamentBracket'
+import BracketRoundList from '@/components/BracketRoundList'
 
 export default function TournamentPage() {
   const eventId = useEventId()
@@ -13,6 +14,9 @@ export default function TournamentPage() {
   const [msg, setMsg] = useState('')
   const [generating, setGenerating] = useState(false)
   const [advancePerGroup, setAdvancePerGroup] = useState(2)
+  // 폰 전용: 만들기·삭제 영역 접기, 라운드별 카드 ↔ 대진표 전환
+  const [toolsOpen, setToolsOpen] = useState<boolean | null>(null)
+  const [phoneView, setPhoneView] = useState<'cards' | 'bracket'>('cards')
 
   // 조별 진행 현황
   const [groupProgress, setGroupProgress] = useState<{
@@ -188,6 +192,7 @@ export default function TournamentPage() {
   const allGroupsDone = groupProgress.total > 0 && groupProgress.finished === groupProgress.total
   const hasBracket = bracket.length > 0
   const hasTbd = tbdSlots.length > 0
+  const showTools = toolsOpen ?? (!loading && !hasBracket)   // 폰: 대진이 없을 때만 처음부터 펼침
 
   if (!eventId) return <p className="text-faint">대회를 먼저 선택해주세요.</p>
 
@@ -247,6 +252,14 @@ export default function TournamentPage() {
         )}
       </div>
 
+      {!isLeague && (
+        <button onClick={() => setToolsOpen(!showTools)}
+          className="sm:hidden w-full flex items-center justify-between bg-white rounded-xl border px-4 py-3 mb-3 text-sm font-bold">
+          <span>⚙️ {hasBracket ? '대진 삭제 · 슬롯 채우기' : '대진 만들기'}</span>
+          <span className="text-xs text-faint">{showTools ? '접기 ▲' : '펼치기 ▼'}</span>
+        </button>
+      )}
+      <div className={showTools ? '' : 'hidden sm:block'}>
       {/* 브래킷 생성 패널 */}
       {!hasBracket && !isLeague && (
         <div className="bg-white rounded-xl border p-4 mb-4">
@@ -363,6 +376,7 @@ export default function TournamentPage() {
           )}
         </div>
       )}
+      </div>
 
       {/* 브래킷 표시 */}
       {loading ? (
@@ -370,9 +384,21 @@ export default function TournamentPage() {
       ) : bracket.length === 0 ? (
         <p className="text-faint text-center py-10">아직 본선 토너먼트가 없습니다.</p>
       ) : (
-        <div className="bg-white rounded-xl border p-4 overflow-hidden">
-          <TournamentBracket matches={bracket} />
-        </div>
+        <>
+          {/* 폰: 라운드별 큰 카드가 기본, 전체 대진표는 눌러서 */}
+          <div className="sm:hidden flex gap-2 mb-3">
+            {([['cards', '라운드별로 보기'], ['bracket', '대진표로 보기']] as const).map(([v, label]) => (
+              <button key={v} onClick={() => setPhoneView(v)}
+                className={`flex-1 h-11 rounded-lg text-sm font-semibold border ${
+                  phoneView === v ? 'bg-soft2 border-accent/40 text-accent' : 'bg-white border-line text-sub'
+                }`}>{label}</button>
+            ))}
+          </div>
+          {phoneView === 'cards' && <div className="sm:hidden"><BracketRoundList matches={bracket} /></div>}
+          <div className={`bg-white rounded-xl border p-4 overflow-hidden ${phoneView === 'bracket' ? '' : 'hidden sm:block'}`}>
+            <TournamentBracket matches={bracket} />
+          </div>
+        </>
       )}
     </div>
   )
