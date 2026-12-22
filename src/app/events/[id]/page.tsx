@@ -23,6 +23,7 @@ import type { Club, TieWithClubs, StandingWithClub, EventTeamConfig } from '@/ty
 import { NameSearchContext, useNameSearch, normSearch, hitSearch } from '@/lib/name-search'
 import Icon from '@/components/Icon'
 import DivisionPicker from '@/components/DivisionPicker'
+import MyPinFab, { readEventsPrefill } from '@/components/MyPinFab'
 import { useBigText } from '@/lib/big-text'
 import { computeLeagueStandings, leagueAllFinished, leaguePlacement, divisionTeamFormat, type LeagueRow } from '@/lib/league'
 
@@ -106,6 +107,11 @@ export default function EventDetailPage() {
   const searchParams = useSearchParams()
   const dateFilter = searchParams.get('date') // 대회목록에서 넘어온 날짜 (예: "2025-05-10")
   const eventId = id as string
+  // 내 경기(from=pin) · 내 대전 목록(from=team)에서 '대진표 보기'로 넘어온 경우 — div = 내 부서
+  const from = searchParams.get('from')
+  const divParam = searchParams.get('div')
+  const backHref = from === 'pin' ? '/pin/matches' : from === 'team' ? `/pin?team=1&event=${eventId}` : '/events'
+  const backLabel = from === 'pin' ? '내 경기로' : from === 'team' ? '내 대전 목록으로' : '대회 목록으로'
   const [event, setEvent] = useState<any>(null)
   const [loading, setLoading] = useState(true)
   const [mode, setMode] = useState<Mode>('individual')
@@ -132,6 +138,8 @@ export default function EventDetailPage() {
   // 이름 검색 (개인전 조편성·토너먼트·경기결과 공용). nameIndex = 부서별 팀 이름 — 다른 부서에 있는지 알려주기 위함
   const [searchInput, setSearchInput] = useState('')
   const [nameIndex, setNameIndex] = useState<Record<string, string[]> | null>(null)
+  // 내 경기에서 넘어왔으면 내 이름을 미리 검색해 둔다
+  useEffect(() => { if (from === 'pin') { const p = readEventsPrefill(); if (p) setSearchInput(p) } }, [from])
   const q = normSearch(searchInput)
   const searching = q.length > 0
   useEffect(() => {
@@ -165,7 +173,7 @@ export default function EventDetailPage() {
         supabase.from('divisions').select('*').eq('event_id', eventId).order('sort_order'),
       ])
       setEvent(ev)
-      if (ev?.event_type === 'team') setMode('team')
+      if (ev?.event_type === 'team' || (from === 'team' && ev?.event_type !== 'individual')) setMode('team')
       else setMode('individual')
 
       const allDivs = divs || []
@@ -176,7 +184,7 @@ export default function EventDetailPage() {
       const filtered = dateFilter
         ? allDivs.filter((d: any) => d.match_date === dateFilter)
         : allDivs
-      const firstDiv = filtered[0] || allDivs[0]
+      const firstDiv = allDivs.find((d: any) => d.id === divParam) || filtered[0] || allDivs[0]
       if (firstDiv) { setActiveDivision(firstDiv.id); setSelectedTeamDiv(firstDiv.id) }
 
       // ✅ 개인전이면 팀 데이터 로드 스킵
@@ -301,7 +309,7 @@ export default function EventDetailPage() {
       <header className="sticky top-0 z-10 bg-page">
         <div className="bg-ink text-white">
           <div className="max-w-5xl mx-auto pl-2 pr-4 py-2.5 flex items-center gap-1">
-            <Link href="/events" aria-label="대회 목록으로" className="shrink-0 w-11 h-11 flex items-center justify-center rounded-full">
+            <Link href={backHref} aria-label={backLabel} className="shrink-0 w-11 h-11 flex items-center justify-center rounded-full">
               <Icon name="chevronLeft" size={20} />
             </Link>
             <div className="flex-1 min-w-0">
@@ -360,7 +368,7 @@ export default function EventDetailPage() {
         </div>
       </header>
 
-      <main className="max-w-5xl mx-auto px-4 pt-1.5 pb-8">
+      <main className={`max-w-5xl mx-auto px-4 pt-1.5 ${event.status !== 'completed' ? 'pb-24' : 'pb-8'}`}>
         <NameSearchContext.Provider value={searchOn ? q : ''}>
         {searchOn && (
           <div className="mb-4">
@@ -451,6 +459,8 @@ export default function EventDetailPage() {
         </>)}
         </NameSearchContext.Provider>
       </main>
+      {/* 끝난 대회에는 띄우지 않는다 (PIN 은 대회별) */}
+      {event.status !== 'completed' && <MyPinFab kind={mode} eventId={eventId} />}
     </div>
     </PlayerDetailProvider>
   )

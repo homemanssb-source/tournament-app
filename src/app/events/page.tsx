@@ -4,6 +4,7 @@ import Link from 'next/link'
 import Icon from '@/components/Icon'
 import { useBigText } from '@/lib/big-text'
 import { supabase } from '@/lib/supabase'
+import MyPinFab from '@/components/MyPinFab'
 
 interface DivSlim {
   id: string
@@ -98,7 +99,7 @@ export default function EventsPage() {
         </div>
       </header>
 
-      <main className="max-w-2xl mx-auto px-4 pt-4 pb-8">
+      <main className="max-w-2xl mx-auto px-4 pt-4 pb-24">
         {loading ? (
           <p className="text-center py-20 text-faint">불러오는 중...</p>
         ) : cards.length === 0 ? (
@@ -223,6 +224,7 @@ export default function EventsPage() {
           </>
         )}
       </main>
+      <MyPinFab kind="any" />
     </div>
   )
 }
