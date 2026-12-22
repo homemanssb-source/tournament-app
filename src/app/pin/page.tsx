@@ -29,8 +29,9 @@ export default function PinPage() {
   const [teamTies, setTeamTies] = useState<any[]>([])
   const [divisionChoices, setDivisionChoices] = useState<DivisionChoice[]>([])
   const [selectedDivName, setSelectedDivName] = useState<string>('')
+  const [viewDivId, setViewDivId] = useState<string | null>(null)   // '우리 부서 순위·대진 보기'용
   const [teamNotifPrompt, setTeamNotifPrompt] = useState(false)
-  const [teamNextState, setTeamNextState] = useState<{ choices?: DivisionChoice[]; clubIds?: string[] } | null>(null)
+  const [teamNextState, setTeamNextState] = useState<{ choices?: DivisionChoice[]; clubIds?: string[]; divId?: string | null } | null>(null)
 
   const { status: pushStatus, message: pushMessage, subscribeWithPin } = usePushSubscription()
   // 알림을 켤 수 없는 폰(카톡 브라우저·홈 화면 미추가 아이폰·차단)이면 켜기 버튼 대신 방법 안내
@@ -60,7 +61,13 @@ export default function PinPage() {
       }
     }
     // 대전 화면 '← 내 대전 목록'(?team=1)으로 온 주장은 개인전 화면으로 보내지 않음
-    if (raw && new URLSearchParams(window.location.search).get('team') !== '1') router.replace('/pin/matches')
+    // 다른 대회 화면에서 '내 경기'(?event=)로 왔는데 기억된 PIN 이 다른 대회 것이면 → 그 대회 PIN 을 새로 넣게 둔다
+    const sp = new URLSearchParams(window.location.search)
+    const wantEvent = sp.get('event')
+    let sessEvent: string | null = null
+    try { sessEvent = raw ? JSON.parse(raw).event_id || null : null } catch {}
+    const otherEvent = !!wantEvent && !!sessEvent && wantEvent !== sessEvent
+    if (raw && sp.get('team') !== '1' && !otherEvent) router.replace('/pin/matches')
   }, [])
 
   // (대회 자동 선택·다른 탭 동기화는 useEventSelect 훅이 담당)
@@ -171,7 +178,9 @@ export default function PinPage() {
   // /pin?team=1 (대전 화면 '← 내 대전 목록') 또는 [단체전] 누름 → 저장된 PIN 있으면 바로 목록
   const autoTeamTried = useRef(false)
   useEffect(() => {
-    if (new URLSearchParams(window.location.search).get('team') === '1') setMode('team')
+    const sp = new URLSearchParams(window.location.search)
+    if (sp.get('team') === '1') setMode('team')
+    else if (sp.get('ind') === '1') setMode('individual')   // 개인전 대회 화면의 '내 경기' 버튼
   }, [])
   useEffect(() => {
     if (mode !== 'team' || !selectedEvent || autoTeamTried.current) return
@@ -224,15 +233,15 @@ export default function PinPage() {
         if (divMap.size > 1) {
           // 돌아온 경우 마지막에 고른 부서 목록으로 바로
           const last = auto ? allChoices.find(c => (c.division_id || '_nodiv') === sessionStorage.getItem('captain_div')) : undefined
-          if (last) { await loadTiesForClubs(last.clubs.map(c => c.id), last.division_name); return }
+          if (last) { await loadTiesForClubs(last.clubs.map(c => c.id), last.division_name, last.division_id); return }
           setDivisionChoices(allChoices); setLoading(false); return
         }
-        await loadTiesForClubs(allClubIds)
+        await loadTiesForClubs(allClubIds, undefined, allChoices[0]?.division_id)
         return
       }
 
       // 알림 등록 안 한 PIN → 알림 켜기 화면 표시 후 계속
-      setTeamNextState(divMap.size > 1 ? { choices: allChoices } : { clubIds: allClubIds })
+      setTeamNextState(divMap.size > 1 ? { choices: allChoices } : { clubIds: allClubIds, divId: allChoices[0]?.division_id })
       setTeamNotifPrompt(true)
     } catch { setError('서버 오류가 발생했습니다.') }
     finally { setLoading(false) }
@@ -259,12 +268,13 @@ export default function PinPage() {
     if (teamNextState?.choices) {
       setDivisionChoices(teamNextState.choices)
     } else if (teamNextState?.clubIds) {
-      loadTiesForClubs(teamNextState.clubIds)
+      loadTiesForClubs(teamNextState.clubIds, undefined, teamNextState.divId)
     }
     setTeamNextState(null)
   }
 
-  async function loadTiesForClubs(clubIds: string[], divName?: string) {
+  async function loadTiesForClubs(clubIds: string[], divName?: string, divId?: string | null) {
+    setViewDivId(divId || null)
     setError(''); setLoading(true)
     try {
       const orFilter = clubIds
@@ -310,7 +320,7 @@ export default function PinPage() {
   async function pickDivision(choice: DivisionChoice) {
     sessionStorage.setItem('captain_div', choice.division_id || '_nodiv')
     setDivisionChoices([])
-    await loadTiesForClubs(choice.clubs.map(c => c.id), choice.division_name)
+    await loadTiesForClubs(choice.clubs.map(c => c.id), choice.division_name, choice.division_id)
   }
 
   function goToTie(tieId: string) {
@@ -560,6 +570,12 @@ export default function PinPage() {
                 })
               })()}
             </div>
+            <Link href={`/events/${selectedEvent}?from=team${viewDivId ? `&div=${viewDivId}` : ''}`}
+              className="press w-full min-h-[50px] px-4 rounded-[18px] bg-soft2 text-ink text-[15.5px] font-extrabold flex items-center gap-2">
+              <Icon name="bracket" size={19} />
+              <span className="flex-1">우리 부서 순위 · 대진 보기</span>
+              <Icon name="chevron" size={17} />
+            </Link>
             <div className="flex justify-center gap-5 text-[14px] font-bold">
               {selectedDivName && <button onClick={() => { sessionStorage.removeItem('captain_div'); setTeamTies([]); handleTeamSubmit(pin, true) }}
                 className="text-ink min-h-[40px]">부서 바꾸기</button>}

@@ -8,6 +8,8 @@ import { usePushSubscription } from '@/hooks/usePushSubscription'
 import PushHelp, { usePushEnv } from '@/components/PushHelp'
 import { fillSlotsIfGroupComplete, groupPlaceholders } from '@/lib/tournament'
 import Icon from '@/components/Icon'
+import Link from 'next/link'
+import { setEventsPrefill } from '@/components/MyPinFab'
 
 interface PinMatch {
   id: string; match_num: string; stage: string; round: string
@@ -561,6 +563,15 @@ export default function PinMatchesPage() {
     }
   }
 
+  // '내 부서 대진표 보기' — 부서마다 하나. 남은 경기가 없어 부서를 모르면 이름 검색만 걸어서 연다
+  const searchName = (myName || '').replace(/\(.*?\)/g, '').trim()
+  const myDivs: { id: string; name: string }[] = []
+  for (const m of matches) if (m.division_id && !myDivs.some(d => d.id === m.division_id)) myDivs.push({ id: m.division_id, name: m.division_name })
+  const bracketLinks = !session?.event_id ? []
+    : myDivs.length > 0
+      ? myDivs.map(d => ({ key: d.id, href: `/events/${session.event_id}?from=pin&div=${d.id}`, label: myDivs.length > 1 ? `${d.name} 대진표 보기` : '내 부서 대진표 보기' }))
+      : [{ key: 'all', href: `/events/${session.event_id}?from=pin`, label: '대진표 보기' }]
+
   return (
     <div className="min-h-screen bg-page text-body">
       {/* 인앱 알림 배너 */}
@@ -626,6 +637,18 @@ export default function PinMatchesPage() {
           ) : (
             <div className="mb-3"><PushHelp env={pushEnv} /></div>
           )
+        )}
+        {!loading && bracketLinks.length > 0 && (
+          <div className="mb-3 space-y-1.5">
+            {bracketLinks.map(b => (
+              <Link key={b.key} href={b.href} onClick={() => setEventsPrefill(searchName)}
+                className="press w-full min-h-[50px] px-4 rounded-[18px] bg-white text-ink text-[15.5px] font-extrabold flex items-center gap-2">
+                <Icon name="bracket" size={19} />
+                <span className="flex-1 min-w-0 truncate">{b.label}</span>
+                <Icon name="chevron" size={17} className="text-faint" />
+              </Link>
+            ))}
+          </div>
         )}
         {msg && (
           <div className={`mb-3 px-4 py-3 rounded-2xl text-[15px] font-bold ${
