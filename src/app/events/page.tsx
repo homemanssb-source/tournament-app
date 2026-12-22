@@ -29,6 +29,10 @@ interface EventCardItem {
   isMultiDay: boolean
 }
 
+// 부서가 이만큼 이상이면 카드에는 개수 + 앞의 몇 개만 보여준다
+const MANY_DIVS_MIN = 6
+const MANY_DIVS_SHOW = 3
+
 function fmtDate(d: string) {
   const dt = new Date(d + 'T00:00:00')
   return `${dt.getMonth() + 1}월 ${dt.getDate()}일`
@@ -50,6 +54,7 @@ function splitEventToCards(e: EventWithDivs): EventCardItem[] {
 export default function EventsPage() {
   const [events, setEvents] = useState<EventWithDivs[]>([])
   const [loading, setLoading] = useState(true)
+  const [year, setYear] = useState<string | null>(null)
   useBigText()   // 첫 화면에서 켠 '글씨 크게 보기' 유지
 
   useEffect(() => {
@@ -69,6 +74,19 @@ export default function EventsPage() {
 
   const cards: EventCardItem[] = events.flatMap(e => splitEventToCards(e))
 
+  // 연도별 보기 — 카드 날짜(이틀 대회는 그날 날짜)의 연도로 나눈다
+  const yearOf = (c: EventCardItem) => (c.date || c.event.date || '').slice(0, 4)
+  const years = [...new Set(cards.map(yearOf).filter(Boolean))].sort().reverse()
+  const thisYear = String(new Date().getFullYear())
+  // 처음엔 올해. 올해 대회가 없으면 올해 이전 중 가장 최근, 그것도 없으면 맨 앞
+  const defaultYear = years.includes(thisYear) ? thisYear : (years.find(y => y < thisYear) || years[0] || '')
+  const activeYear = year && years.includes(year) ? year : defaultYear
+  const eventCount = (y: string) => new Set(cards.filter(c => yearOf(c) === y).map(c => c.event.id)).size
+  // 진행중 대회는 연도와 상관없이 맨 위
+  const liveCards = cards.filter(c => c.event.status === 'active')
+  const yearCards = cards.filter(c => c.event.status !== 'active' && yearOf(c) === activeYear)
+  const shown = [...liveCards, ...yearCards]
+
   return (
     <div className="min-h-screen bg-page text-body">
       <header className="bg-ink text-white sticky top-0 z-10">
@@ -86,8 +104,21 @@ export default function EventsPage() {
         ) : cards.length === 0 ? (
           <p className="text-center py-20 text-faint">등록된 대회가 없습니다.</p>
         ) : (
+          <>
+          {/* 연도 고르기 */}
+          <div className="flex gap-1.5 overflow-x-auto hide-scrollbar -mx-4 px-4 mb-3">
+            {years.map(y => (
+              <button key={y} onClick={() => setYear(y)} aria-pressed={activeYear === y}
+                className={`tnum shrink-0 min-h-[40px] px-4 rounded-full border-[1.5px] text-[15px] font-bold whitespace-nowrap ${
+                  activeYear === y ? 'bg-ink border-ink text-white' : 'bg-white border-line text-sub'
+                }`}>
+                {y}년 <span className={activeYear === y ? 'text-white/70' : 'text-faint'}>{eventCount(y)}</span>
+              </button>
+            ))}
+          </div>
           <div className="space-y-2">
-            {cards.map((item, idx) => {
+            {shown.length === 0 && <p className="text-center py-16 text-faint">{activeYear}년 대회가 없습니다.</p>}
+            {shown.map((item, idx) => {
               const e = item.event
               const isPreparing = e.status === 'preparing'
               const isActive = e.status === 'active'
@@ -110,6 +141,8 @@ export default function EventsPage() {
                   : isPreparing
                     ? <span className={`${tag} bg-page text-faint`}>준비중</span>
                     : <span className={`${tag} bg-waitSoft text-wait`}>준비중</span>
+
+              const manyDivs = item.divisions.length >= MANY_DIVS_MIN
 
               const typeLabel = e.event_type === 'both' ? '개인+단체'
                 : e.event_type === 'team' ? '단체전'
@@ -140,13 +173,26 @@ export default function EventsPage() {
                     {/* 부서 태그 */}
                     {item.divisions.length > 0 && (
                       <div className="flex flex-wrap gap-[5px] mt-[9px]">
-                        {item.divisions.map(d => (
+                        {/* 부서가 많으면(주니어 대회 등) 개수 + 앞의 3개만 */}
+                        {manyDivs && (
+                          <span className={`tnum text-[13px] font-extrabold px-2.5 py-[3px] rounded-full ${
+                            isActive ? 'bg-white text-ink' : 'bg-ink text-white'
+                          }`}>
+                            부서 {item.divisions.length}개
+                          </span>
+                        )}
+                        {(manyDivs ? item.divisions.slice(0, MANY_DIVS_SHOW) : item.divisions).map(d => (
                           <span key={d.id} className={`text-[13px] font-semibold px-2.5 py-[3px] rounded-full ${
                             isActive ? 'bg-white/[0.14] text-white' : 'bg-soft2 text-ink'
                           }`}>
                             {d.name}
                           </span>
                         ))}
+                        {manyDivs && (
+                          <span className={`tnum text-[13px] font-semibold px-1 py-[3px] ${isActive ? 'text-white/75' : 'text-sub'}`}>
+                            외 {item.divisions.length - MANY_DIVS_SHOW}
+                          </span>
+                        )}
                       </div>
                     )}
                   </div>
@@ -174,6 +220,7 @@ export default function EventsPage() {
               )
             })}
           </div>
+          </>
         )}
       </main>
     </div>

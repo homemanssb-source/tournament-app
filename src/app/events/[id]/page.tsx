@@ -22,6 +22,7 @@ import { getFormatLabel, getRoundLabel, getTieStatusLabel, getTieStatusColor, ge
 import type { Club, TieWithClubs, StandingWithClub, EventTeamConfig } from '@/types/team'
 import { NameSearchContext, useNameSearch, normSearch, hitSearch } from '@/lib/name-search'
 import Icon from '@/components/Icon'
+import DivisionPicker from '@/components/DivisionPicker'
 import { useBigText } from '@/lib/big-text'
 import { computeLeagueStandings, leagueAllFinished, leaguePlacement, divisionTeamFormat, type LeagueRow } from '@/lib/league'
 
@@ -29,10 +30,6 @@ type Mode = 'individual' | 'team'
 type IndividualTab = 'groups' | 'tournament' | 'results' | 'courts'
 type TeamTab = 'standings' | 'matches' | 'bracket' | 'courts'
 
-// 부서 선택 버튼
-const DIV_CHIP = 'shrink-0 min-h-[40px] px-4 rounded-full border-[1.5px] text-[15px] font-bold whitespace-nowrap'
-const DIV_CHIP_ON = 'bg-ink border-ink text-white'
-const DIV_CHIP_OFF = 'bg-white border-line text-sub'
 // 카드 · 순위표 공통
 const CARD = 'bg-white rounded-[20px] overflow-hidden'
 const TH = 'px-2 py-1.5 text-[13px] font-bold text-sub'
@@ -331,40 +328,17 @@ export default function EventDetailPage() {
             </div>
           )}
 
-          {mode === 'individual' && iTab !== 'courts' && (() => {
-            // dateFilter 있으면 해당 날짜 부서만, 없으면 전체
-            const visibleDivs = dateFilter
-              ? divisions.filter((d: any) => d.match_date === dateFilter)
-              : divisions
-            if (visibleDivs.length <= 1) return null
-            return (
-              <div className="flex gap-1.5 overflow-x-auto hide-scrollbar -mx-4 px-4 mb-2.5">
-                {visibleDivs.map(d => (
-                  <button key={d.id} onClick={() => setActiveDivision(d.id)} aria-pressed={activeDivision === d.id}
-                    className={`${DIV_CHIP} ${activeDivision === d.id ? DIV_CHIP_ON : DIV_CHIP_OFF}`}>
-                    {d.name}
-                  </button>
-                ))}
-              </div>
-            )
-          })()}
-
-          {mode === 'team' && tTab !== 'courts' && (() => {
-            const visibleDivs = dateFilter
-              ? teamDivisions.filter((d: any) => d.match_date === dateFilter)
-              : teamDivisions
-            if (visibleDivs.length <= 1) return null
-            return (
-              <div className="flex gap-1.5 overflow-x-auto hide-scrollbar -mx-4 px-4 mb-2.5">
-                {visibleDivs.map(d => (
-                  <button key={d.id} onClick={() => handleTeamDivChange(d.id)} aria-pressed={selectedTeamDiv === d.id}
-                    className={`${DIV_CHIP} ${selectedTeamDiv === d.id ? DIV_CHIP_ON : DIV_CHIP_OFF}`}>
-                    {d.name}
-                  </button>
-                ))}
-              </div>
-            )
-          })()}
+          {/* 부서 고르기 — 날짜로 들어왔으면 그 날짜 부서만. 6개 이상이면 버튼 + 목록 */}
+          {mode === 'individual' && iTab !== 'courts' && (
+            <DivisionPicker
+              divisions={dateFilter ? divisions.filter((d: any) => d.match_date === dateFilter) : divisions}
+              value={activeDivision} onChange={setActiveDivision} />
+          )}
+          {mode === 'team' && tTab !== 'courts' && (
+            <DivisionPicker
+              divisions={dateFilter ? teamDivisions.filter((d: any) => d.match_date === dateFilter) : teamDivisions}
+              value={selectedTeamDiv} onChange={handleTeamDivChange} />
+          )}
 
           <div className="grid grid-cols-4 gap-[3px] bg-white rounded-2xl p-1" role="tablist">
             {mode === 'individual' ? (
