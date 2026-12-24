@@ -17,6 +17,7 @@ interface PinMatch {
   status: string; score: string | null; locked_by_participant: boolean
   team_a_name: string; team_b_name: string
   team_a_id: string; team_b_id: string
+  winner_team_id?: string | null
   my_side: 'A' | 'B'; division_name: string; division_id: string; group_label: string | null
   match_date?: string | null; slot?: number | null
 }
@@ -273,6 +274,23 @@ export default function PinMatchesPage() {
           }
         } catch (e) {
           console.warn('[PIN] finals 보완 조회 실패:', e)
+        }
+      }
+
+      // ✅ 끝난 경기 승패는 승자 기록으로 판단 — 점수는 "승자:패자" 순서로 저장되므로 숫자 위치로는 알 수 없음
+      const doneIds = myMatches.filter(m => m.status === 'FINISHED').map(m => m.id).filter(Boolean)
+      if (doneIds.length > 0) {
+        try {
+          const { data: winners } = await supabase
+            .from('v_matches_with_teams')
+            .select('id, winner_team_id')
+            .in('id', doneIds)
+          if (Array.isArray(winners)) {
+            const winMap = new Map(winners.map((w: any) => [w.id, w.winner_team_id]))
+            myMatches = myMatches.map(m => winMap.has(m.id) ? { ...m, winner_team_id: winMap.get(m.id) } : m)
+          }
+        } catch (e) {
+          console.warn('[PIN] 승자 조회 실패:', e)
         }
       }
 
@@ -690,9 +708,11 @@ export default function PinMatchesPage() {
                     const oppSide: 'A' | 'B' = m.my_side === 'A' ? 'B' : 'A'
                     const myTeamName  = m.my_side === 'A' ? m.team_a_name : m.team_b_name
                     const oppTeamName = m.my_side === 'A' ? m.team_b_name : m.team_a_name
-                    // 끝난 경기 점수도 내 팀 기준(내 점수 : 상대 점수)으로 — DB 값은 A:B 그대로
-                    const myScoreText = orientScore(m.score, m.my_side)
-                    const result = scoreResult(myScoreText)
+                    // 끝난 경기 점수도 내 팀 기준(내 점수 : 상대 점수)으로 — DB 값은 "승자:패자" 순서라 승자 기록으로 판단
+                    const myTeamId = m.my_side === 'A' ? m.team_a_id : m.team_b_id
+                    const iWon: boolean | null = m.winner_team_id ? m.winner_team_id === myTeamId : null
+                    const myScoreText = orientScore(m.score, iWon)
+                    const result = scoreResult(myScoreText, iWon)
 
                     return (
                       <div key={m.id} className={`bg-white rounded-[22px] overflow-hidden ${canInput ? 'ring-[2.5px] ring-live' : ''}`}>
@@ -834,18 +854,19 @@ export default function PinMatchesPage() {
 
 const TAG = 'inline-flex items-center gap-1 text-[12.5px] font-extrabold px-[9px] py-[3px] rounded-full whitespace-nowrap'
 
-// DB 점수는 "A:B" — 내 팀이 B면 뒤집어 "내 점수:상대 점수"로. 숫자 점수가 아니면(기권 등) 그대로
-function orientScore(score: string | null, mySide: 'A' | 'B'): string {
+// DB 점수는 "승자:패자" 순서(대진표 A:B 자리 순서가 아님) — 승자 기록으로 "내 점수:상대 점수"를 만든다.
+// 내가 이겼으면 큰 수가 앞, 졌으면 작은 수가 앞. 승자 기록이 없거나 숫자 점수가 아니면(기권 등) 그대로
+function orientScore(score: string | null, iWon: boolean | null): string {
   if (!score) return ''
   const mt = /^\s*(\d+)\s*:\s*(\d+)\s*$/.exec(score)
-  if (!mt) return score
-  return mySide === 'A' ? `${mt[1]}:${mt[2]}` : `${mt[2]}:${mt[1]}`
-}
-function scoreResult(myScoreText: string): '승' | '패' | '' {
-  const mt = /^(\d+):(\d+)$/.exec(myScoreText)
-  if (!mt) return ''
+  if (!mt || iWon === null) return score
   const a = parseInt(mt[1]), b = parseInt(mt[2])
-  return a > b ? '승' : a < b ? '패' : ''
+  const hi = Math.max(a, b), lo = Math.min(a, b)
+  return iWon ? `${hi}:${lo}` : `${lo}:${hi}`
+}
+function scoreResult(myScoreText: string, iWon: boolean | null): '승' | '패' | '' {
+  if (iWon === null || !/^\d+:\d+$/.test(myScoreText)) return ''
+  return iWon ? '승' : '패'
 }
 
 // TBD 후보 계산 (본선 브래킷용)
